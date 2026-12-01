@@ -1,11 +1,15 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { Check, CheckRun, Inspection } from "../plugin-api/index.ts";
 import { snapshot } from "../git/snapshot.ts";
-import { reportJson } from "./redact.ts";
+import { redact, reportJson } from "./redact.ts";
 import type { MemoryMap } from "../memory/graph.ts";
 import { collectEvidence } from "../checks/tests/evidence.ts";
 import { recordIssues } from "./issues.ts";
+
+function reportKey(key: string) {
+  return redact(key) === key ? key : `redacted:${createHash("sha256").update(key).digest("hex")}`;
+}
 
 export async function inspect(db: DatabaseSync, repo: string, directory: string, revision: string,
                               check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false,
@@ -30,13 +34,15 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);
   }
   const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable", ...details };
+  const savedFindings = findings.map(f => ({ ...f, key: reportKey(f.key) }));
+  const savedCorrections = corrections?.map(c => ({ ...c, key: reportKey(c.key) }));
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, reportJson(record));
-    if (corrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(corrections));
+    if (savedCorrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(savedCorrections));
     const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
-    for (const finding of findings) insert.run(record.id, finding.key, reportJson(finding));
-    recordIssues(db, record, findings, corrections, onlyKey);
+    for (const finding of savedFindings) insert.run(record.id, finding.key, reportJson(finding));
+    recordIssues(db, record, savedFindings, savedCorrections, onlyKey);
     if (interpretations?.length && check === "pi-review" && record.status === "completed") {
       const row = db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, revision);
       if (row) {

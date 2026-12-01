@@ -27,10 +27,11 @@
     "typecheck": "tsc --noEmit",
     "generate": "orval",
     "build:worker": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build:worker",
+    "prepack": "npm run build:worker && npm run build -w @code-crawler/web -- --logLevel warn",
     "check:generated": "orval --outdated",
     "test:contract": "node --test tests/contract.proof.ts",
     "test:design": "npm run build -w @code-crawler/web && node --test tests/design.proof.ts",
+    "test:web": "npm run build -w @code-crawler/web && node --test tests/web.proof.ts",
     "eval": "node evals/run.ts",
     "compare": "node evals/compare.ts",
     "worker": "node apps/worker/main.ts"

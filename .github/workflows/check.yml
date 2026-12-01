@@ -18,3 +18,4 @@ jobs:
       - run: npm test
       - run: npm run test:contract
       - run: npm run test:design
+      - run: node --test tests/web.proof.ts

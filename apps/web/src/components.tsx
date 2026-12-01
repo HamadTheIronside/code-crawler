@@ -2,11 +2,14 @@ import { useId, type InputHTMLAttributes } from "react";
 import { Badge } from "./ui/badge.tsx";
 import { Input } from "./ui/input.tsx";
 
-export function FindingRow({ summary, source, tags }: { summary: string; source: string; tags: string[] }) {
+export function FindingRow({ summary, source, tags, open, onOpen, status }: { summary: string; source: string; tags: string[];
+  open?: boolean; onOpen?: () => void; status?: string }) {
   return <article className="panel-inset stack">
-    <h3 className="text-lg leading-snug font-semibold wrap-anywhere">{summary}</h3>
+    <h3 className="text-lg leading-snug font-semibold wrap-anywhere">{onOpen ?
+      <button className="row-title" aria-expanded={open} onClick={onOpen}>{summary}</button> : summary}</h3>
     <code className="text-sm wrap-anywhere text-muted-foreground">{source}</code>
     <ul className="wrap" aria-label="Tags">{tags.map(tag => <li key={tag} className="max-w-full"><Badge>{tag}</Badge></li>)}</ul>
+    {status && <span className="field-hint">Status: {status}</span>}
   </article>;
 }
 

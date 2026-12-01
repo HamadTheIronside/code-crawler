@@ -17,4 +17,6 @@ A new spacing need belongs in the shared layout or scale.
 and tags may wrap. The local New York [input](https://ui.shadcn.com/r/styles/new-york-v4/input.json)
 and [badge](https://ui.shadcn.com/r/styles/new-york-v4/badge.json) variants
 adapt shadcn/ui to these roles. See `src/specimen.tsx` for a component-only
-example before composing screens. Run `npm run dev -w @code-crawler/web`.
+example before composing screens. Run `npm run dev -w @code-crawler/web` and
+open `/specimen.html` for the specimens. Use the worker's own URL for product
+screens: their source, findings, and settings requests require the same origin.

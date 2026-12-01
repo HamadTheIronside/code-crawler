@@ -8,6 +8,7 @@ export function startupUnit(platform = process.platform) {
   const worker = existsSync(source) ? source : fileURLToPath(new URL("../../dist/apps/worker/main.js", import.meta.url));
   const xml = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const env = { CRAWLER_STATE: stateDirectory, CRAWLER_PORT: process.env.CRAWLER_PORT ?? "43127", PATH: process.env.PATH ?? "" };
+  if (process.env.PI_CODING_AGENT_DIR) env.PI_CODING_AGENT_DIR = process.env.PI_CODING_AGENT_DIR;
   if (platform === "darwin") return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -21,6 +22,7 @@ export function startupUnit(platform = process.platform) {
     if (!user) throw new Error("Cannot identify the Windows task user");
     const quoteArg = arg => '"' + arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1") + '"';
     const args = [fileURLToPath(new URL("./foreground.mjs", import.meta.url)), env.CRAWLER_STATE, env.CRAWLER_PORT, env.PATH];
+    if (env.PI_CODING_AGENT_DIR) args.push(env.PI_CODING_AGENT_DIR);
     return `<?xml version="1.0" encoding="UTF-8"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
 <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>${xml(user)}</UserId></LogonTrigger></Triggers>
@@ -34,9 +36,7 @@ export function startupUnit(platform = process.platform) {
     .replaceAll("\n", "\\n").replaceAll("\r", "\\r") + '"';
   return [
     "[Unit]", "Description=Code Crawler local worker",
-    "[Service]", "Type=simple", `Environment=${quote("CRAWLER_STATE=" + stateDirectory)}`,
-    `Environment=${quote("CRAWLER_PORT=" + (process.env.CRAWLER_PORT ?? "43127"))}`,
-    `Environment=${quote("PATH=" + process.env.PATH)}`,
+    "[Service]", "Type=simple", ...Object.entries(env).map(([k,v]) => `Environment=${quote(k + "=" + v)}`),
     `ExecStart=${quote(process.execPath)} ${quote(worker.replaceAll("$", "$$"))}`,
     "Restart=on-failure", "UMask=0077", "[Install]", "WantedBy=default.target", "",
   ].join("\n");

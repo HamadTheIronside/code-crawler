@@ -41,4 +41,37 @@
   .wrap { @apply flex min-w-0 flex-wrap items-center gap-row-gap; }
   .field { @apply grid min-w-0 gap-tight; }
   .field-hint { @apply text-sm text-muted-foreground; }
+  .workspace { @apply mx-auto grid min-w-0 max-w-5xl gap-section-gap px-panel-inset py-section-gap; }
+  .masthead { @apply flex flex-wrap items-end justify-between gap-panel-inset; }
+  .brand { @apply flex items-center gap-row-gap text-lg tracking-tight; }
+  .brand svg { @apply text-primary; }
+  .section-stack { @apply grid min-w-0 gap-panel-inset; }
+  .workspace h1 { @apply text-3xl leading-tight font-semibold tracking-tight; }
+  .workspace h2 { @apply text-xl font-semibold; }
+  .workspace h3, .workspace h4 { @apply font-semibold; }
+  .muted { @apply text-muted-foreground; }
+  .nav { @apply flex gap-row-gap border-b border-border; }
+  .nav button { @apply min-h-control-height cursor-pointer px-control-inset text-muted-foreground; }
+  .nav button[aria-current] { @apply font-semibold text-primary underline decoration-2 underline-offset-8; }
+  .button, .workspace select { @apply min-h-control-height max-w-full min-w-0 rounded-control border px-control-inset font-medium; }
+  .button { @apply w-fit cursor-pointer border-primary bg-primary text-primary-foreground; }
+  .button.secondary { @apply border-input bg-card text-foreground; }
+  .button:disabled { @apply cursor-default opacity-60; }
+  .workspace select { @apply w-full border-input bg-card; }
+  .controls { @apply min-w-0 items-end; }
+  .controls > .field, .controls > input, .controls > select { @apply w-full min-w-0 sm:w-auto sm:max-w-sm; }
+  .controls > .field:first-child { @apply grow; }
+  .workspace label { @apply text-sm font-medium; }
+  .row-title, .text-action, .workspace summary { @apply cursor-pointer text-left; }
+  .text-action { @apply w-fit font-medium text-primary underline decoration-1 underline-offset-2; }
+  .row-title:hover { @apply text-primary underline underline-offset-2; }
+  .finding-list > li + li, .detail { @apply border-t border-border; }
+  .detail { @apply bg-background rounded-b-panel; }
+  .evidence { @apply border-t border-border pt-control-inset; }
+  .workspace pre { @apply min-w-0 max-w-full overflow-auto whitespace-pre-wrap rounded-control bg-card p-control-inset font-mono text-sm wrap-anywhere; }
+  .workspace code, .preserve-lines, .workspace select { @apply wrap-anywhere; }
+  .preserve-lines { @apply whitespace-pre-line; }
+  .source-mark { @apply bg-secondary text-secondary-foreground; }
+  .graph { @apply h-80 overflow-hidden; }
+  .workspace [role="alert"] { @apply text-destructive; }
 }

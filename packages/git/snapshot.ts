@@ -17,12 +17,15 @@ export function snapshot(directory: string, revision: string): Snapshot {
     if (match) blobs.set(match[3], match[2]);
   }
   const paths = Object.freeze([...blobs.keys()]);
+  const contents = new Map<string, string>();
   return Object.freeze({
     revision, files: () => paths,
     read(path: string) {
       const oid = blobs.get(path);
       if (!oid) throw new Error("No regular file at that path in the inspected tree");
-      return git(directory, ["cat-file", "blob", oid]);
+      let text = contents.get(oid);
+      if (text === undefined) { text = git(directory, ["cat-file", "blob", oid]); contents.set(oid, text); }
+      return text;
     },
   });
 }

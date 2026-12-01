@@ -11,7 +11,7 @@ test("Firefox aligns finding content, wrapped tags, fields, help and errors at n
     mkdirSync(".local/design", { recursive: true });
     for (const width of [360, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      await page.goto(server.resolvedUrls!.local[0]);
+      await page.goto(new URL("specimen.html", server.resolvedUrls!.local[0]).href);
       const input = page.getByLabel("Git polling interval (seconds)");
       await page.keyboard.press("Tab");
       assert.equal(await input.evaluate(el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"), true);

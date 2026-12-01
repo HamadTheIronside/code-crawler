@@ -6,6 +6,29 @@ function's return value and an independently written `node:test` contract. Its
 coverage is deliberately specific; a completed run is not a clean bill of health
 for the repository.
 
+## Open the local app
+
+From a checkout, build the browser app and start the worker:
+
+```sh
+npm ci
+npm run build -w @code-crawler/web
+node apps/cli/main.mjs start
+```
+
+Open the loopback `url` returned by `start` and choose **Watch a repository**.
+The installed `code-crawler start` command serves the same app; the local tarball
+includes the compiled worker, browser bundle and CLI. `status` prints the URL
+again. Closing the browser leaves the worker running. Use `stop` to shut it down.
+
+- **Findings** shows persisted reports. Search, filter by tag or status, or open
+  a report for the cited lines at their original commit, tag edits, and any local
+  regression-test evidence. Listing findings doesn't run checks.
+- **Memory** shows one call graph across the repo's workspaces. The feature
+  selector and list of observed calls reach the same evidence as the graph.
+- **Settings** shows check diagnostics, the configured Pi model, watched branch,
+  polling times, and editable Git and release intervals.
+
 ## Reproduce the discovery eval
 
 ```sh
@@ -71,7 +94,7 @@ in the versioned `evals/history/` directory. No model calls are made.
 
 ## Local worker
 
-`npm run worker` opens the loopback API at `127.0.0.1:43127`. The default state
+`npm run worker` runs the worker in the foreground at `127.0.0.1:43127`. The default state
 directory is `~/.code-crawler`; override it with `CRAWLER_STATE`. Register a
 local Git directory with `register-repository --directory /absolute/path` or a
 remote with `watch-repository --source URL`. The watcher reads the advertised
@@ -88,7 +111,8 @@ path. On macOS it emits a LaunchAgent plist; on Windows it emits a current-user
 Task Scheduler logon task. It does not activate the service. Linux user-manager
 startup and shutdown were exercised with a disposable runtime unit; the other
 definitions were parsed as XML on Linux, but have not been run on their platforms.
-License: Apache-2.0.
+When set, the user startup definition preserves `PI_CODING_AGENT_DIR`; model
+selection and credentials are still read by Pi at runtime.
 
 Use `list-issues --repo ID` for persistent issues across runs; `list-findings
 --run ID` returns the immutable inspection. `edit-tag` changes one finding's
@@ -116,6 +140,8 @@ binary and a separate registration/spec cache.
 ```sh
 npx playwright install firefox
 npm run test:contract
+npm run test:design
+npm run test:web
 ```
 
 The proof installs the local tarball in a fresh directory, checks installed
@@ -124,6 +150,27 @@ keys returned by the CLI and the generated client in Firefox. It also checks
 HTTP 400 for invalid intervals, simultaneous edits to different intervals and
 persisted values in both clients after restart. The seed belongs to this
 protocol test only; discovery scores use the built-in check.
+
+The web proof adds a watched repo from the empty app, switches repositories
+with a tag edit and a query in flight, reads the saved tag after restart, and
+opens historical source after a rename. Firefox exercises the operator screens
+at 360px and 1280px. Screenshots are written to `.local/design/`.
+
+### Clean-install and unattended checks
+
+On Linux, an unprivileged user in a fresh Debian 12.15 container with Node
+24.23.0 installed the packed tarball. With no browser open, two starts
+returned one worker; it found the stale fee comment, observed its correction
+on the next Git poll, and restored the same issue after stop/start. The
+container had only the package and the fixture mounted read-only. A separate
+Linux user-session proof activated the packed worker via systemd.
+
+To repeat the service-manager proof in a logged-in user session, set
+`CRAWLER_TEST_NATIVE_STARTUP=1` and run `npm run test:contract` after installing
+Firefox as above. The proof registers a uniquely named temporary systemd unit,
+LaunchAgent, or Task Scheduler task, reads findings from the worker started by
+that manager, stops it, and removes the definition. It uses isolated crawler
+and Pi state. **macOS and Windows clean-install and startup are still unverified.**
 
 ## What the monitors have demonstrated
 

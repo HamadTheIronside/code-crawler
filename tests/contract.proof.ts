@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { get } from "node:http";
 import { promisify } from "node:util";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
 import { firefox } from "playwright";
 import { parse } from "yaml";
@@ -12,6 +12,8 @@ import { startWorker } from "../apps/worker/service.ts";
 import { prepareFixture } from "../evals/fixture.ts";
 import type { Check } from "../packages/plugin-api/index.ts";
 import type * as WorkerClient from "../packages/protocol/client.ts";
+import { activateStartup } from "./native-startup.ts";
+import { setTimeout as delay } from "node:timers/promises";
 
 declare global { interface Window { client: typeof WorkerClient } }
 const exec = promisify(execFile);
@@ -21,7 +23,7 @@ const seed: Check = { apiVersion: 1, id: "contract-proof", version: "1", trigger
     findings: ["needs review", "other"].map((tag, i) => ({ key: `id-${i}`, summary: "Client proof", tags: [tag],
       claim: { kind: "example", subject: { path: "pricing.ts", symbol: "seed" } }, evidence: [] })) }) };
 
-test("packed CLI and generated Firefox client share filtering, validation and persistent disjoint edits", async () => {
+test("packed CLI and generated Firefox client share filtering, validation and persistent disjoint edits", async t => {
   const fixture = prepareFixture("evals/cases/fee-policy/snapshot");
   const db = join(fixture.root, "worker.sqlite");
   let worker = await startWorker(db, 0, [seed]);
@@ -29,11 +31,18 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
   try {
     const install = join(fixture.root, "fresh-install");
     mkdirSync(install);
-    const pack = await exec("npm", ["pack", "--json", "--pack-destination", install]);
+    // On Windows npm's .cmd shim cannot be launched with execFile.
+    const npm = (args: string[]) => process.env.npm_execpath ?
+      exec(process.execPath, [process.env.npm_execpath, ...args]) : exec("npm", args);
+    const pack = await npm(["pack", "--json", "--pack-destination", install]);
     const tar = JSON.parse(pack.stdout)[0].filename;
-    await exec("npm", ["install", "--no-audit", "--no-fund", "--prefix", install, join(install, tar)]);
-    const cli = async (...args: string[]) => (await exec(join(install, "node_modules/.bin/code-crawler"), args,
-      { env: { ...process.env, CRAWLER_PORT: new URL(worker.url).port } })).stdout.trim();
+    await npm(["install", "--no-audit", "--no-fund", "--prefix", install, join(install, tar)]);
+    const manifest = JSON.parse(readFileSync(join(install, "node_modules/code-crawler/package.json"), "utf8"));
+    const entry = resolve(install, "node_modules/code-crawler", manifest.bin["code-crawler"]);
+    const installed = (args: string[], env: NodeJS.ProcessEnv) => process.platform === "win32" ?
+      exec(process.execPath, [entry, ...args], { env }) : exec(join(install, "node_modules/.bin/code-crawler"), args, { env });
+    const cli = async (...args: string[]) => (await installed(args,
+      { ...process.env, CRAWLER_PORT: new URL(worker.url).port })).stdout.trim();
     const help = await cli("--help");
     const spec = parse(readFileSync("packages/protocol/openapi.yaml", "utf8"));
     const ids = Object.values(spec.paths as Record<string, Record<string, { operationId: string }>>)
@@ -101,7 +110,7 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     assert.deepEqual(JSON.parse(await cli("get-settings")), expected);
     console.log(JSON.stringify({ client: "Firefox", version: browser.version(), run, cliAndBrowserKeys: ["id-0"],
       excludedKey: "id-1", settingsAfterRestart: expected, validation: 400, installedHelpOperations: ids.length }));
-    const env = { ...process.env, CRAWLER_STATE: join(install, "state"), CRAWLER_PORT: "0", PI_CODING_AGENT_DIR: join(install, "pi") };
+    const env = { ...process.env, CRAWLER_STATE: join(fixture.root, "state"), CRAWLER_PORT: "0", PI_CODING_AGENT_DIR: join(install, "pi") };
     const plugin = join(install, "private-check");
     mkdirSync(plugin); mkdirSync(env.CRAWLER_STATE);
     writeFileSync(join(env.CRAWLER_STATE, "checks.json"), JSON.stringify({ checks: { "install-proof": plugin } }));
@@ -110,8 +119,7 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
 export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"],inspect(s){
   return {status:"completed",findings:[],examined:[{path:"pricing.ts",detail:s.read("pricing.ts").split("\\n")[0]}],diagnostics:[note]};
 }};`);
-    const bin = join(install, "node_modules/.bin/code-crawler");
-    const lifecycle = async (command: string) => JSON.parse((await exec(bin, [command], { env })).stdout);
+    const lifecycle = async (command: string) => JSON.parse((await installed([command], env)).stdout);
     const started = await Promise.all([lifecycle("start"), lifecycle("start")]);
     try {
       assert.equal(started[0].pid, started[1].pid);
@@ -119,7 +127,6 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       const watch = await fetch(started[0].url + "/v1/watches", { method: "POST",
         headers: { "content-type": "application/json" }, body: JSON.stringify({ source: fixture.directory }) });
       assert.equal(watch.status, 200);
-      const { setTimeout: delay } = await import("node:timers/promises");
       const signal = AbortSignal.timeout(20000);
       let firstRun: string | undefined;
       for (;;) {
@@ -137,7 +144,41 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
         }
         await delay(50, undefined, { signal });
       }
+      const installedPage = await browser.newPage();
+      t.diagnostic("Installed worker completed the changed helper; opening its local web bundle");
+      installedPage.on("pageerror", e => t.diagnostic(e.message));
+      const document = await installedPage.goto(started[0].url);
+      assert.equal(document?.status(), 200);
+      await installedPage.getByRole("button", { name: /fee documents/ }).click();
+      await installedPage.getByRole("button", { name: `Read source at ${fixture.revision.slice(0, 9)}` }).first().click();
+      assert.match(await installedPage.getByLabel("Source of pricing.ts").innerText(), /return 500/);
+      assert.equal(await installedPage.evaluate(() => location.origin), started[0].url);
+      const installedWatches = await (await fetch(started[0].url + "/v1/watches")).json();
+      const realIssues = await (await fetch(started[0].url + "/v1/issues?repo=" + installedWatches[0].repo)).json();
+      assert.ok(realIssues.some((i: { finding: { claim: { kind: string }; evidence: {revision: string}[] } }) =>
+        i.finding.claim.kind === "stale-comment" && i.finding.evidence.every(c => c.revision === fixture.revision)));
+      await installedPage.close();
+      t.diagnostic("Installed web page and revision-grounded issue verified");
     } finally { await lifecycle("stop"); }
+    await t.test("native user startup runs the packed worker", {
+      skip: process.env.CRAWLER_TEST_NATIVE_STARTUP !== "1" && "Requires an interactive OS user/service manager; opt in with CRAWLER_TEST_NATIVE_STARTUP=1",
+    }, async () => {
+      const { stdout } = await installed(["startup-unit"], env);
+      const cleanup = await activateStartup(install, stdout);
+      try {
+        let owner;
+        const signal = AbortSignal.timeout(30000);
+        while (!owner) {
+          try { owner = await lifecycle("status"); }
+          catch { await delay(50, undefined, { signal }); }
+        }
+        assert.deepEqual(await lifecycle("start"), owner);
+        const [watch] = JSON.parse((await installed(["list-watches"], env)).stdout);
+        const { stdout: restored } = await installed(["list-issues", "--repo", watch.repo], env);
+        assert.ok(JSON.parse(restored).some((i: { finding: { claim: { kind: string } } }) => i.finding.claim.kind === "stale-comment"));
+        await lifecycle("stop");
+      } finally { await cleanup(); }
+    });
     const restarted = await lifecycle("start");
     try {
       assert.notEqual(restarted.pid, started[0].pid);

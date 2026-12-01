@@ -9,9 +9,10 @@ import { sourceChecks } from "../../packages/checks/index.ts";
 import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 import { editTag, listIssues } from "../../packages/core/issues.ts";
-import { redact } from "../../packages/core/redact.ts";
+import { redact, reportableSource } from "../../packages/core/redact.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import { serveWeb } from "./web.ts";
 
 class RequestError extends Error {
   status: number;
@@ -46,6 +47,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
+      if (req.method === "GET" && !url.pathname.startsWith("/v1/") && await serveWeb(url.pathname, res)) return;
       if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1,
         piModel: configured.find(c => c.id === "pi-review")?.model ?? null });
       if (req.method === "GET" && url.pathname === "/v1/changes") {
@@ -86,7 +88,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (!repo || !revision || !path) throw new RequestError(400, "Expected repo, revision and path");
         const dir = db.prepare(`SELECT directory FROM repositories JOIN memory ON id=repo WHERE repo=? AND revision=?`).get(repo, revision);
         try {
-          if (!dir || /(^|\/)(?:\.env(?:\..*)?|\.npmrc|\.git-credentials|auth\.json|id_(?:rsa|ed25519)|[^/]+\.(?:pem|p12|pfx|key))$/i.test(path)) throw new Error();
+          if (!dir || !reportableSource(path)) throw new Error();
           return send(200, { path, revision, text: redact(snapshot(String(dir.directory), revision).read(path)) });
         } catch { throw new RequestError(404, "Source unavailable at recorded revision"); }
       }

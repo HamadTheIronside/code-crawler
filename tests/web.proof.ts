@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { execFile } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { firefox } from "playwright";
+import { startWorker } from "../apps/worker/service.ts";
+import { prepareFixture } from "../evals/fixture.ts";
+import { sourceChecks } from "../packages/checks/index.ts";
+import { git } from "../packages/git/snapshot.ts";
+
+test("operator screens keep repo-scoped reads and edits, share settings, and expose renamed evidence by graph and keyboard", async () => {
+  const a = prepareFixture("evals/cases/fee-policy/snapshot"), b = prepareFixture("evals/cases/return-clean/snapshot");
+  const db = join(a.root, "worker.sqlite");
+  let worker = await startWorker(db, 0, sourceChecks, false);
+  const poll = async (directory: string) => (await (await fetch(worker.url + "/v1/repositories", { method: "POST",
+    headers: { "content-type": "application/json" }, body: JSON.stringify({ directory }) })).json()).id;
+  const browser = await firefox.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const issues = async (id: string) => (await fetch(worker.url + "/v1/issues?repo=" + id)).json();
+  const capture = async (screen: string) => {
+    mkdirSync(".local/design", { recursive: true });
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${screen} at ${width}px`);
+      await page.screenshot({ path: `.local/design/${screen}-${width}.png`, fullPage: true });
+    }
+  };
+  try {
+    await page.goto(worker.url);
+    await page.getByLabel("Git URL or absolute local path").fill(a.directory);
+    await page.getByRole("button", { name: "Watch repository", exact: true }).click();
+    await page.getByRole("button", { name: /fee documents/ }).waitFor();
+    const id = new URL(page.url()).searchParams.get("repo");
+    assert.ok(id);
+    const ids = { a: id, b: await poll(b.directory) };
+    await capture("findings");
+    await page.keyboard.press("Tab");
+    assert.ok(await page.evaluate(() => document.activeElement?.matches(":focus-visible")));
+    await page.getByRole("button", { name: /fee documents/ }).click();
+    await page.getByLabel("Tag name", { exact: true }).fill("triaged");
+    const sent = Promise.withResolvers<string>(), release = Promise.withResolvers<void>();
+    await page.route("**/v1/tags", async route => {
+      sent.resolve(route.request().postDataJSON().repo); await release.promise; await route.continue();
+    });
+    await page.getByRole("button", { name: "Save tag" }).click();
+    assert.equal(await sent.promise, ids.a);
+    await page.getByLabel("Repository", { exact: true }).selectOption(ids.b);
+    const persisted = page.waitForResponse(r => r.url().endsWith("/v1/tags"));
+    release.resolve(); await persisted;
+    await page.getByText(/^No findings recorded/).waitFor();
+    assert.equal((await issues(ids.a))[0].finding.tags.includes("triaged"), true);
+    assert.deepEqual(await issues(ids.b), []);
+    const held = Promise.withResolvers<void>(), finish = Promise.withResolvers<void>();
+    await page.route("**/v1/issues?repo=" + ids.a, async route => { held.resolve(); await finish.promise;
+      try { await route.continue(); } catch { /* The switched-away query can be aborted. */ }
+    }, { times: 1 });
+    const switcher = page.getByLabel("Repository", { exact: true });
+    await switcher.selectOption(ids.a); await held.promise; await switcher.selectOption(ids.b); finish.resolve();
+    await page.getByText(/^No findings recorded/).waitFor();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    const gitInterval = page.getByLabel("Git polling interval (seconds)");
+    await gitInterval.fill("413");
+    const cli = promisify(execFile);
+    await Promise.all([page.getByRole("button", { name: "Save intervals" }).click(),
+      cli(process.execPath, ["apps/cli/main.mjs", "update-settings", "--release-poll-seconds", "1250"],
+        { env: { ...process.env, CRAWLER_PORT: new URL(worker.url).port } })]);
+    await page.getByText("Polling intervals saved.").waitFor();
+    const port = Number(new URL(worker.url).port);
+    await page.goto("about:blank"); await worker.close();
+    worker = await startWorker(db, port, sourceChecks, false);
+    await page.goto(worker.url + "/?repo=" + ids.a);
+    await page.getByLabel("Tag", { exact: true }).selectOption("triaged");
+    await page.getByRole("button", { name: /fee documents/ }).waitFor();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("input[type=number]")?.getAttribute("value") === "413");
+    assert.equal(await page.getByLabel("Release polling interval (seconds)").inputValue(), "1250");
+    await capture("settings");
+    git(a.directory, ["mv", "pricing.ts", "charge.ts"]);
+    writeFileSync(join(a.directory, "caller.ts"), 'import { fee } from "./charge.ts";\nexport function checkout() { return fee(10000); }\n');
+    const testFile = join(a.directory, "pricing.test.ts");
+    writeFileSync(testFile, readFileSync(testFile, "utf8").replace("./pricing.ts", "./charge.ts"));
+    git(a.directory, ["add", "pricing.test.ts", "caller.ts"]);
+    git(a.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Rename pricing source"]);
+    await poll(a.directory);
+    await page.getByRole("button", { name: "Findings", exact: true }).click();
+    await page.getByLabel("Status", { exact: true }).selectOption("needs recheck");
+    await page.getByRole("button", { name: /fee documents/ }).click();
+    await page.getByRole("button", { name: `Read source at ${a.revision.slice(0, 9)}` }).first().click();
+    assert.match(await page.getByLabel("Source of pricing.ts").innerText(), /return 500/);
+    await page.getByRole("button", { name: "Memory", exact: true }).click();
+    const selector = page.getByLabel("Feature", { exact: true });
+    await selector.selectOption("charge.ts#fee");
+    const explanation = page.getByRole("heading", { name: "Explanation and evidence" }).locator("..");
+    await explanation.getByRole("button", { name: /^Read source/ }).first().click();
+    await page.getByLabel("Source of charge.ts").waitFor();
+    const text = await page.getByLabel("Source of charge.ts").innerText();
+    await page.getByRole("button", { name: /^Close source/ }).first().click();
+    await capture("memory");
+    await selector.selectOption("caller.ts#checkout");
+    await page.getByRole("heading", { name: "checkout", exact: true }).waitFor();
+    await page.getByLabel("fee in charge.ts", { exact: true }).click();
+    assert.equal(await selector.inputValue(), "charge.ts#fee");
+    await explanation.getByRole("button", { name: /^Read source/ }).first().focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.getByLabel("Source of charge.ts").innerText(), text);
+    assert.match(text, /return 500/);
+  } finally { await browser.close(); await worker.close(); a.close(); b.close(); }
+});
