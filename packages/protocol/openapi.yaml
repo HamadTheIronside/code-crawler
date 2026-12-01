@@ -1,0 +1,190 @@
+openapi: 3.0.3
+info:
+  title: Code Crawler
+  description: Local worker protocol. All source references identify committed content.
+  version: 1.0.0
+paths:
+  /v1/status:
+    get:
+      operationId: getStatus
+      summary: Inspect the running worker
+      responses:
+        '200':
+          description: The worker is available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [protocolVersion]
+                properties:
+                  protocolVersion: { type: integer, enum: [1] }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/repositories:
+    post:
+      operationId: registerRepository
+      summary: Register a committed local Git repository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [directory]
+              properties:
+                directory: { type: string, minLength: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/check-runs:
+    post:
+      operationId: inspectRepository
+      summary: Run a check against the current commit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [repo, check]
+              properties:
+                repo: { type: string }
+                check: { type: string }
+      responses:
+        '201': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/check-runs/{id}:
+    get:
+      operationId: getCheckRun
+      summary: Read the record of an inspection, including incomplete work
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Persisted inspection record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckRun' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/findings:
+    get:
+      operationId: listFindings
+      summary: List findings from an inspection, optionally filtered by tag
+      parameters:
+        - { name: run, in: query, required: true, schema: { type: string } }
+        - { name: tag, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Findings matching every supplied filter
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      summary: Read effective worker poll intervals (seconds)
+      responses:
+        '200': { $ref: '#/components/responses/Settings' }
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateSettings
+      summary: Change only the specified poll intervals (seconds)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                gitPollSeconds: { $ref: '#/components/schemas/Interval' }
+                releasePollSeconds: { $ref: '#/components/schemas/Interval' }
+      responses:
+        '200': { $ref: '#/components/responses/Settings' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Identity:
+      description: Persistent worker identifier
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+    Settings:
+      description: Persisted effective settings
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Settings' }
+    Error:
+      description: Validation, access, resource or worker error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    Interval: { type: integer, minimum: 1 }
+    Settings:
+      type: object
+      required: [gitPollSeconds, releasePollSeconds]
+      properties:
+        gitPollSeconds: { $ref: '#/components/schemas/Interval' }
+        releasePollSeconds: { $ref: '#/components/schemas/Interval' }
+    CheckRun:
+      type: object
+      required: [id, repo, revision, check, checkVersion, status, examined, diagnostics]
+      properties:
+        id: { type: string }
+        repo: { type: string }
+        revision: { type: string }
+        check: { type: string }
+        checkVersion: { type: string }
+        status: { type: string, enum: [completed, incomplete] }
+        diagnostics: { type: array, items: { type: string } }
+        examined:
+          type: array
+          items:
+            type: object
+            required: [path, detail]
+            properties:
+              path: { type: string }
+              symbol: { type: string }
+              detail: { type: string }
+    Citation:
+      type: object
+      required: [role, path, revision, start, end, excerpt]
+      properties:
+        role: { type: string }
+        path: { type: string }
+        revision: { type: string }
+        start: { type: integer, minimum: 1 }
+        end: { type: integer, minimum: 1 }
+        excerpt: { type: string }
+    Finding:
+      type: object
+      required: [key, summary, tags, claim, evidence]
+      properties:
+        key: { type: string }
+        summary: { type: string }
+        tags: { type: array, items: { type: string } }
+        claim:
+          type: object
+          additionalProperties: true
+          required: [kind, subject]
+          properties:
+            kind: { type: string }
+            subject:
+              type: object
+              required: [path, symbol]
+              properties:
+                path: { type: string }
+                symbol: { type: string }
+        evidence: { type: array, items: { $ref: '#/components/schemas/Citation' } }

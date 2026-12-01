@@ -4,15 +4,32 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=24.12" },
-  "workspaces": ["apps/*", "packages/*"],
+  "bin": { "code-crawler": "./apps/cli/main.mjs" },
+  "files": ["apps/cli/main.mjs", "packages/protocol/openapi.yaml", "LICENSE", "README.md"],
+  "engines": {
+    "node": ">=24.12"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "generate": "orval",
+    "check:generated": "orval --outdated",
+    "test:contract": "node --test tests/contract.proof.ts",
     "eval": "node evals/run.ts",
     "compare": "node evals/compare.ts",
     "worker": "node apps/worker/main.ts"
   },
-  "dependencies": { "typescript": "5.9.3" },
-  "devDependencies": { "@types/node": "24.10.1" }
+  "dependencies": {
+    "typescript": "5.9.3",
+    "yaml": "2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "orval": "8.51.0",
+    "playwright": "1.65.2"
+  }
 }

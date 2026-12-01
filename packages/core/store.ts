@@ -1,0 +1,37 @@
+import { DatabaseSync } from "node:sqlite";
+import type { Settings } from "../protocol/client.ts";
+
+const migrations = [
+  `CREATE TABLE repositories(id TEXT PRIMARY KEY, directory TEXT NOT NULL UNIQUE);
+   CREATE TABLE runs(id TEXT PRIMARY KEY, repo TEXT NOT NULL REFERENCES repositories(id), record TEXT NOT NULL);
+   CREATE TABLE findings(run TEXT NOT NULL REFERENCES runs(id), key TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run,key));`,
+  `CREATE TABLE settings(name TEXT PRIMARY KEY, seconds INTEGER NOT NULL CHECK(seconds > 0));
+   INSERT INTO settings VALUES ('gitPollSeconds',300),('releasePollSeconds',3600);`,
+];
+
+export function openStore(database: string) {
+  const db = new DatabaseSync(database);
+  try {
+    db.exec("PRAGMA busy_timeout=5000; BEGIN IMMEDIATE");
+    const version = Number(db.prepare("PRAGMA user_version").get()?.user_version);
+    if (version > migrations.length) throw new Error("Worker state requires a newer code-crawler");
+    for (let i = version; i < migrations.length; i++) db.exec(`${migrations[i]} PRAGMA user_version=${i + 1};`);
+    db.exec("COMMIT");
+    return db;
+  } catch (e) { db.close(); throw e; }
+}
+
+export function getSettings(db: DatabaseSync): Settings {
+  const rows = db.prepare("SELECT name,seconds FROM settings").all();
+  return Object.fromEntries(rows.map(r => [r.name, r.seconds])) as Settings;
+}
+
+export function updateSettings(db: DatabaseSync, changes: Partial<Settings>) {
+  const update = db.prepare("UPDATE settings SET seconds=? WHERE name=?");
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const [name, seconds] of Object.entries(changes)) update.run(seconds, name);
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+  return getSettings(db);
+}

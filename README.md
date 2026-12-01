@@ -65,3 +65,26 @@ in the versioned `evals/history/` directory. No model calls are made.
 directory is `~/.code-crawler`; override it with `CRAWLER_STATE`. This first
 inspection path accepts a local Git directory. The eval uses the same service
 on an ephemeral port. License: Apache-2.0.
+
+## Contract and clients
+
+`packages/protocol/openapi.yaml` defines the shipped operations. `npm run
+generate` builds the [Orval fetch client](https://orval.dev/docs/guides/fetch);
+`npm run check:generated` checks it for drift. `node apps/cli/main.mjs --help`
+derives its commands from that same file without starting the worker.
+[Restish](https://rest.sh/docs/reference/openapi-cli-integration/) v2.3.0
+successfully discovered the first seven operations from the shipped file.
+The packaged CLI reads it directly with Node, avoiding a second platform
+binary and a separate registration/spec cache.
+
+```sh
+npx playwright install firefox
+npm run test:contract
+```
+
+The proof installs the local tarball in a fresh directory, checks installed
+help, seeds differently tagged findings through a check, and compares actual
+keys returned by the CLI and the generated client in Firefox. It also checks
+HTTP 400 for invalid intervals, simultaneous edits to different intervals and
+persisted values in both clients after restart. The seed belongs to this
+protocol test only; discovery scores use the built-in check.

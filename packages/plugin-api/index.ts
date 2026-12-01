@@ -4,31 +4,7 @@ export interface Snapshot {
   read(path: string): string;
 }
 
-export interface Citation {
-  role: string;
-  path: string;
-  revision: string;
-  start: number;
-  end: number;
-  excerpt: string;
-}
-
-export interface Finding {
-  key: string;
-  summary: string;
-  tags: string[];
-  claim: {
-    kind: string;
-    subject: { path: string; symbol: string };
-    [fact: string]: unknown;
-  };
-  evidence: Citation[];
-}
-
-export interface Inspection {
-  status: "completed" | "incomplete";
-  examined: { path: string; symbol?: string; detail: string }[];
-  diagnostics: string[];
+export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics"> {
   findings: Finding[];
 }
 
@@ -40,10 +16,5 @@ export interface Check {
   inspect(snapshot: Snapshot): Inspection | Promise<Inspection>;
 }
 
-export interface CheckRun extends Omit<Inspection, "findings"> {
-  id: string;
-  repo: string;
-  revision: string;
-  check: string;
-  checkVersion: string;
-}
+import type { CheckRun, Finding } from "../protocol/client.ts";
+export type { CheckRun, Citation, Finding } from "../protocol/client.ts";

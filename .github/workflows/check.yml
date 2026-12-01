@@ -1,0 +1,19 @@
+name: Local crawler proofs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check:generated
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps firefox
+      - run: npm test
+      - run: npm run test:contract

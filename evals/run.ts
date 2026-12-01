@@ -16,7 +16,7 @@ const project = fileURLToPath(new URL("../", import.meta.url));
 function build() {
   const hash = createHash("sha256");
   const inputs = ["package-lock.json"];
-  for (const dir of ["apps/worker", "packages/checks", "packages/git", "packages/plugin-api"]) {
+  for (const dir of ["apps/worker", "packages/core", "packages/checks", "packages/git", "packages/plugin-api", "packages/protocol"]) {
     for (const entry of readdirSync(join(project, dir), { recursive: true, withFileTypes: true })) {
       if (entry.isFile() && entry.name.endsWith(".ts")) inputs.push(relative(project, join(entry.parentPath, entry.name)));
     }

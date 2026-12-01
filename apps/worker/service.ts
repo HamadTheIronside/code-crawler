@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage } from "node:http";
-import { DatabaseSync } from "node:sqlite";
+import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { git, snapshot } from "../../packages/git/snapshot.ts";
@@ -23,15 +23,7 @@ async function body(req: IncomingMessage) {
 }
 
 export async function startWorker(database: string, port = 0, checks: readonly Check[] = [documentedCharge]) {
-  const db = new DatabaseSync(database);
-  if (db.prepare("PRAGMA user_version").get()?.user_version === 0) db.exec(`
-    BEGIN;
-    CREATE TABLE repositories(id TEXT PRIMARY KEY, directory TEXT NOT NULL UNIQUE);
-    CREATE TABLE runs(id TEXT PRIMARY KEY, repo TEXT NOT NULL REFERENCES repositories(id), record TEXT NOT NULL);
-    CREATE TABLE findings(run TEXT NOT NULL REFERENCES runs(id), key TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run,key));
-    PRAGMA user_version=1;
-    COMMIT;
-  `);
+  const db = openStore(database);
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -42,17 +34,29 @@ export async function startWorker(database: string, port = 0, checks: readonly C
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
+      if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1 });
+      if (req.method === "GET" && url.pathname === "/v1/settings") return send(200, getSettings(db));
+      if (req.method === "PATCH" && url.pathname === "/v1/settings") {
+        const changes = await body(req);
+        const settings = getSettings(db);
+        if (!Object.keys(changes).length || Object.entries(changes).some(([name, value]) =>
+          !Object.hasOwn(settings, name) || typeof value !== "number" || !Number.isSafeInteger(value) || value < 1))
+          throw new RequestError(400, "Supply one or more known polling intervals in positive whole seconds");
+        return send(200, updateSettings(db, changes));
+      }
       if (req.method === "POST" && url.pathname === "/v1/repositories") {
-        const { directory } = await body(req);
-        if (typeof directory !== "string" || !directory) throw new RequestError(400, "Expected directory");
+        const input = await body(req);
+        const { directory } = input;
+        if (Object.keys(input).length !== 1 || typeof directory !== "string" || !directory) throw new RequestError(400, "Expected directory");
         const location = resolve(directory);
         try { git(location, ["rev-parse", "--git-dir"]); } catch { throw new RequestError(400, "Cannot open Git repository"); }
         db.prepare("INSERT OR IGNORE INTO repositories VALUES (?,?)").run(randomUUID(), location);
         return send(200, db.prepare("SELECT id FROM repositories WHERE directory=?").get(location));
       }
       if (req.method === "POST" && url.pathname === "/v1/check-runs") {
-        const { repo, check } = await body(req);
-        if (typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
+        const input = await body(req);
+        const { repo, check } = input;
+        if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
         const implementation = checks.find(c => c.id === check);
@@ -92,7 +96,9 @@ export async function startWorker(database: string, port = 0, checks: readonly C
       throw new RequestError(404, "Unknown operation");
     } catch (e) { send(e instanceof RequestError ? e.status : 500, { error: e instanceof RequestError ? e.message : "Worker operation failed" }); }
   });
-  await new Promise<void>((ok, fail) => server.once("error", fail).listen(port, "127.0.0.1", ok));
+  try {
+    await new Promise<void>((ok, fail) => server.once("error", fail).listen(port, "127.0.0.1", ok));
+  } catch (e) { db.close(); throw e; }
   return {
     url: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
     close: () => new Promise<void>((ok, fail) => server.close(err => { db.close(); if (err) fail(err); else ok(); })),
