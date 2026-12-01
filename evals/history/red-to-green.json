@@ -1,0 +1,150 @@
+[
+  {
+    "caseId": "fee-clean",
+    "status": "comparable",
+    "changed": [
+      "build",
+      "scorerVersion",
+      "checkVersion"
+    ],
+    "lostHits": [],
+    "gainedHits": [],
+    "newFalseAlarms": [],
+    "removedFalseAlarms": [],
+    "before": {
+      "incomplete": false,
+      "hits": [],
+      "grounded": [],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    },
+    "after": {
+      "incomplete": false,
+      "hits": [],
+      "grounded": [],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    }
+  },
+  {
+    "caseId": "fee-policy",
+    "status": "comparable",
+    "changed": [
+      "build",
+      "scorerVersion",
+      "checkVersion"
+    ],
+    "lostHits": [],
+    "gainedHits": [],
+    "newFalseAlarms": [],
+    "removedFalseAlarms": [],
+    "before": {
+      "incomplete": false,
+      "hits": [
+        "stale-fee-policy"
+      ],
+      "grounded": [
+        "stale-fee-policy"
+      ],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    },
+    "after": {
+      "incomplete": false,
+      "hits": [
+        "stale-fee-policy"
+      ],
+      "grounded": [
+        "stale-fee-policy"
+      ],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    }
+  },
+  {
+    "caseId": "named-charge",
+    "status": "comparable",
+    "changed": [
+      "build",
+      "scorerVersion",
+      "checkVersion"
+    ],
+    "lostHits": [],
+    "gainedHits": [
+      "stale-handling-policy"
+    ],
+    "newFalseAlarms": [],
+    "removedFalseAlarms": [],
+    "before": {
+      "incomplete": false,
+      "hits": [],
+      "grounded": [],
+      "missed": [
+        "stale-handling-policy"
+      ],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    },
+    "after": {
+      "incomplete": false,
+      "hits": [
+        "stale-handling-policy"
+      ],
+      "grounded": [
+        "stale-handling-policy"
+      ],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    }
+  },
+  {
+    "caseId": "named-clean",
+    "status": "comparable",
+    "changed": [
+      "build",
+      "scorerVersion",
+      "checkVersion"
+    ],
+    "lostHits": [],
+    "gainedHits": [],
+    "newFalseAlarms": [],
+    "removedFalseAlarms": [],
+    "before": {
+      "incomplete": false,
+      "hits": [],
+      "grounded": [],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    },
+    "after": {
+      "incomplete": false,
+      "hits": [],
+      "grounded": [],
+      "missed": [],
+      "duplicates": [],
+      "falseAlarms": [],
+      "unsupported": [],
+      "unjudged": []
+    }
+  }
+]

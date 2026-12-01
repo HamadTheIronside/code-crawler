@@ -78,8 +78,20 @@ function policy(comment: string) {
   if (flat) return { unit: "cents", value: Number(flat[1]), base: null };
 }
 
+function numericReturn(expression: ts.Expression, checker: ts.TypeChecker) {
+  if (ts.isNumericLiteral(expression)) return { value: Number(expression.text), definition: undefined };
+  if (!ts.isIdentifier(expression)) return;
+  let symbol = checker.getSymbolAtLocation(expression);
+  if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+  const definition = symbol?.valueDeclaration;
+  if (!definition || !ts.isVariableDeclaration(definition) || !ts.isIdentifier(definition.name) ||
+      !ts.isVariableDeclarationList(definition.parent) || !(definition.parent.flags & ts.NodeFlags.Const) ||
+      !definition.initializer || !ts.isNumericLiteral(definition.initializer)) return;
+  return { value: Number(definition.initializer.text), definition };
+}
+
 export const documentedCharge: Check = {
-  id: "documented-charge", version: "1.0.0", apiVersion: 1, triggers: ["snapshot"],
+  id: "documented-charge", version: "1.1.0", apiVersion: 1, triggers: ["snapshot"],
   inspect(snapshot) {
     const program = programFor(snapshot);
     const checker = program.getTypeChecker();
@@ -103,11 +115,13 @@ export const documentedCharge: Check = {
         const examined = { ...subject, detail: "Read documented policy and function body" };
         result.examined.push(examined);
         const [ret] = fn.body.statements;
-        if (fn.body.statements.length !== 1 || !ts.isReturnStatement(ret) || !ret.expression || !ts.isNumericLiteral(ret.expression)) {
+        const returned = fn.body.statements.length === 1 && ts.isReturnStatement(ret) && ret.expression &&
+          numericReturn(ret.expression, checker);
+        if (!returned) {
           examined.detail += "; could not establish a numeric constant return";
           continue;
         }
-        const actual = Number(ret.expression.text);
+        const actual = returned.value;
         const contracts = assertions.filter(a => a.fn === fn && a.expected === actual);
         examined.detail += `; return ${actual}; ${contracts.length} corroborating contract assertion(s)`;
         for (const assertion of contracts) {
@@ -121,6 +135,8 @@ export const documentedCharge: Check = {
               example: { input: assertion.input, documentedResult: promised, implementedResult: actual } },
             evidence: [cite("comment", file, doc.getStart(), doc.end, snapshot.revision),
               cite("implementation", file, ret.getStart(), ret.end, snapshot.revision),
+              ...(returned.definition ? [cite("definition", returned.definition.getSourceFile(),
+                returned.definition.getStart(), returned.definition.end, snapshot.revision)] : []),
               cite("intent", assertion.intent.getSourceFile(), assertion.intent.getStart(), assertion.intent.end, snapshot.revision)],
           });
           break;

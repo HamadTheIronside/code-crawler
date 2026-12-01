@@ -60,3 +60,14 @@ test("a broad report does not match; novel findings in partial labels remain unj
   assert.deepEqual(score(label, { ...obs, findings: [f] }).falseAlarms, [f.key]);
   assert.deepEqual(score({ ...label, labeling: "partial" }, { ...obs, findings: [f] }).unjudged, [f.key]);
 });
+test("one vague allegation cannot cover two issues; unexamined subjects and failed setup are incomplete", () => {
+  const other = structuredClone(issue);
+  other.id = "other-policy";
+  other.claim.subject.symbol = "subtotal";
+  const pair = { ...label, issues: [issue, other] };
+  const f = report(); f.claim.subject.symbol = "*";
+  assert.deepEqual(score(pair, { ...obs, findings: [f] }).missed, [issue.id, other.id]);
+  assert.equal(score(label, { ...obs, contractTest: { status: 1 } }).incomplete, true);
+  const run = { ...obs.run, examined: [{ path: "other.ts", detail: "Read a different module" }] };
+  assert.equal(score(label, { ...obs, run }).incomplete, true);
+});

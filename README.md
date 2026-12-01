@@ -1,0 +1,67 @@
+# code-crawler
+
+Local, reporting-only exploration of committed TypeScript. Requires Node 24.12+
+and Git. The first built-in check compares a documented numeric charge with the
+function's return value and an independently written `node:test` contract. Its
+coverage is deliberately specific; a completed run is not a clean bill of health
+for the repository.
+
+## Reproduce the discovery eval
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run eval -- --out .local/current.jsonl
+npm run compare -- evals/history/red.jsonl evals/history/green.jsonl
+```
+
+The four fixture contract tests run locally in network-isolated Linux user
+namespaces (`unshare -Urn`). If that setup fails, the trial is incomplete.
+The worker receives a repository registration and check request over loopback.
+The scorer fetches the persisted check run and findings using their API routes.
+Each trial has a new SQLite database and a new single-root Git repository; only
+the regular blobs of that commit are available to the check. It uses the actual
+TypeScript parser and symbol resolver and has no model, shell, or filesystem
+tool. No test-generated answer is passed to the check.
+
+`evals/history/initial.jsonl` records the first inspection: the original policy
+case was **already a grounded hit** and the comment-only correction was quiet.
+`red.jsonl` adds the named-constant case. Version 1.0.0 examined `handling`
+but could not establish the numeric return of `HANDLING_CENTS`. Version 1.1.0
+resolved that binding, cited the definition, and found the stale policy.
+`green.jsonl` and `red-to-green.json` record the result: one gained grounded
+hit, no lost hit, both clean controls quiet. These are deterministic check
+results, not Pi quality measurements. UUIDs and test durations vary on replay.
+
+To execute the original miss without altering the working checkout:
+
+```sh
+git worktree add --detach ../code-crawler-red 10cc3f5
+(cd ../code-crawler-red && npm ci && npm run eval -- --phase replay-red)
+```
+
+That final command **should exit 1**, naming `stale-handling-policy`. A green
+eval exits 0. Compare independent observations using the two JSONL paths;
+changed labels/revisions and incomplete trials do not count as gains.
+
+## Add a case
+
+Copy an `evals/cases/<id>/` directory. Put only investigator-visible inputs
+in `snapshot/`. Keep label version, check identity, normal test paths, expected
+structured claims and unique source anchors in `case.json`. The scorer judges
+the allegation and subject independently of summary wording; it checks each
+cited span against the actual pinned source. Use `labeling: "partial"` for
+review queues with unknown extra findings. Git fixtures may not contain links
+or `.git`. Test programs are trusted operator code.
+
+Run private cases with `npm run eval -- --cases /path/to/cases --out .local/private.jsonl`.
+History contains source text and diagnostics; only synthetic observations belong
+in the versioned `evals/history/` directory. No model calls are made.
+
+## Local worker
+
+`npm run worker` opens the loopback API at `127.0.0.1:43127`. The default state
+directory is `~/.code-crawler`; override it with `CRAWLER_STATE`. This first
+inspection path accepts a local Git directory. The eval uses the same service
+on an ephemeral port. License: Apache-2.0.

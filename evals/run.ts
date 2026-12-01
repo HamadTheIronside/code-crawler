@@ -50,18 +50,22 @@ async function observe(cases: string, caseId: string, phase: string, buildId: st
       const findings: Finding[] = await api(`/v1/findings?run=${id}`);
       if (run.repo !== repo || run.id !== id) throw new Error("Worker returned an unrelated run");
       // Run the fixture's independent contract after inspection; no test-side state enters the reader.
-      const test = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "--", ...label.testFiles], {
-        cwd: trial.directory, encoding: "utf8", maxBuffer: Infinity,
-      });
+      const args = ["--test", "--test-reporter=tap", "--", ...label.testFiles];
+      // The inspector itself has no model or network tools. Keep fixture-owned test
+      // code off the network too, or record setup as incomplete if the OS can't.
+      const test = label.localOnly
+        ? spawnSync("unshare", ["--user", "--map-root-user", "--net", "--", process.execPath, ...args],
+          { cwd: trial.directory, encoding: "utf8", maxBuffer: Infinity, env: { PATH: process.env.PATH, HOME: trial.root } })
+        : spawnSync(process.execPath, args, { cwd: trial.directory, encoding: "utf8", maxBuffer: Infinity });
       const contractTest = { files: label.testFiles, status: test.status,
         output: `${test.stdout ?? ""}${test.stderr ?? ""}${test.error?.message ?? ""}` };
       const paths = new Set([...label.issues.flatMap(i => i.anchors.map(a => a.path)),
         ...findings.flatMap(f => f.evidence.map(e => e.path))]);
       const sources = Object.fromEntries([...paths].filter(p => source.files().includes(p)).map(p => [p, source.read(p)]));
-      const observation = { revision: trial.revision, run, findings, sources };
+      const observation = { revision: trial.revision, run, findings, sources, contractTest };
       return { schemaVersion: 1, caseId, phase, label, scorerVersion, build: buildId, model: null, promptVersion: null,
         toolVersions: { node: process.version, typescript: ts.version, git: execFileSync("git", ["--version"], { encoding: "utf8" }).trim() },
-        ...observation, contractTest, score: score(label, observation) };
+        ...observation, score: score(label, observation) };
     } finally { await worker.close(); }
   } finally { trial.close(); }
 }

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual as equal } from "node:util";
 import type { CheckRun, Finding } from "../packages/plugin-api/index.ts";
 
-export const scorerVersion = "1";
+export const scorerVersion = "2";
 export interface Anchor { role: string; path: string; text: string }
 export interface Label {
   schemaVersion: 1;
@@ -17,6 +17,7 @@ export interface Observation {
   run: CheckRun;
   findings: Finding[];
   sources: Record<string, string>;
+  contractTest?: { status: number | null };
 }
 
 function grounded(anchors: Anchor[], finding: Finding, observation: Observation) {
@@ -30,8 +31,13 @@ function grounded(anchors: Anchor[], finding: Finding, observation: Observation)
         cite.end < cite.start || cite.end > lines.length) return false;
     const excerpt = lines.slice(cite.start - 1, cite.end).join("\n");
     if (excerpt !== cite.excerpt) return false;
-    const index = anchors.findIndex(a => a.role === cite.role && a.path === cite.path &&
-      excerpt.trim() === a.text.trim());
+    const index = anchors.findIndex(a => {
+      if (a.role !== cite.role || a.path !== cite.path || excerpt.trim() !== a.text.trim()) return false;
+      // Repeated text cannot distinguish two symbols. Require a larger unique label span.
+      const span = cite.end - cite.start + 1;
+      return !lines.some((_, i) => i !== cite.start - 1 &&
+        lines.slice(i, i + span).join("\n").trim() === a.text.trim() && i + span <= lines.length);
+    });
     if (index < 0) return false;
     supported.add(index);
   }
@@ -41,7 +47,9 @@ function grounded(anchors: Anchor[], finding: Finding, observation: Observation)
 export function score(label: Label, obs: Observation) {
   const result = {
     incomplete: obs.run.status !== "completed" || obs.run.check !== label.check ||
-      obs.run.revision !== obs.revision || !obs.run.examined.length,
+      obs.run.revision !== obs.revision || !obs.run.examined.length ||
+      (obs.contractTest !== undefined && obs.contractTest.status !== 0) ||
+      label.issues.some(i => !obs.run.examined.some(e => e.path === i.claim.subject.path)),
     hits: [] as string[], grounded: [] as string[], missed: [] as string[],
     duplicates: [] as string[], falseAlarms: [] as string[], unsupported: [] as string[],
     unjudged: [] as string[],
