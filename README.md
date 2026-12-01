@@ -16,7 +16,7 @@ npm run eval -- --out .local/current.jsonl
 npm run compare -- evals/history/red.jsonl evals/history/green.jsonl
 ```
 
-The four fixture contract tests run locally in network-isolated Linux user
+The fixture contract tests run locally in network-isolated Linux user
 namespaces (`unshare -Urn`). If that setup fails, the trial is incomplete.
 The worker receives a repository registration and check request over loopback.
 The scorer fetches the persisted check run and findings using their API routes.
@@ -33,6 +33,16 @@ resolved that binding, cited the definition, and found the stale policy.
 `green.jsonl` and `red-to-green.json` record the result: one gained grounded
 hit, no lost hit, both clean controls quiet. These are deterministic check
 results, not Pi quality measurements. UUIDs and test durations vary on replay.
+
+`evals/history/discovery.jsonl` extends the trial to eight cases. The
+obsolete-code check reports a compiler-confirmed unused private helper but
+leaves the dynamically dispatched `GET` route alone. The return-contract check
+finds a missing property in an unchanged caller. `node --test
+tests/regression.test.ts` runs the same return-type assertion on independent
+bad and good trees (`undefined` vs. `number`) and verifies the recovered local
+branch tip and test-only diff. Only a matching assertion failure counts as
+confirmed. Look in the finding's `testEvidence` for the base, tip, command,
+expected and actual values, output and diff.
 
 To execute the original miss without altering the working checkout:
 
@@ -135,3 +145,12 @@ a disposable cache. Its CLI participates in the account's coordination daemon.
 The built-in map uses the TypeScript compiler against committed blobs instead:
 it can index without registering a watcher or changing an existing CBM session.
 The cross-workspace proof also passed with an isolated CBM daemon already active.
+
+On the shallow `gvergnaud/ts-pattern` v5.9.0 checkout
+(`0e15315eafbbb813a91bad34496418846981c1b1`), the static map indexed 28
+functions, 12 call edges and 22 gaps. The unused-private-function check
+examined 76 files and emitted no findings; the repo has no exhaustive labels.
+[OCR's delegated preview](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/integrations/delegate.md)
+selects changes relative to the merge base. A rewritten branch may abandon a
+change absent from that range, so the worker compares the previously observed
+tree to the new head and rechecks the committed source, including unchanged callers.

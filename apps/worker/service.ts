@@ -91,7 +91,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
             .get(repo, revision, check, implementation.version);
           if (previous) return send(201, { id: previous.lastRun });
         }
-        const record = await inspect(db, repo, directory, revision, check, implementation);
+        const record = await inspect(db, repo, directory, revision, check, implementation, undefined, undefined, !allowRegistry);
         return send(201, { id: record.id });
       }
       if (req.method === "GET" && url.pathname.startsWith("/v1/check-runs/")) {

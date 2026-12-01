@@ -27,7 +27,7 @@ export async function fetchHead(directory: string, source: string, signal: Abort
   try { await git(["show-ref", "--verify", "--quiet", retained]); local = true; }
   catch { signal.throwIfAborted(); }
   if (!local) {
-    await git(["fetch", "--no-tags", "--no-recurse-submodules", "--", source, `+refs/heads/${branch}:refs/crawler/fetched`]);
+    await git(["fetch", "--update-shallow", "--no-tags", "--no-recurse-submodules", "--", source, `+refs/heads/${branch}:refs/crawler/fetched`]);
     const current = (await git(["rev-parse", "refs/crawler/fetched^{commit}"])).trim();
     if (current !== advertised) throw new Error("Default branch moved during fetch");
     await git(["update-ref", retained, current]);

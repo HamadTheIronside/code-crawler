@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1, "labelVersion": "1", "labeling": "exhaustive", "localOnly": true,
+  "check": "return-contract", "testFiles": ["billing.test.ts"], "issues": []
+}

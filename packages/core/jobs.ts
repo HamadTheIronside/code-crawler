@@ -4,9 +4,10 @@ import type { Check, CheckRun, Inspection } from "../plugin-api/index.ts";
 import { snapshot } from "../git/snapshot.ts";
 import { reportJson } from "./redact.ts";
 import type { MemoryMap } from "../memory/graph.ts";
+import { collectEvidence } from "../checks/tests/evidence.ts";
 
 export async function inspect(db: DatabaseSync, repo: string, directory: string, revision: string,
-                              check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string) {
+                              check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false) {
   let inspection: Inspection;
   try {
     if (!implementation) throw new Error("Check unavailable");
@@ -21,7 +22,11 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
       "Incompatible check API" : "Failed to read the revision or execute the check";
     inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason] };
   }
-  const { findings, interpretations, ...details } = inspection;
+  const { findings, interpretations, tests, ...details } = inspection;
+  for (const test of tests ?? []) {
+    const finding = findings.find(f => f.key === test.key);
+    if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);
+  }
   const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable", ...details };
   db.exec("BEGIN IMMEDIATE");
   try {

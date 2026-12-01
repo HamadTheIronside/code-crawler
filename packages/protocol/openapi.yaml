@@ -310,3 +310,17 @@ components:
                 path: { type: string }
                 symbol: { type: string }
         evidence: { type: array, items: { $ref: '#/components/schemas/Citation' } }
+        testEvidence: { $ref: '#/components/schemas/TestEvidence' }
+    TestEvidence:
+      type: object
+      required: [base,branch,tip,command,expected,actual,status,output,diff]
+      properties:
+        base: { type: string }
+        branch: { type: string }
+        tip: { type: string, nullable: true }
+        command: { type: array, items: { type: string } }
+        expected: { type: string }
+        actual: { type: string, nullable: true }
+        status: { type: string, enum: [confirmed,passed,unverified] }
+        output: { type: string }
+        diff: { type: string }

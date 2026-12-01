@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1, "labelVersion": "1", "labeling": "exhaustive", "localOnly": true,
+  "check": "return-contract", "testFiles": ["billing.test.ts"],
+  "issues": [{
+    "id": "caller-uses-removed-amount",
+    "claim": {"kind":"missing-return-property","subject":{"path":"checkout.ts","symbol":"due"},"property":"amount","callee":"quote"},
+    "anchors": [
+      {"role":"intent","path":"checkout.ts","text":"export function due(): number {"},
+      {"role":"access","path":"checkout.ts","text":"return quote().amount;"},
+      {"role":"contract","path":"billing.ts","text":"export function quote() { return { cents: 1200 }; }"}
+    ]
+  }]
+}

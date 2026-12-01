@@ -28,8 +28,10 @@ export class Monitor {
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
   private releases?: ReleaseMonitor;
+  private localOnly: boolean;
   constructor(db: DatabaseSync, state: string, checks: readonly Check[], allowRegistry = true) {
     this.db = db; this.state = state; this.checks = checks;
+    this.localOnly = !allowRegistry;
     db.exec("BEGIN IMMEDIATE");
     try {
       // Upgrade the original local-directory registrations without changing their IDs.
@@ -121,7 +123,7 @@ export class Monitor {
         await inspect(this.db, repo, directory, String(job.revision), check.id, check, run => {
           this.db.prepare("UPDATE jobs SET status=?,lastRun=? WHERE repo=? AND revision=? AND checkId=? AND version=?")
             .run(run.status, run.id, ...key);
-        }, typeof job.lastRun === "string" ? job.lastRun : undefined);
+        }, typeof job.lastRun === "string" ? job.lastRun : undefined, this.localOnly);
       }
     } catch { diagnostic ??= "Could not complete pending inspection"; }
     const now = Date.now();

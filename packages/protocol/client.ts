@@ -99,12 +99,36 @@ export type FindingClaim = {
   [key: string]: unknown;
  };
 
+export type TestEvidenceStatus = typeof TestEvidenceStatus[keyof typeof TestEvidenceStatus];
+
+
+export const TestEvidenceStatus = {
+  confirmed: 'confirmed',
+  passed: 'passed',
+  unverified: 'unverified',
+} as const;
+
+export interface TestEvidence {
+  base: string;
+  branch: string;
+  /** @nullable */
+  tip: string | null;
+  command: string[];
+  expected: string;
+  /** @nullable */
+  actual: string | null;
+  status: TestEvidenceStatus;
+  output: string;
+  diff: string;
+}
+
 export interface Finding {
   key: string;
   summary: string;
   tags: string[];
   claim: FindingClaim;
   evidence: Citation[];
+  testEvidence?: TestEvidence;
 }
 
 export type IdentityResponse = {

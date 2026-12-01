@@ -11,7 +11,10 @@ export interface Snapshot {
 export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics"> {
   findings: Finding[];
   interpretations?: Interpretation[];
+  tests?: ReturnTest[];
 }
+
+export interface ReturnTest { key: string; path: string; symbol: string; expectedType: string }
 
 export interface Check {
   apiVersion: 1;

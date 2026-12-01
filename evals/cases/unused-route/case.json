@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1, "labelVersion": "1", "labeling": "exhaustive", "localOnly": true,
+  "check": "obsolete-code", "testFiles": ["route.test.ts"],
+  "issues": [{
+    "id": "unused-private-old-status",
+    "claim": {"kind":"unused-private-function","subject":{"path":"app/api/health/route.ts","symbol":"oldStatus"}},
+    "anchors": [{"role":"declaration","path":"app/api/health/route.ts","text":"function oldStatus() { return \"ready\"; }"}]
+  }]
+}

@@ -39,7 +39,7 @@ export async function finishMemory(db: DatabaseSync, repo: string, directory: st
   const module = import.meta.url.endsWith(".ts") ? "./index-worker.ts" : "./index-worker.js";
   try {
     const map = await new Promise<MemoryMap>((ok, fail) => {
-      const worker = new Worker(new URL(module, import.meta.url), { workerData: { directory, revision } });
+      const worker = new Worker(new URL(module, import.meta.url), { execArgv: [], workerData: { directory, revision } });
       worker.once("message", ok).once("error", fail).once("exit", () => fail(new Error("Index worker exited without a map")));
     });
     const staged = db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, revision);
@@ -49,6 +49,9 @@ export async function finishMemory(db: DatabaseSync, repo: string, directory: st
     }
     db.prepare("UPDATE memory SET status='completed',payload=? WHERE repo=? AND revision=?").run(reportJson(map), repo, revision);
   } catch {
-    db.prepare("UPDATE memory SET status='incomplete' WHERE repo=? AND revision=?").run(repo, revision);
+    const staged = db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, revision);
+    const map: MemoryMap = staged ? JSON.parse(String(staged.payload)) : empty();
+    map.gaps.push({ path: "", detail: "Index worker could not read or resolve the committed TypeScript sources" });
+    db.prepare("UPDATE memory SET status='incomplete',payload=? WHERE repo=? AND revision=?").run(reportJson(map), repo, revision);
   }
 }
