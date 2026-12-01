@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
+import { processCommand } from "./process.mjs";
+import { startupUnit } from "./startup.mjs";
 
 // Read the spec shipped with this installation, including when the worker is down.
 const spec = parse(readFileSync(new URL("../../packages/protocol/openapi.yaml", import.meta.url), "utf8"));
@@ -20,6 +22,13 @@ function schema(value) {
 async function main([command, ...args]) {
   if (!command || command === "--help") {
     console.log([...operations].map(([name, op]) => `${name}\t${op.summary}`).join("\n"));
+    console.log("start\tStart the local worker\nstatus\tRead local process status\nstop\tStop the local worker\nstartup-unit\tPrint a Linux user service definition");
+    return;
+  }
+  if (command === "startup-unit") { process.stdout.write(startupUnit()); return; }
+  if (["start", "status", "stop"].includes(command)) {
+    if (args.length) throw new Error(`${command} takes no arguments`);
+    console.log(JSON.stringify(await processCommand(command)));
     return;
   }
   const op = operations.get(command);

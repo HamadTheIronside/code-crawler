@@ -62,9 +62,21 @@ in the versioned `evals/history/` directory. No model calls are made.
 ## Local worker
 
 `npm run worker` opens the loopback API at `127.0.0.1:43127`. The default state
-directory is `~/.code-crawler`; override it with `CRAWLER_STATE`. This first
-inspection path accepts a local Git directory. The eval uses the same service
-on an ephemeral port. License: Apache-2.0.
+directory is `~/.code-crawler`; override it with `CRAWLER_STATE`. Register a
+local Git directory with `register-repository --directory /absolute/path` or a
+remote with `watch-repository --source URL`. The watcher reads the advertised
+default branch into a private bare repository and retains each inspected commit.
+`list-watches` shows the current revision, runs and last/next Git poll in Unix
+milliseconds. A catch-up describes the head reached, not every intervening commit.
+The eval uses the same registration and inspection path on an ephemeral port.
+
+The local CLI (`node apps/cli/main.mjs` in the checkout, `code-crawler` in a
+packed installation) has `start`, `status`, and `stop` process controls. `start`
+detaches and returns the owning PID. On Linux, `startup-unit` emits a systemd
+user unit with the current installation, state, port, and executable search
+path. It does not activate the service. Linux user-manager startup and shutdown
+were exercised with a disposable runtime unit; macOS/Windows startup is unverified.
+License: Apache-2.0.
 
 ## Contract and clients
 

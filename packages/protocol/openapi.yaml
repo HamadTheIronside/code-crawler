@@ -36,6 +36,55 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Identity' }
         default: { $ref: '#/components/responses/Error' }
+  /v1/watches:
+    post:
+      operationId: watchRepository
+      summary: Watch the advertised default branch of a Git URL or local repository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source]
+              properties:
+                source: { type: string, minLength: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+    get:
+      operationId: listWatches
+      summary: Read watched branches, revisions, checks and Git polling times
+      responses:
+        '200':
+          description: Registered watches and current work
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [repo,branch,head,lastGit,nextGit,diagnostic,current]
+                  properties:
+                    repo: { type: string }
+                    branch: { type: string, nullable: true }
+                    head: { type: string, nullable: true }
+                    lastGit: { type: integer, nullable: true, description: Unix milliseconds }
+                    nextGit: { type: integer, description: Unix milliseconds }
+                    diagnostic: { type: string, nullable: true }
+                    current:
+                      type: array
+                      items:
+                        type: object
+                        required: [checkId,version,status,lastRun,attempts]
+                        properties:
+                          checkId: { type: string }
+                          version: { type: string }
+                          status: { type: string, enum: [pending,running,completed,incomplete] }
+                          lastRun: { type: string, nullable: true }
+                          attempts: { type: integer }
+        default: { $ref: '#/components/responses/Error' }
   /v1/check-runs:
     post:
       operationId: inspectRepository

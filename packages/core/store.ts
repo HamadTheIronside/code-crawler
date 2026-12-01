@@ -7,6 +7,11 @@ const migrations = [
    CREATE TABLE findings(run TEXT NOT NULL REFERENCES runs(id), key TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY(run,key));`,
   `CREATE TABLE settings(name TEXT PRIMARY KEY, seconds INTEGER NOT NULL CHECK(seconds > 0));
    INSERT INTO settings VALUES ('gitPollSeconds',300),('releasePollSeconds',3600);`,
+  `CREATE TABLE watches(repo TEXT PRIMARY KEY REFERENCES repositories(id), source TEXT UNIQUE NOT NULL,
+      branch TEXT, head TEXT, lastGit INTEGER, nextGit INTEGER NOT NULL DEFAULT 0, diagnostic TEXT);
+   CREATE TABLE jobs(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, checkId TEXT NOT NULL,
+      version TEXT NOT NULL, status TEXT NOT NULL, lastRun TEXT REFERENCES runs(id), attempts INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(repo,revision,checkId,version));`,
 ];
 
 export function openStore(database: string) {

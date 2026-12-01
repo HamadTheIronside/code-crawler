@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { get } from "node:http";
 import { promisify } from "node:util";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -37,7 +38,7 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     const spec = parse(readFileSync("packages/protocol/openapi.yaml", "utf8"));
     const ids = Object.values(spec.paths as Record<string, Record<string, { operationId: string }>>)
       .flatMap(methods => Object.values(methods).map(op => op.operationId.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()));
-    assert.deepEqual(help.split("\n").map(line => line.split("\t")[0]).sort(), ids.sort());
+    assert.deepEqual(help.split("\n").map(line => line.split("\t")[0]).sort(), [...ids, "start", "status", "stop", "startup-unit"].sort());
     assert.match(await cli("list-findings", "--help"), /--tag <string>/);
     const { id: repo } = JSON.parse(await cli("register-repository", "--directory", fixture.directory));
     const { id: run } = JSON.parse(await cli("inspect-repository", "--repo", repo, "--check", seed.id));
@@ -62,6 +63,23 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     assert.equal(mutation.status, 200);
     const expected = { gitPollSeconds: 17, releasePollSeconds: 42 };
     assert.deepEqual(JSON.parse(await cli("get-settings")), expected);
+    const unrelated = await browser.newPage();
+    await unrelated.route("http://localhost:37499/outside", route => route.fulfill({ contentType: "text/html", body: "<title>Unrelated origin</title>" }));
+    await unrelated.goto("http://localhost:37499/outside");
+    const blocked = await unrelated.evaluate(async ({ url, run }) => {
+      const read = await fetch(`${url}/v1/findings?run=${run}`).then(() => false, () => true);
+      const write = await fetch(`${url}/v1/settings`, { method: "PATCH", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gitPollSeconds: 999 }) }).then(() => false, () => true);
+      return { read, write };
+    }, { url: worker.url, run });
+    assert.deepEqual(blocked, { read: true, write: true });
+    const wrongHost = await new Promise(resolve => {
+      get(worker.url + "/v1/settings", { headers: { host: "different.invalid" } }, response => {
+        response.resume(); resolve(response.statusCode);
+      });
+    });
+    assert.equal(wrongHost, 403);
+    assert.deepEqual(JSON.parse(await cli("get-settings")), expected);
     const invalid = await page.evaluate(() => window.client.updateSettings({ gitPollSeconds: 0 }));
     assert.equal(invalid.status, 400);
     assert.ok("error" in invalid.data);
@@ -75,5 +93,31 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     assert.deepEqual(JSON.parse(await cli("get-settings")), expected);
     console.log(JSON.stringify({ client: "Firefox", version: browser.version(), run, cliAndBrowserKeys: ["id-0"],
       excludedKey: "id-1", settingsAfterRestart: expected, validation: 400, installedHelpOperations: ids.length }));
+    const env = { ...process.env, CRAWLER_STATE: join(install, "state"), CRAWLER_PORT: "0" };
+    const bin = join(install, "node_modules/.bin/code-crawler");
+    const lifecycle = async (command: string) => JSON.parse((await exec(bin, [command], { env })).stdout);
+    const started = await Promise.all([lifecycle("start"), lifecycle("start")]);
+    try {
+      assert.equal(started[0].pid, started[1].pid);
+      assert.deepEqual(await lifecycle("status"), started[0]);
+      const watch = await fetch(started[0].url + "/v1/watches", { method: "POST",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ source: fixture.directory }) });
+      assert.equal(watch.status, 200);
+      const { setTimeout: delay } = await import("node:timers/promises");
+      const signal = AbortSignal.timeout(20000);
+      for (;;) {
+        const [watch] = await (await fetch(started[0].url + "/v1/watches", { signal })).json();
+        if (watch.current?.[0]?.status === "completed") break;
+        await delay(50, undefined, { signal });
+      }
+    } finally { await lifecycle("stop"); }
+    const restarted = await lifecycle("start");
+    try {
+      assert.notEqual(restarted.pid, started[0].pid);
+      const [watch] = await (await fetch(restarted.url + "/v1/watches")).json();
+      assert.equal(watch.head, fixture.revision);
+      console.log(JSON.stringify({ detachedPid: started[0].pid, secondStartPid: started[1].pid, restartedPid: restarted.pid,
+        restoredRevision: watch.head }));
+    } finally { await lifecycle("stop"); }
   } finally { await browser.close(); await worker.close(); fixture.close(); }
 });

@@ -35,6 +35,7 @@ async function observe(cases: string, caseId: string, phase: string, buildId: st
   try {
     const source = snapshot(trial.directory, trial.revision);
     if (!label.testFiles.every(path => source.files().includes(path))) throw new Error("Contract test missing from snapshot");
+    // Keep the worker's temporary checkout/control state outside the subject.
     const worker = await startWorker(join(trial.root, "worker.sqlite"));
     try {
       async function api(route: string, body?: unknown) {

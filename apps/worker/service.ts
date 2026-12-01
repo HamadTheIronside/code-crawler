@@ -1,10 +1,11 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
-import { randomUUID } from "node:crypto";
-import { resolve } from "node:path";
-import { git, snapshot } from "../../packages/git/snapshot.ts";
+import { resolve, dirname } from "node:path";
+import { git } from "../../packages/git/snapshot.ts";
+import { Monitor } from "../../packages/core/monitor.ts";
+import { inspect } from "../../packages/core/jobs.ts";
 import { documentedCharge } from "../../packages/checks/documented-charge.ts";
-import type { Check, CheckRun, Finding, Inspection } from "../../packages/plugin-api/index.ts";
+import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 
 class RequestError extends Error {
   status: number;
@@ -24,6 +25,7 @@ async function body(req: IncomingMessage) {
 
 export async function startWorker(database: string, port = 0, checks: readonly Check[] = [documentedCharge]) {
   const db = openStore(database);
+  const monitor = new Monitor(db, dirname(database), checks);
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -35,6 +37,13 @@ export async function startWorker(database: string, port = 0, checks: readonly C
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
       if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1 });
+      if (req.method === "GET" && url.pathname === "/v1/watches") return send(200, monitor.list());
+      if (req.method === "POST" && url.pathname === "/v1/watches") {
+        const input = await body(req);
+        if (typeof input.source !== "string" || Object.keys(input).length !== 1) throw new RequestError(400, "Expected Git source");
+        try { return send(200, { id: monitor.register(input.source) }); }
+        catch { throw new RequestError(400, "Use a Git URL without credentials or an absolute local path"); }
+      }
       if (req.method === "GET" && url.pathname === "/v1/settings") return send(200, getSettings(db));
       if (req.method === "PATCH" && url.pathname === "/v1/settings") {
         const changes = await body(req);
@@ -42,7 +51,9 @@ export async function startWorker(database: string, port = 0, checks: readonly C
         if (!Object.keys(changes).length || Object.entries(changes).some(([name, value]) =>
           !Object.hasOwn(settings, name) || typeof value !== "number" || !Number.isSafeInteger(value) || value < 1))
           throw new RequestError(400, "Supply one or more known polling intervals in positive whole seconds");
-        return send(200, updateSettings(db, changes));
+        const updated = updateSettings(db, changes);
+        monitor.settingsChanged();
+        return send(200, updated);
       }
       if (req.method === "POST" && url.pathname === "/v1/repositories") {
         const input = await body(req);
@@ -50,8 +61,9 @@ export async function startWorker(database: string, port = 0, checks: readonly C
         if (Object.keys(input).length !== 1 || typeof directory !== "string" || !directory) throw new RequestError(400, "Expected directory");
         const location = resolve(directory);
         try { git(location, ["rev-parse", "--git-dir"]); } catch { throw new RequestError(400, "Cannot open Git repository"); }
-        db.prepare("INSERT OR IGNORE INTO repositories VALUES (?,?)").run(randomUUID(), location);
-        return send(200, db.prepare("SELECT id FROM repositories WHERE directory=?").get(location));
+        const id = monitor.register(location);
+        await monitor.poll(id);
+        return send(200, { id });
       }
       if (req.method === "POST" && url.pathname === "/v1/check-runs") {
         const input = await body(req);
@@ -61,23 +73,16 @@ export async function startWorker(database: string, port = 0, checks: readonly C
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
         const implementation = checks.find(c => c.id === check);
         let revision = "";
-        let inspection: Inspection;
         try {
-          revision = git(directory, ["rev-parse", "--verify", "HEAD^{commit}"]).trim();
-          inspection = implementation ? await implementation.inspect(snapshot(directory, revision)) :
-            { status: "incomplete", diagnostics: ["Check unavailable"], findings: [], examined: [] };
-        } catch {
-          inspection = { status: "incomplete", diagnostics: ["Failed to read the revision or execute the check"], findings: [], examined: [] };
+          const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);
+          revision = watched ? String(watched.head ?? "") : git(directory, ["rev-parse", "--verify", "HEAD^{commit}"]).trim();
+        } catch { /* The incomplete run still has a durable record. */ }
+        if (implementation) {
+          const previous = db.prepare(`SELECT lastRun FROM jobs WHERE repo=? AND revision=? AND checkId=? AND version=? AND status='completed'`)
+            .get(repo, revision, check, implementation.version);
+          if (previous) return send(201, { id: previous.lastRun });
         }
-        const { findings, ...details } = inspection;
-        const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable", ...details };
-        db.exec("BEGIN");
-        try {
-          db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, JSON.stringify(record));
-          const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
-          for (const finding of findings) insert.run(record.id, finding.key, JSON.stringify(finding));
-          db.exec("COMMIT");
-        } catch (e) { db.exec("ROLLBACK"); throw e; }
+        const record = await inspect(db, repo, directory, revision, check, implementation);
         return send(201, { id: record.id });
       }
       if (req.method === "GET" && url.pathname.startsWith("/v1/check-runs/")) {
@@ -98,9 +103,9 @@ export async function startWorker(database: string, port = 0, checks: readonly C
   });
   try {
     await new Promise<void>((ok, fail) => server.once("error", fail).listen(port, "127.0.0.1", ok));
-  } catch (e) { db.close(); throw e; }
+  } catch (e) { await monitor.close(); db.close(); throw e; }
   return {
     url: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
-    close: () => new Promise<void>((ok, fail) => server.close(err => { db.close(); if (err) fail(err); else ok(); })),
+    close: () => new Promise<void>((ok, fail) => server.close(async err => { await monitor.close(); db.close(); if (err) fail(err); else ok(); })),
   };
 }

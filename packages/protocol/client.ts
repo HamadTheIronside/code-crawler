@@ -99,6 +99,48 @@ export type RegisterRepositoryBody = {
   directory: string;
 };
 
+export type WatchRepositoryBody = {
+  /** @minLength 1 */
+  source: string;
+};
+
+export type ListWatches200ItemCurrentItemStatus = typeof ListWatches200ItemCurrentItemStatus[keyof typeof ListWatches200ItemCurrentItemStatus];
+
+
+export const ListWatches200ItemCurrentItemStatus = {
+  pending: 'pending',
+  running: 'running',
+  completed: 'completed',
+  incomplete: 'incomplete',
+} as const;
+
+export type ListWatches200ItemCurrentItem = {
+  checkId: string;
+  version: string;
+  status: ListWatches200ItemCurrentItemStatus;
+  /** @nullable */
+  lastRun: string | null;
+  attempts: number;
+};
+
+export type ListWatches200Item = {
+  repo: string;
+  /** @nullable */
+  branch: string | null;
+  /** @nullable */
+  head: string | null;
+  /**
+     * Unix milliseconds
+     * @nullable
+     */
+  lastGit: number | null;
+  /** Unix milliseconds */
+  nextGit: number;
+  /** @nullable */
+  diagnostic: string | null;
+  current: ListWatches200ItemCurrentItem[];
+};
+
 export type InspectRepositoryBody = {
   repo: string;
   check: string;
@@ -237,6 +279,106 @@ export const registerRepository = async (registerRepositoryBody: RegisterReposit
 
   const data: registerRepositoryResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as registerRepositoryResponse
+}
+
+
+
+export type watchRepositoryResponse200 = {
+  data: IdentityResponse
+  status: 200
+}
+
+export type watchRepositoryResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type watchRepositoryResponseSuccess = (watchRepositoryResponse200) & {
+  headers: Headers;
+};
+export type watchRepositoryResponseError = (watchRepositoryResponseDefault) & {
+  headers: Headers;
+};
+
+export type watchRepositoryResponse = (watchRepositoryResponseSuccess | watchRepositoryResponseError)
+
+export const getWatchRepositoryUrl = () => {
+
+
+
+
+  return `/v1/watches`
+}
+
+/**
+ * @summary Watch the advertised default branch of a Git URL or local repository
+ */
+export const watchRepository = async (watchRepositoryBody: WatchRepositoryBody, options?: RequestInit): Promise<watchRepositoryResponse> => {
+
+  const res = await fetch(getWatchRepositoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(watchRepositoryBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: watchRepositoryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as watchRepositoryResponse
+}
+
+
+
+export type listWatchesResponse200 = {
+  data: ListWatches200Item[]
+  status: 200
+}
+
+export type listWatchesResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listWatchesResponseSuccess = (listWatchesResponse200) & {
+  headers: Headers;
+};
+export type listWatchesResponseError = (listWatchesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listWatchesResponse = (listWatchesResponseSuccess | listWatchesResponseError)
+
+export const getListWatchesUrl = () => {
+
+
+
+
+  return `/v1/watches`
+}
+
+/**
+ * @summary Read watched branches, revisions, checks and Git polling times
+ */
+export const listWatches = async ( options?: RequestInit): Promise<listWatchesResponse> => {
+
+  const res = await fetch(getListWatchesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listWatchesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listWatchesResponse
 }
 
 

@@ -1,3 +1,6 @@
+import type { CheckRun, Finding } from "../protocol/client.ts";
+export type { CheckRun, Citation, Finding } from "../protocol/client.ts";
+
 export interface Snapshot {
   readonly revision: string;
   files(): readonly string[];
@@ -15,6 +18,3 @@ export interface Check {
   triggers: readonly string[];
   inspect(snapshot: Snapshot): Inspection | Promise<Inspection>;
 }
-
-import type { CheckRun, Finding } from "../protocol/client.ts";
-export type { CheckRun, Citation, Finding } from "../protocol/client.ts";

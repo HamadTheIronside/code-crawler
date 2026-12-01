@@ -1,0 +1,126 @@
+import { randomUUID } from "node:crypto";
+import { resolve, join, isAbsolute } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import type { Check } from "../plugin-api/index.ts";
+import type { ListWatches200Item } from "../protocol/client.ts";
+import { fetchHead } from "../git/remote.ts";
+import { getSettings } from "./store.ts";
+import { inspect } from "./jobs.ts";
+
+function sourceLocation(input: string) {
+  if (isAbsolute(input)) return resolve(input);
+  if (/^[\w.-]+@[\w.-]+:[^\s]+$/.test(input)) return input;
+  const url = new URL(input);
+  const loopback = ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname);
+  if ((!["https:", "ssh:", "file:"].includes(url.protocol) && !(url.protocol === "http:" && loopback)) ||
+      url.password || url.search || url.hash || (url.protocol !== "ssh:" && url.username))
+    throw new Error("Use host Git credentials rather than embedding them in the URL");
+  return url.href;
+}
+
+export class Monitor {
+  private db: DatabaseSync;
+  private state: string;
+  private checks: readonly Check[];
+  private timer?: NodeJS.Timeout;
+  private abort = new AbortController();
+  private active = new Map<string, Promise<void>>();
+  constructor(db: DatabaseSync, state: string, checks: readonly Check[]) {
+    this.db = db; this.state = state; this.checks = checks;
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      // Upgrade the original local-directory registrations without changing their IDs.
+      for (const row of db.prepare("SELECT id,directory FROM repositories WHERE id NOT IN (SELECT repo FROM watches)").all()) {
+        db.prepare("INSERT INTO watches(repo,source) VALUES (?,?)").run(row.id, row.directory);
+        db.prepare("UPDATE repositories SET directory=? WHERE id=?").run(join(state, "repos", String(row.id)), row.id);
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    db.exec("UPDATE jobs SET status='pending' WHERE status='running'; UPDATE watches SET nextGit=0");
+    this.schedule();
+  }
+  register(input: string) {
+    const source = sourceLocation(input);
+    const existing = this.db.prepare("SELECT repo FROM watches WHERE source=?").get(source);
+    if (existing) return String(existing.repo);
+    const repo = randomUUID();
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db.prepare("INSERT INTO repositories VALUES (?,?)").run(repo, join(this.state, "repos", repo));
+      this.db.prepare("INSERT INTO watches(repo,source) VALUES (?,?)").run(repo, source);
+      this.db.exec("COMMIT");
+    } catch (e) { this.db.exec("ROLLBACK"); throw e; }
+    this.schedule();
+    return repo;
+  }
+  list(): ListWatches200Item[] {
+    return this.db.prepare(`SELECT repo,branch,head,lastGit,nextGit,diagnostic FROM watches ORDER BY rowid`).all().map(row => {
+      const current = this.db.prepare("SELECT checkId,version,status,lastRun,attempts FROM jobs WHERE repo=? AND revision=?").all(row.repo, row.head)
+        .filter(job => this.checks.some(c => c.id === job.checkId && c.version === job.version));
+      return { ...row, current } as unknown as ListWatches200Item;
+    });
+  }
+  settingsChanged() {
+    this.db.prepare("UPDATE watches SET nextGit=coalesce(lastGit,0)+?").run(getSettings(this.db).gitPollSeconds * 1000);
+    this.schedule();
+  }
+  private schedule() {
+    clearTimeout(this.timer);
+    if (this.abort.signal.aborted) return;
+    const idle = this.db.prepare("SELECT repo,nextGit FROM watches").all().filter(r => !this.active.has(String(r.repo)));
+    if (!idle.length) return;
+    const next = Math.min(...idle.map(row => Number(row.nextGit)));
+    // Node timers have a signed 32-bit delay. Longer configured intervals are re-armed.
+    this.timer = setTimeout(() => {
+      for (const row of idle) if (Number(row.nextGit) <= Date.now()) void this.poll(String(row.repo));
+      this.schedule();
+    }, Math.min(2 ** 31 - 1, Math.max(0, next - Date.now())));
+    this.timer.unref();
+  }
+  poll(repo: string) {
+    const previous = this.active.get(repo);
+    if (previous) return previous;
+    const task = this.reconcile(repo).finally(() => { this.active.delete(repo); this.schedule(); });
+    this.active.set(repo, task);
+    return task;
+  }
+  private async reconcile(repo: string) {
+    const watch = this.db.prepare("SELECT source,directory FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
+    if (!watch) return;
+    const directory = String(watch.directory);
+    let diagnostic: string | null = null;
+    try {
+      const { revision, branch } = await fetchHead(directory, String(watch.source), this.abort.signal);
+      this.db.exec("BEGIN IMMEDIATE");
+      try {
+        const enqueue = this.db.prepare("INSERT OR IGNORE INTO jobs(repo,revision,checkId,version,status) VALUES (?,?,?,?,'pending')");
+        for (const check of this.checks) enqueue.run(repo, revision, check.id, check.version);
+        this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
+        this.db.exec("COMMIT");
+      } catch (e) { this.db.exec("ROLLBACK"); throw e; }
+    } catch { diagnostic = "Could not fetch advertised Git head; check connectivity, credentials and branch"; }
+    try {
+      // Old queued jobs still read their own retained objects, even after a rewrite.
+      const jobs = this.db.prepare("SELECT revision,checkId,version FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
+      for (const job of jobs) {
+        this.abort.signal.throwIfAborted();
+        const check = this.checks.find(c => c.id === job.checkId && c.version === job.version);
+        if (!check) continue;
+        const key = [repo, job.revision, check.id, check.version];
+        this.db.prepare("UPDATE jobs SET status='running',attempts=attempts+1 WHERE repo=? AND revision=? AND checkId=? AND version=?").run(...key);
+        await inspect(this.db, repo, directory, String(job.revision), check.id, check, run => {
+          this.db.prepare("UPDATE jobs SET status=?,lastRun=? WHERE repo=? AND revision=? AND checkId=? AND version=?")
+            .run(run.status, run.id, ...key);
+        });
+      }
+    } catch { diagnostic ??= "Could not complete pending inspection"; }
+    const now = Date.now();
+    this.db.prepare("UPDATE watches SET diagnostic=?,lastGit=?,nextGit=? WHERE repo=?")
+      .run(diagnostic, now, now + getSettings(this.db).gitPollSeconds * 1000, repo);
+  }
+  async close() {
+    clearTimeout(this.timer);
+    this.abort.abort();
+    await Promise.allSettled(this.active.values());
+  }
+}
