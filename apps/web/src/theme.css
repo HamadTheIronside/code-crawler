@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+  --spacing-tight: calc(var(--spacing) * 1);
+  --spacing-row-gap: calc(var(--spacing) * 2);
+  --spacing-control-inset: calc(var(--spacing) * 3);
+  --spacing-panel-inset: calc(var(--spacing) * 5);
+  --spacing-section-gap: calc(var(--spacing) * 8);
+  --spacing-control-height: calc(var(--spacing) * 10);
+  --color-background: #f4f6f7;
+  --color-foreground: #1c272c;
+  --color-card: #ffffff;
+  --color-muted-foreground: #506168;
+  --color-border: #cbd4d6;
+  --color-input: #708389;
+  --color-ring: #007463;
+  --color-primary: #006451;
+  --color-primary-foreground: white;
+  --color-secondary: #e4f0eb;
+  --color-secondary-foreground: #205743;
+  --color-destructive: #a22d36;
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --radius-control: 0.375rem;
+  --radius-panel: 0.75rem;
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+  ::selection { @apply bg-primary text-primary-foreground; }
+  input { caret-color: var(--color-primary); }
+}
+
+@layer components {
+  .page { @apply mx-auto grid max-w-3xl gap-section-gap px-panel-inset py-section-gap; }
+  .panel { @apply min-w-0 overflow-visible rounded-panel border border-border bg-card; }
+  .panel-inset { @apply p-panel-inset; }
+  .stack { @apply grid min-w-0 gap-row-gap; }
+  .wrap { @apply flex min-w-0 flex-wrap items-center gap-row-gap; }
+  .field { @apply grid min-w-0 gap-tight; }
+  .field-hint { @apply text-sm text-muted-foreground; }
+}
