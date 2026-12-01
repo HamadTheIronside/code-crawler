@@ -8,6 +8,8 @@ import { getSettings } from "./store.ts";
 import { inspect } from "./jobs.ts";
 import { ReleaseMonitor } from "./releases.ts";
 import { finishMemory, prepareMemory } from "../memory/store.ts";
+import { privateChecks } from "../checks/private/loader.ts";
+import { snapshot } from "../git/snapshot.ts";
 
 function sourceLocation(input: string) {
   if (isAbsolute(input)) return resolve(input);
@@ -24,6 +26,7 @@ export class Monitor {
   private db: DatabaseSync;
   private state: string;
   private checks: readonly Check[];
+  private byRepo = new Map<string, readonly Check[]>();
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
@@ -61,12 +64,13 @@ export class Monitor {
   }
   list(): ListWatches200Item[] {
     return this.db.prepare(`SELECT repo,branch,head,lastGit,nextGit,diagnostic,lastRelease,nextRelease,releaseDiagnostic FROM watches ORDER BY rowid`).all().map(row => {
-      const current = this.db.prepare("SELECT checkId,version,status,lastRun,attempts FROM jobs WHERE repo=? AND revision=?").all(row.repo, row.head)
-        .filter(job => this.checks.some(c => c.id === job.checkId && c.version === job.version));
+      const current = this.db.prepare(`SELECT checkId,version,status,lastRun,attempts FROM jobs JOIN active_checks USING(repo,checkId,version)
+        WHERE repo=? AND revision=? ORDER BY jobs.rowid`).all(row.repo, row.head);
       const packages = this.db.prepare("SELECT name,run,status FROM packages WHERE repo=? AND revision=? ORDER BY name").all(row.repo, row.head);
       return { ...row, current, packages } as unknown as ListWatches200Item;
     });
   }
+  check(repo: string, id: string) { return (this.byRepo.get(repo) ?? this.checks).find(c => c.id === id); }
   settingsChanged() {
     this.db.prepare("UPDATE watches SET nextGit=coalesce(lastGit,0)+?").run(getSettings(this.db).gitPollSeconds * 1000);
     this.releases?.settingsChanged();
@@ -99,14 +103,22 @@ export class Monitor {
     let diagnostic: string | null = null;
     try {
       const { revision, branch } = await fetchHead(directory, String(watch.source), this.abort.signal);
+      const checks = [...this.checks, ...privateChecks(this.state, snapshot(directory, revision), directory,
+        new Set(this.checks.map(c => c.id)), this.abort.signal)];
       let indexRequired: boolean;
       this.db.exec("BEGIN IMMEDIATE");
       try {
         const enqueue = this.db.prepare("INSERT OR IGNORE INTO jobs(repo,revision,checkId,version,status) VALUES (?,?,?,?,'pending')");
-        for (const check of this.checks) enqueue.run(repo, revision, check.id, check.version);
+        this.db.prepare("DELETE FROM active_checks WHERE repo=?").run(repo);
+        const activate = this.db.prepare("INSERT INTO active_checks VALUES (?,?,?)");
+        for (const check of checks) {
+          enqueue.run(repo, revision, check.id, check.version);
+          activate.run(repo, check.id, check.version);
+        }
         indexRequired = prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
         this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
         this.db.exec("COMMIT");
+        this.byRepo.set(repo, checks);
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }
       if (watch.head !== revision) this.releases?.wake(repo);
       if (indexRequired) await finishMemory(this.db, repo, directory, revision);
@@ -116,8 +128,8 @@ export class Monitor {
       const jobs = this.db.prepare("SELECT revision,checkId,version,lastRun FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
       for (const job of jobs) {
         this.abort.signal.throwIfAborted();
-        const check = this.checks.find(c => c.id === job.checkId && c.version === job.version);
-        if (!check) continue;
+        const check = this.check(repo, String(job.checkId));
+        if (!check || check.version !== job.version) continue;
         const key = [repo, job.revision, check.id, check.version];
         this.db.prepare("UPDATE jobs SET status='running',attempts=attempts+1 WHERE repo=? AND revision=? AND checkId=? AND version=?").run(...key);
         await inspect(this.db, repo, directory, String(job.revision), check.id, check, run => {

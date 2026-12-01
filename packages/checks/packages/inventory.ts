@@ -55,7 +55,7 @@ export function inventory(s: Snapshot) {
         if (entry?.link) continue;
         const group = dependencies.get(target.name) ?? [];
         group.push({ workspace: dir, manifest: path.join(dir, "package.json"), kind, declared,
-          resolved: semver.valid(entry?.version) ?? semver.valid(target.rawSpec), importName: name });
+          resolved: semver.valid(entry?.version), importName: name });
         dependencies.set(target.name, group);
       }
     }

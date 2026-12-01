@@ -121,8 +121,12 @@ protocol test only; discovery scores use the built-in check.
   publication with `latest` still at `2.0.0` produced one package finding with
   two workspace resolutions/use sites. The next unchanged poll reused the run.
   A subsequent tag-only move had no new published version. The failing private
-  scope contacted only its own registry. This verifies metadata; official release
-  notes and new API applicability are not yet researched.
+  scope contacted only its own registry. When available, the worker reads
+  versioned sections of the publisher's CHANGELOG from its integrity-checked
+  same-registry tarball without installing it. The fixture's release added
+  `openAsync()` while retaining `open()`. Findings carry the publisher's text,
+  archive link, range applicability and local import sites. Missing notes do
+  not establish that an API changed.
 - The worker passes Pi's `ModelRuntime` to Pi Durable 1.7.0. Investigations use
   a per-input SQLite transcript and only `list_sources`, `relationships` and `read_source`.
   Source read through these tools can reach the **configured model provider**.
@@ -154,3 +158,25 @@ examined 76 files and emitted no findings; the repo has no exhaustive labels.
 selects changes relative to the merge base. A rewritten branch may abandon a
 change absent from that range, so the worker compares the previously observed
 tree to the new head and rechecks the committed source, including unchanged callers.
+
+## Additional checks
+
+Put `{"checks":{"my-check":"/absolute/path/to/folder"}}` in the worker's
+`checks.json`, or `{"checks":{"my-check":"./checks/my-check"}}` in the
+repository's committed `.code-crawler.json`. A repo may also refer to the
+operator's `installed:my-check`. The folder's `index.mjs` default-exports a
+v1 `Check` as defined in `packages/plugin-api/index.ts`; relative ES module
+imports work. These JavaScript checks run in QuickJS with committed
+`snapshot.files()`, `snapshot.read(path)` and `snapshot.revision`. Node APIs
+are not exposed to these modules. Check identity includes the folder's JS
+content, so editing just an imported helper wakes that check at the same SHA.
+`tests/plugins.test.ts` exercises both loading paths and the incompatible API
+case; `npm run test:contract` exercises helper replacement in a packed install.
+
+If installed on `PATH`, Ratchet runs `lint --json` against committed files in
+a disposable Git root. W103/W105 stale references produce findings; unchecked
+claims and other diagnostics are recorded separately. Missing Ratchet leaves
+applicable work incomplete. With Ratchet 0.1.2, `node --test
+tests/ratchet.proof.ts` demonstrates a removed root script invalidating an
+unchanged instruction. A root/workspace script-name collision can mask the
+workspace error in this version. No setup, hooks, or autofix are run.

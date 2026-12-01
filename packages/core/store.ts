@@ -20,6 +20,8 @@ const migrations = [
       PRIMARY KEY(repo,revision,name));`,
   `CREATE TABLE memory(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, version TEXT NOT NULL,
       status TEXT NOT NULL, payload TEXT NOT NULL, transitions TEXT NOT NULL, PRIMARY KEY(repo,revision));`,
+  `CREATE TABLE active_checks(repo TEXT NOT NULL, checkId TEXT NOT NULL, version TEXT NOT NULL, PRIMARY KEY(repo,checkId));
+   INSERT INTO active_checks SELECT repo,checkId,version FROM jobs GROUP BY repo,checkId HAVING rowid=max(rowid);`,
 ];
 
 export function openStore(database: string) {

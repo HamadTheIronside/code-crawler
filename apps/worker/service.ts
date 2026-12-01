@@ -6,6 +6,7 @@ import { Monitor } from "../../packages/core/monitor.ts";
 import { inspect } from "../../packages/core/jobs.ts";
 import { readMemory } from "../../packages/memory/store.ts";
 import { sourceChecks } from "../../packages/checks/index.ts";
+import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 
 class RequestError extends Error {
@@ -25,7 +26,7 @@ async function body(req: IncomingMessage) {
 }
 
 export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
-  const configured = checks ?? [...sourceChecks, await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
+  const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
   const db = openStore(database);
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const server = createServer(async (req, res) => {
@@ -80,7 +81,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
-        const implementation = configured.find(c => c.id === check);
+        const implementation = monitor.check(repo, check);
         let revision = "";
         try {
           const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);

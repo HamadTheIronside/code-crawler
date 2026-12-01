@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createServer } from "node:http";
 import { once } from "node:events";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -16,14 +18,21 @@ test("a maintenance publication wakes package research at a fixed SHA, while unc
   let requests = 0;
   const tags: Record<string, string> = { latest: "2.0.0" };
   const paths = new Set<string>();
+  const packageDir = join(trial.root, "package");
+  mkdirSync(packageDir);
+  writeFileSync(join(packageDir, "CHANGELOG.md"), "# Changelog\n\n## [1.0.1]\nAdded `openAsync()` alongside `open()`.\n\n## 1.0.0\nInitial release.\n");
+  const archive = execFileSync("tar", ["-czf", "-", "-C", trial.root, "package/CHANGELOG.md"]);
+  const integrity = "sha512-" + createHash("sha512").update(archive).digest("base64");
   const registry = createServer((req, res) => {
     const name = decodeURIComponent(req.url!.slice(1));
     paths.add(name);
+    if (name === "widget/-/widget-1.0.1.tgz") { res.end(archive); return; }
     if (name !== "widget") { res.writeHead(404).end(); return; }
     requests++;
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify({ name, "dist-tags": tags,
-      versions: Object.fromEntries(versions.map(v => [v, { name, version: v }])) }));
+      versions: Object.fromEntries(versions.map(v => [v, { name, version: v, dist: v === "1.0.1" ?
+        { integrity, tarball: `${origin}widget/-/widget-1.0.1.tgz` } : undefined }])) }));
   });
   registry.listen(0, "127.0.0.1"); await once(registry, "listening");
   const origin = `http://127.0.0.1:${(registry.address() as { port: number }).port}/`;
@@ -70,6 +79,11 @@ test("a maintenance publication wakes package research at a fixed SHA, while unc
     const [finding] = await api("findings?run=" + second.run);
     assert.deepEqual(finding.claim.newVersions, ["1.0.1"]);
     assert.equal(finding.claim.latest, "2.0.0");
+    const [note] = finding.claim.releaseNotes;
+    assert.equal(note.version, "1.0.1");
+    assert.match(note.text, /Added `openAsync\(\)` alongside `open\(\)`/);
+    assert.ok(!note.text.includes("Initial release"));
+    assert.equal(note.source, origin + "widget/-/widget-1.0.1.tgz");
     assert.deepEqual(finding.claim.workspaces.map((w: { resolved: string }) => w.resolved).sort(), ["1.0.0", "2.0.0"]);
     assert.ok(finding.evidence.some((e: { path: string }) => e.path === "usage.ts"));
     assert.ok(finding.evidence.some((e: { path: string }) => e.path === "apps/store/use.ts"));
@@ -81,7 +95,7 @@ test("a maintenance publication wakes package research at a fixed SHA, while unc
     const tagOnly = await until(async () => { const r = await released(); return r && r.run !== second.run ? r : undefined; });
     const [tagged] = await api("findings?run=" + tagOnly.run);
     assert.deepEqual(tagged.claim.newVersions, []);
-    assert.deepEqual([...paths], ["widget"]);
+    assert.deepEqual([...paths], ["widget", "widget/-/widget-1.0.1.tgz"]);
     assert.deepEqual([...privatePaths], ["@internal/parts"]);
     const [watch] = await api("watches");
     assert.equal(watch.packages.find((p: { name: string }) => p.name === "@internal/parts").status, "incomplete");

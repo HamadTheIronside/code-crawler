@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { get } from "node:http";
 import { promisify } from "node:util";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
 import { firefox } from "playwright";
@@ -94,6 +94,14 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     console.log(JSON.stringify({ client: "Firefox", version: browser.version(), run, cliAndBrowserKeys: ["id-0"],
       excludedKey: "id-1", settingsAfterRestart: expected, validation: 400, installedHelpOperations: ids.length }));
     const env = { ...process.env, CRAWLER_STATE: join(install, "state"), CRAWLER_PORT: "0", PI_CODING_AGENT_DIR: join(install, "pi") };
+    const plugin = join(install, "private-check");
+    mkdirSync(plugin); mkdirSync(env.CRAWLER_STATE);
+    writeFileSync(join(env.CRAWLER_STATE, "checks.json"), JSON.stringify({ checks: { "install-proof": plugin } }));
+    writeFileSync(join(plugin, "helper.mjs"), 'export default "First helper";');
+    writeFileSync(join(plugin, "index.mjs"), `import note from "./helper.mjs";
+export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"],inspect(s){
+  return {status:"completed",findings:[],examined:[{path:"pricing.ts",detail:s.read("pricing.ts").split("\\n")[0]}],diagnostics:[note]};
+}};`);
     const bin = join(install, "node_modules/.bin/code-crawler");
     const lifecycle = async (command: string) => JSON.parse((await exec(bin, [command], { env })).stdout);
     const started = await Promise.all([lifecycle("start"), lifecycle("start")]);
@@ -105,9 +113,20 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
       assert.equal(watch.status, 200);
       const { setTimeout: delay } = await import("node:timers/promises");
       const signal = AbortSignal.timeout(20000);
+      let firstRun: string | undefined;
       for (;;) {
         const [watch] = await (await fetch(started[0].url + "/v1/watches", { signal })).json();
-        if (watch.current?.[0]?.status === "completed") break;
+        const job = watch.current?.find((j: {checkId: string}) => j.checkId === "install-proof");
+        if (job?.status === "completed" && job.lastRun !== firstRun) {
+          const record = await (await fetch(started[0].url + "/v1/check-runs/" + job.lastRun)).json();
+          assert.equal(record.revision, fixture.revision);
+          if (firstRun) { assert.deepEqual(record.diagnostics, ["Changed helper"]); break; }
+          assert.deepEqual(record.diagnostics, ["First helper"]);
+          firstRun = job.lastRun;
+          writeFileSync(join(plugin, "helper.mjs"), 'export default "Changed helper";');
+          await fetch(started[0].url + "/v1/settings", { method: "PATCH", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ gitPollSeconds: 1 }) });
+        }
         await delay(50, undefined, { signal });
       }
     } finally { await lifecycle("stop"); }

@@ -44,7 +44,9 @@
     "minimatch": "11.0.10",
     "npm-package-arg": "14.0.0",
     "npm-registry-fetch": "20.0.2",
+    "quickjs-emscripten": "0.32.0",
     "semver": "7.8.5",
+    "tar": "8.0.4",
     "typescript": "5.9.3",
     "yaml": "2.9.1"
   },

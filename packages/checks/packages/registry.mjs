@@ -5,6 +5,7 @@ import npa from "npm-package-arg";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
+import { publishedNotes } from "./notes.ts";
 
 /** Load npm's project/user/global hierarchy in a disposable, revision-pinned directory. */
 export async function registryReader(npmrc) {
@@ -31,6 +32,7 @@ export async function registryReader(npmrc) {
     if (!res.ok) throw new Error(`Registry HTTP ${res.status}`);
     const pack = await res.json();
     if (pack.name !== name || !pack.versions || !pack["dist-tags"]) throw new Error("Invalid package metadata");
-    return { url: url.href, versions: Object.keys(pack.versions), tags: pack["dist-tags"] };
+    return { url: url.href, versions: Object.keys(pack.versions), tags: pack["dist-tags"],
+      notes: version => publishedNotes(version, pack.versions[version]?.dist, registry, headers, signal) };
   };
 }

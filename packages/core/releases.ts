@@ -8,6 +8,7 @@ import { research, releaseVersion, type Metadata } from "../checks/packages/rese
 import type { Check } from "../plugin-api/index.ts";
 import semver from "semver";
 import { isDeepStrictEqual } from "node:util";
+import type { ReleaseNote } from "../checks/packages/notes.ts";
 
 export class ReleaseMonitor {
   private db: DatabaseSync;
@@ -62,12 +63,23 @@ export class ReleaseMonitor {
           let check: Check;
           try {
             const raw = await reader(name, this.abort.signal);
-            metadata = { ...raw, versions: raw.versions.filter(v => !!semver.valid(v)).sort(semver.compare) };
+             metadata = { url: raw.url, tags: raw.tags, versions: raw.versions.filter(v => !!semver.valid(v)).sort(semver.compare) };
             const sameRegistry = old?.url === metadata.url;
             const newVersions = sameRegistry ? metadata.versions.filter(v => !old!.versions.includes(v)) : [];
             if (previous?.revision === revision && previous.version === releaseVersion && previous.status === "completed" &&
                 isDeepStrictEqual(old, metadata)) continue;
-            check = research(name, deps, manifests, metadata, newVersions);
+            const targets = newVersions.length ? newVersions : [metadata.tags.latest].filter(v => semver.valid(v) &&
+              deps.some(d => !d.resolved || semver.lt(d.resolved, v)));
+            const notes: ReleaseNote[] = [];
+            for (const version of targets) {
+              const sections = await raw.notes(version).catch(() => { this.abort.signal.throwIfAborted(); return []; });
+              for (const section of sections) {
+                const relevant = newVersions.length ? newVersions.includes(section.version) :
+                  deps.some(d => d.resolved ? semver.lt(d.resolved, section.version) : section.version === version);
+                if (relevant && !notes.some(n => n.version === section.version && n.text === section.text)) notes.push(section);
+              }
+            }
+            check = research(name, deps, manifests, metadata, newVersions, notes);
           } catch {
             this.abort.signal.throwIfAborted();
             check = { apiVersion: 1, id: "package-releases", version: releaseVersion, triggers: ["release"],
