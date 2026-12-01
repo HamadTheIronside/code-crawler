@@ -21,7 +21,9 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     const request = JSON.parse(Buffer.concat(chunks).toString());
     const hadToolResult = request.messages.some((m: { role: string }) => m.role === "tool");
     requests.push({ model: request.model, tools: (request.tools ?? []).map((t: { function: { name: string } }) => t.function.name), hadToolResult });
-    const final = hadToolResult ? { content: JSON.stringify({ findings: [], diagnostics: ["Scripted transport proof only"] }) } :
+    const final = hadToolResult ? { content: JSON.stringify({ findings: [], diagnostics: ["Scripted transport proof only"],
+      interpretations: [{ feature: "pricing.ts#fee", text: "Workflow receipt for the fee body",
+        evidence: [{ role: "implementation", path: "pricing.ts", start: 3, end: 3 }] }] }) } :
       { tool_calls: [{ index: 0, id: "read1", type: "function", function: { name: "read_source", arguments: '{"path":"pricing.ts"}' } }] };
     const chunk = (delta: unknown, finish_reason: string | null) => `data: ${JSON.stringify({ id: "cmpl-demo", object: "chat.completion.chunk",
       created: 1, model: request.model, choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
@@ -46,8 +48,10 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     assert.equal(row().status, "completed", JSON.stringify(record()));
     assert.deepEqual(record().examined.map((e: { path: string }) => e.path), ["pricing.ts"]);
     assert.equal(requests.length, 2);
+    const map = JSON.parse(String(db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, trial.revision)?.payload));
+    assert.ok(map.explanations.some((e: { basis: string }) => e.basis === "pi"));
     assert.ok(requests.every(r => r.model === "workflow-only"));
-    assert.deepEqual(requests[0].tools.sort(), ["list_sources", "read_source"]);
+    assert.deepEqual(requests[0].tools.sort(), ["list_sources", "read_source", "relationships"]);
     writeFileSync(join(trial.directory, "README.md"), "A new input");
     git(trial.directory, ["add", "README.md"]);
     git(trial.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "New input"]);

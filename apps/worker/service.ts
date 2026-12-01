@@ -4,6 +4,7 @@ import { resolve, dirname } from "node:path";
 import { git } from "../../packages/git/snapshot.ts";
 import { Monitor } from "../../packages/core/monitor.ts";
 import { inspect } from "../../packages/core/jobs.ts";
+import { readMemory } from "../../packages/memory/store.ts";
 import { sourceChecks } from "../../packages/checks/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 
@@ -38,6 +39,13 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
       if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1 });
+      if (req.method === "GET" && url.pathname === "/v1/memory") {
+        const repo = url.searchParams.get("repo");
+        if (!repo) throw new RequestError(400, "Expected repo");
+        const memory = readMemory(db, repo);
+        if (!memory) throw new RequestError(404, "Unknown repository");
+        return send(200, memory);
+      }
       if (req.method === "GET" && url.pathname === "/v1/watches") return send(200, monitor.list());
       if (req.method === "POST" && url.pathname === "/v1/watches") {
         const input = await body(req);

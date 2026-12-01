@@ -18,6 +18,8 @@ const migrations = [
    CREATE TABLE packages(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, name TEXT NOT NULL,
       metadata TEXT, version TEXT NOT NULL, run TEXT NOT NULL REFERENCES runs(id), status TEXT NOT NULL,
       PRIMARY KEY(repo,revision,name));`,
+  `CREATE TABLE memory(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, version TEXT NOT NULL,
+      status TEXT NOT NULL, payload TEXT NOT NULL, transitions TEXT NOT NULL, PRIMARY KEY(repo,revision));`,
 ];
 
 export function openStore(database: string) {

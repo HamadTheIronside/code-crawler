@@ -142,6 +142,43 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Finding' } }
         default: { $ref: '#/components/responses/Error' }
+  /v1/memory:
+    get:
+      operationId: getMemory
+      summary: Read static relationships, interpretations and coverage gaps for one repository
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The map for the observed default branch head
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision,status,nodes,edges,explanations,gaps,transitions]
+                properties:
+                  revision: { type: string, nullable: true }
+                  status: { type: string, enum: [pending,completed,incomplete] }
+                  nodes: { type: array, items: { $ref: '#/components/schemas/Feature' } }
+                  edges: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+                  explanations: { type: array, items: { $ref: '#/components/schemas/Interpretation' } }
+                  gaps:
+                    type: array
+                    items:
+                      type: object
+                      required: [path,detail]
+                      properties:
+                        path: { type: string }
+                        detail: { type: string }
+                  transitions:
+                    type: array
+                    items:
+                      type: object
+                      required: [status,features]
+                      properties:
+                        status: { type: string }
+                        features: { type: array, items: { type: string } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/settings:
     get:
       operationId: getSettings
@@ -192,6 +229,30 @@ components:
             properties:
               error: { type: string }
   schemas:
+    Feature:
+      type: object
+      required: [id,path,symbol,evidence]
+      properties:
+        id: { type: string }
+        path: { type: string }
+        symbol: { type: string }
+        evidence: { $ref: '#/components/schemas/Citation' }
+    Relationship:
+      type: object
+      required: [from,to,evidence]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        evidence: { $ref: '#/components/schemas/Citation' }
+    Interpretation:
+      type: object
+      required: [feature,status,basis,text,evidence]
+      properties:
+        feature: { type: string }
+        status: { type: string, enum: [Verified, Needs recheck] }
+        basis: { type: string, enum: [source,pi] }
+        text: { type: string }
+        evidence: { type: array, items: { $ref: '#/components/schemas/Citation' } }
     Interval: { type: integer, minimum: 1 }
     Settings:
       type: object

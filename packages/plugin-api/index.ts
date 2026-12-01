@@ -1,4 +1,5 @@
 import type { CheckRun, Finding } from "../protocol/client.ts";
+import type { Interpretation, Relationship } from "../protocol/client.ts";
 export type { CheckRun, Citation, Finding } from "../protocol/client.ts";
 
 export interface Snapshot {
@@ -9,6 +10,7 @@ export interface Snapshot {
 
 export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics"> {
   findings: Finding[];
+  interpretations?: Interpretation[];
 }
 
 export interface Check {
@@ -16,5 +18,5 @@ export interface Check {
   id: string;
   version: string;
   triggers: readonly string[];
-  inspect(snapshot: Snapshot, input?: { repo: string; retryOf?: string }): Inspection | Promise<Inspection>;
+  inspect(snapshot: Snapshot, input?: { repo: string; retryOf?: string; relationships?: () => Relationship[] }): Inspection | Promise<Inspection>;
 }

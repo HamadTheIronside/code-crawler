@@ -114,10 +114,24 @@ protocol test only; discovery scores use the built-in check.
   scope contacted only its own registry. This verifies metadata; official release
   notes and new API applicability are not yet researched.
 - The worker passes Pi's `ModelRuntime` to Pi Durable 1.7.0. Investigations use
-  a per-input SQLite transcript and only `list_sources` and `read_source`.
+  a per-input SQLite transcript and only `list_sources`, `relationships` and `read_source`.
   Source read through these tools can reach the **configured model provider**.
   With no Pi default model the check is incomplete; the other checks still run.
   `tests/pi.test.ts` uses a disposable Pi configuration and a counted loopback
   HTTP transport. Two requests on registration, two on a commit, none on
   replay of the saved answer, and none over three hours of simulated idle
   polls. The scripted replies prove workflow behavior only.
+
+`get-memory --repo ID` reads the map. The initial static index covers named
+top-level TypeScript function bodies. It stores source nodes, observed call
+edges, unresolved calls, source-derived summaries and optional Pi interpretations
+as distinct data. A change to a callee invalidates dependent explanations,
+including callers in unchanged files. Evidence links carry their own revisions.
+`tests/memory.test.ts` exercises that transition across workspaces while an
+unrelated feature stays unaffected and a local test-only branch stays out.
+
+Codebase Memory MCP 0.12.1 indexed the positive fixture (7 nodes, 9 edges) in
+a disposable cache. Its CLI participates in the account's coordination daemon.
+The built-in map uses the TypeScript compiler against committed blobs instead:
+it can index without registering a watcher or changing an existing CBM session.
+The cross-workspace proof also passed with an isolated CBM daemon already active.

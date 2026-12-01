@@ -5,6 +5,54 @@
  * Local worker protocol. All source references identify committed content.
  * OpenAPI spec version: 1.0.0
  */
+export interface Citation {
+  role: string;
+  path: string;
+  revision: string;
+  /** @minimum 1 */
+  start: number;
+  /** @minimum 1 */
+  end: number;
+  excerpt: string;
+}
+
+export interface Feature {
+  id: string;
+  path: string;
+  symbol: string;
+  evidence: Citation;
+}
+
+export interface Relationship {
+  from: string;
+  to: string;
+  evidence: Citation;
+}
+
+export type InterpretationStatus = typeof InterpretationStatus[keyof typeof InterpretationStatus];
+
+
+export const InterpretationStatus = {
+  Verified: 'Verified',
+  Needs_recheck: 'Needs recheck',
+} as const;
+
+export type InterpretationBasis = typeof InterpretationBasis[keyof typeof InterpretationBasis];
+
+
+export const InterpretationBasis = {
+  source: 'source',
+  pi: 'pi',
+} as const;
+
+export interface Interpretation {
+  feature: string;
+  status: InterpretationStatus;
+  basis: InterpretationBasis;
+  text: string;
+  evidence: Citation[];
+}
+
 /**
  * @minimum 1
  */
@@ -38,17 +86,6 @@ export interface CheckRun {
   status: CheckRunStatus;
   diagnostics: string[];
   examined: CheckRunExaminedItem[];
-}
-
-export interface Citation {
-  role: string;
-  path: string;
-  revision: string;
-  /** @minimum 1 */
-  start: number;
-  /** @minimum 1 */
-  end: number;
-  excerpt: string;
 }
 
 export type FindingClaimSubject = {
@@ -169,6 +206,40 @@ export type InspectRepositoryBody = {
 export type ListFindingsParams = {
   run: string;
   tag?: string;
+};
+
+export type GetMemoryParams = {
+  repo: string;
+};
+
+export type GetMemory200Status = typeof GetMemory200Status[keyof typeof GetMemory200Status];
+
+
+export const GetMemory200Status = {
+  pending: 'pending',
+  completed: 'completed',
+  incomplete: 'incomplete',
+} as const;
+
+export type GetMemory200GapsItem = {
+  path: string;
+  detail: string;
+};
+
+export type GetMemory200TransitionsItem = {
+  status: string;
+  features: string[];
+};
+
+export type GetMemory200 = {
+  /** @nullable */
+  revision: string | null;
+  status: GetMemory200Status;
+  nodes: Feature[];
+  edges: Relationship[];
+  explanations: Interpretation[];
+  gaps: GetMemory200GapsItem[];
+  transitions: GetMemory200TransitionsItem[];
 };
 
 export type UpdateSettingsBody = {
@@ -556,6 +627,63 @@ export const listFindings = async (params: ListFindingsParams, options?: Request
 
   const data: listFindingsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as listFindingsResponse
+}
+
+
+
+export type getMemoryResponse200 = {
+  data: GetMemory200
+  status: 200
+}
+
+export type getMemoryResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getMemoryResponseSuccess = (getMemoryResponse200) & {
+  headers: Headers;
+};
+export type getMemoryResponseError = (getMemoryResponseDefault) & {
+  headers: Headers;
+};
+
+export type getMemoryResponse = (getMemoryResponseSuccess | getMemoryResponseError)
+
+export const getGetMemoryUrl = (params: GetMemoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/memory?${stringifiedParams}` : `/v1/memory`
+}
+
+/**
+ * @summary Read static relationships, interpretations and coverage gaps for one repository
+ */
+export const getMemory = async (params: GetMemoryParams, options?: RequestInit): Promise<getMemoryResponse> => {
+
+  const res = await fetch(getGetMemoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getMemoryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMemoryResponse
 }
 
 

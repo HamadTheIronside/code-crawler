@@ -22,19 +22,25 @@ function lockEntry(packages: Record<string, LockEntry>, directory: string, name:
   }
 }
 
-export function inventory(s: Snapshot) {
+export function workspaceManifests(s: Snapshot) {
   const files = s.files();
-  const dependencies = new Map<string, Dependency[]>();
   const manifests = new Map<string, Manifest>();
-  if (!files.includes("package.json")) return { dependencies, manifests };
+  if (!files.includes("package.json")) return manifests;
   const root: Manifest = JSON.parse(s.read("package.json"));
   const patterns = Array.isArray(root.workspaces) ? root.workspaces : root.workspaces?.packages ?? [];
   manifests.set(".", root);
   for (const file of files.filter(p => p.endsWith("/package.json") && !p.split("/").includes("node_modules"))) {
     const dir = path.dirname(file);
     if (patterns.some(p => !p.startsWith("!") && minimatch(dir, p)) &&
-        !patterns.some(p => p.startsWith("!") && minimatch(dir, p.slice(1)))) manifests.set(dir, JSON.parse(s.read(file)));
+      !patterns.some(p => p.startsWith("!") && minimatch(dir, p.slice(1)))) manifests.set(dir, JSON.parse(s.read(file)));
   }
+  return manifests;
+}
+
+export function inventory(s: Snapshot) {
+  const files = s.files();
+  const dependencies = new Map<string, Dependency[]>();
+  const manifests = workspaceManifests(s);
   const local = new Set([...manifests.values()].map(m => m.name));
   const lock = ["npm-shrinkwrap.json", "package-lock.json"].find(p => files.includes(p));
   const packages = lock ? JSON.parse(s.read(lock)).packages ?? {} : {};

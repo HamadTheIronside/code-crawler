@@ -7,6 +7,7 @@ import { fetchHead } from "../git/remote.ts";
 import { getSettings } from "./store.ts";
 import { inspect } from "./jobs.ts";
 import { ReleaseMonitor } from "./releases.ts";
+import { finishMemory, prepareMemory } from "../memory/store.ts";
 
 function sourceLocation(input: string) {
   if (isAbsolute(input)) return resolve(input);
@@ -96,14 +97,17 @@ export class Monitor {
     let diagnostic: string | null = null;
     try {
       const { revision, branch } = await fetchHead(directory, String(watch.source), this.abort.signal);
+      let indexRequired: boolean;
       this.db.exec("BEGIN IMMEDIATE");
       try {
         const enqueue = this.db.prepare("INSERT OR IGNORE INTO jobs(repo,revision,checkId,version,status) VALUES (?,?,?,?,'pending')");
         for (const check of this.checks) enqueue.run(repo, revision, check.id, check.version);
+        indexRequired = prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
         this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
         this.db.exec("COMMIT");
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }
       if (watch.head !== revision) this.releases?.wake(repo);
+      if (indexRequired) await finishMemory(this.db, repo, directory, revision);
     } catch { diagnostic = "Could not fetch advertised Git head; check connectivity, credentials and branch"; }
     try {
       // Old queued jobs still read their own retained objects, even after a rewrite.

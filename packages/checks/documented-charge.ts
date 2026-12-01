@@ -1,25 +1,7 @@
 import ts from "typescript";
 import path from "node:path/posix";
-import type { Check, Citation, Inspection, Snapshot } from "../plugin-api/index.ts";
-
-// Give the type checker a closed file system. Never fall back to the compiler's host FS.
-function programFor(snapshot: Snapshot) {
-  const files = new Map<string, ts.SourceFile>();
-  for (const name of snapshot.files().filter(n => /\.tsx?$/.test(n) && !n.endsWith(".d.ts"))) {
-    files.set("/" + name, ts.createSourceFile("/" + name, snapshot.read(name), ts.ScriptTarget.Latest, true));
-  }
-  const options: ts.CompilerOptions = {
-    module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    allowImportingTsExtensions: true, noLib: true, types: [], noEmit: true,
-  };
-  const host: ts.CompilerHost = {
-    fileExists: n => files.has(n), readFile: n => files.get(n)?.text,
-    getSourceFile: n => files.get(n), getDefaultLibFileName: () => "",
-    getCurrentDirectory: () => "/", getCanonicalFileName: n => n,
-    getNewLine: () => "\n", useCaseSensitiveFileNames: () => true, writeFile() {},
-  };
-  return ts.createProgram([...files.keys()], options, host);
-}
+import type { Check, Citation, Inspection } from "../plugin-api/index.ts";
+import { programFor } from "../memory/compiler.ts";
 
 function importOrigin(expr: ts.Expression, checker: ts.TypeChecker): [string, string] | undefined {
   const name = ts.isPropertyAccessExpression(expr) ? expr.expression : expr;
