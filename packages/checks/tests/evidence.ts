@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { git } from "../../git/snapshot.ts";
 import type { ReturnTest } from "../../plugin-api/index.ts";
@@ -57,13 +57,26 @@ export async function collectEvidence(directory: string, base: string, test: Ret
         bare(["show", `${tip}:${name}`]) !== source) throw new Error("Existing evidence reference does not match the proposal");
     record.tip = tip;
     record.diff = redact(bare(["diff", "--no-ext-diff", "--no-textconv", base, tip, "--", name]));
+    const manifest = join(checkout, "package.json");
+    const pkg = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")) : {};
+    const { NODE_TEST_CONTEXT: _runnerContext, ...env } = process.env;
+    const runNode = (args: string[]) => execute(localOnly ? "unshare" : process.execPath,
+      localOnly ? ["-Urn", "--", process.execPath, ...args] : args, { cwd: checkout, maxBuffer: Infinity, env });
+    if (["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].some(k => Object.keys(pkg[k] ?? {}).length) || pkg.workspaces) {
+      const npm = [process.env.npm_execpath, join(dirname(process.execPath), "../lib/node_modules/npm/bin/npm-cli.js"),
+        join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")].find(p => p?.endsWith("npm-cli.js") && existsSync(p));
+      const locked = ["npm-shrinkwrap.json", "package-lock.json"].some(p => existsSync(join(checkout, p)));
+      const args = [locked ? "ci" : "install", "--ignore-scripts", "--no-audit", "--no-fund", "--fetch-retries=0",
+        ...(locked ? [] : ["--package-lock=false"]), ...(localOnly ? ["--offline"] : [])];
+      record.setup = { command: ["npm", ...args], status: "unavailable" };
+      if (!npm) { record.output = "npm unavailable; assertion not run"; return record; }
+      try { await runNode([npm, ...args]); record.setup.status = "completed"; }
+      catch { record.setup.status = "failed"; record.output = "Dependency installation failed; assertion not run"; return record; }
+    }
     let exit = 0;
     try {
-      const [program, ...args] = localOnly ? ["unshare", "-Urn", "--", process.execPath, ...command.slice(1)] :
-        [process.execPath, ...command.slice(1)];
       // This is a new top-level test runner even when the worker is hosted by node:test.
-      const { NODE_TEST_CONTEXT: _runnerContext, ...env } = process.env;
-      const result = await execute(program, args, { cwd: checkout, maxBuffer: Infinity, env });
+      const result = await runNode(command.slice(1));
       record.output = redact(result.stdout + result.stderr);
     } catch (e) {
       const failure = e as { code?: number; stdout?: string; stderr?: string };

@@ -88,6 +88,14 @@ path. It does not activate the service. Linux user-manager startup and shutdown
 were exercised with a disposable runtime unit; macOS/Windows startup is unverified.
 License: Apache-2.0.
 
+Use `list-issues --repo ID` for persistent issues across runs; `list-findings
+--run ID` returns the immutable inspection. `edit-tag` changes one finding's
+tags. `get-source` names the repository, path and revision explicitly. The
+lifecycle proof (`node --test tests/lifecycle.test.ts`) moves two like-named
+issues, retains manual edits, confirms a correction with fresh evidence, and
+leaves removed evidence needing recheck. A late A result is still readable
+after B completes but cannot replace B's current findings or map.
+
 ## Contract and clients
 
 `packages/protocol/openapi.yaml` defines the shipped operations. `npm run

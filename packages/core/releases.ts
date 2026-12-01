@@ -90,7 +90,7 @@ export class ReleaseMonitor {
             this.db.prepare(`INSERT INTO packages VALUES (?,?,?,?,?,?,?) ON CONFLICT(repo,revision,name) DO UPDATE SET
               metadata=excluded.metadata,version=excluded.version,run=excluded.run,status=excluded.status`)
               .run(repo, revision, name, metadata ? JSON.stringify(metadata) : null, releaseVersion, run.id, run.status);
-          });
+          }, undefined, false, `package:${name}`);
         }
       }
     } catch { diagnostic = "Package inventory or registry configuration unavailable"; }

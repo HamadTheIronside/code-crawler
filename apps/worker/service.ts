@@ -1,13 +1,15 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
 import { resolve, dirname } from "node:path";
-import { git } from "../../packages/git/snapshot.ts";
+import { git, snapshot } from "../../packages/git/snapshot.ts";
 import { Monitor } from "../../packages/core/monitor.ts";
 import { inspect } from "../../packages/core/jobs.ts";
 import { readMemory } from "../../packages/memory/store.ts";
 import { sourceChecks } from "../../packages/checks/index.ts";
 import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
+import { editTag, listIssues } from "../../packages/core/issues.ts";
+import { redact } from "../../packages/core/redact.ts";
 
 class RequestError extends Error {
   status: number;
@@ -40,6 +42,31 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
       if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1 });
+      if (req.method === "GET" && url.pathname === "/v1/issues") {
+        const repo = url.searchParams.get("repo");
+        if (!repo) throw new RequestError(400, "Expected repo");
+        if (!db.prepare("SELECT id FROM repositories WHERE id=?").get(repo)) throw new RequestError(404, "Unknown repository");
+        return send(200, listIssues(db, repo, url.searchParams.get("tag"), url.searchParams.get("search")));
+      }
+      if (req.method === "POST" && url.pathname === "/v1/tags") {
+        const { repo, issue, action, tag, replacement, ...other } = await body(req);
+        if (typeof repo !== "string" || typeof issue !== "string" || typeof tag !== "string" || !tag.trim() ||
+          typeof action !== "string" || !["add","remove","rename"].includes(action) || Object.keys(other).length ||
+          (action === "rename" ? typeof replacement !== "string" || !replacement.trim() : replacement !== undefined))
+          throw new RequestError(400, "Expected repo, issue, tag and action; rename requires a replacement");
+        if (!editTag(db, repo, issue, action, tag.trim(), typeof replacement === "string" ? replacement.trim() : undefined))
+          throw new RequestError(404, "Unknown repository finding");
+        return send(200, { id: issue });
+      }
+      if (req.method === "GET" && url.pathname === "/v1/source") {
+        const repo = url.searchParams.get("repo"), revision = url.searchParams.get("revision"), path = url.searchParams.get("path");
+        if (!repo || !revision || !path) throw new RequestError(400, "Expected repo, revision and path");
+        const dir = db.prepare(`SELECT directory FROM repositories JOIN memory ON id=repo WHERE repo=? AND revision=?`).get(repo, revision);
+        try {
+          if (!dir || /(^|\/)(?:\.env(?:\..*)?|\.npmrc|\.git-credentials|auth\.json|id_(?:rsa|ed25519)|[^/]+\.(?:pem|p12|pfx|key))$/i.test(path)) throw new Error();
+          return send(200, { path, revision, text: redact(snapshot(String(dir.directory), revision).read(path)) });
+        } catch { throw new RequestError(404, "Source unavailable at recorded revision"); }
+      }
       if (req.method === "GET" && url.pathname === "/v1/memory") {
         const repo = url.searchParams.get("repo");
         if (!repo) throw new RequestError(400, "Expected repo");

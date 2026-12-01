@@ -57,5 +57,13 @@ test("a callee-only commit breaks its unchanged caller; the same regression test
     assert.equal(restored.testEvidence.diff, git(bare, ["diff", base, tip]));
     assert.equal(git(bare, ["for-each-ref", "--format=%(refname:short)", "refs/heads/crawler/evidence"]).trim(), branch);
     assert.equal(git(upstream.directory, ["show-ref"]), refs);
+    writeFileSync(join(upstream.directory, "package.json"), JSON.stringify({ dependencies: { unavailable: "file:missing-package.tgz" } }));
+    git(upstream.directory, ["add", "package.json"]);
+    git(upstream.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Uninstallable dependency"]);
+    await register();
+    const [unverified] = await current();
+    assert.equal(unverified.testEvidence.status, "unverified");
+    assert.equal(unverified.testEvidence.setup.status, "failed");
+    assert.equal(unverified.testEvidence.actual, null);
   } finally { await service.close(); upstream.close(); good.close(); }
 });

@@ -5,9 +5,11 @@ import { snapshot } from "../git/snapshot.ts";
 import { reportJson } from "./redact.ts";
 import type { MemoryMap } from "../memory/graph.ts";
 import { collectEvidence } from "../checks/tests/evidence.ts";
+import { recordIssues } from "./issues.ts";
 
 export async function inspect(db: DatabaseSync, repo: string, directory: string, revision: string,
-                              check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false) {
+                              check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false,
+                              onlyKey?: string) {
   let inspection: Inspection;
   try {
     if (!implementation) throw new Error("Check unavailable");
@@ -22,7 +24,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
       "Incompatible check API" : "Failed to read the revision or execute the check";
     inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason] };
   }
-  const { findings, interpretations, tests, ...details } = inspection;
+  const { findings, interpretations, tests, corrections, ...details } = inspection;
   for (const test of tests ?? []) {
     const finding = findings.find(f => f.key === test.key);
     if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);
@@ -31,8 +33,10 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, reportJson(record));
+    if (corrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(corrections));
     const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
     for (const finding of findings) insert.run(record.id, finding.key, reportJson(finding));
+    recordIssues(db, record, findings, corrections, onlyKey);
     if (interpretations?.length && check === "pi-review" && record.status === "completed") {
       const row = db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, revision);
       if (row) {

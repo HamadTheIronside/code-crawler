@@ -12,6 +12,7 @@ export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diag
   findings: Finding[];
   interpretations?: Interpretation[];
   tests?: ReturnTest[];
+  corrections?: { key: string; evidence: Finding["evidence"] }[];
 }
 
 export interface ReturnTest { key: string; path: string; symbol: string; expectedType: string }

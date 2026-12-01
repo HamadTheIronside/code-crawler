@@ -22,6 +22,18 @@ const migrations = [
       status TEXT NOT NULL, payload TEXT NOT NULL, transitions TEXT NOT NULL, PRIMARY KEY(repo,revision));`,
   `CREATE TABLE active_checks(repo TEXT NOT NULL, checkId TEXT NOT NULL, version TEXT NOT NULL, PRIMARY KEY(repo,checkId));
    INSERT INTO active_checks SELECT repo,checkId,version FROM jobs GROUP BY repo,checkId HAVING rowid=max(rowid);`,
+  `CREATE TABLE issues(id TEXT PRIMARY KEY,repo TEXT NOT NULL,checkId TEXT NOT NULL,key TEXT NOT NULL,
+       lastRun TEXT NOT NULL,lastSeen TEXT NOT NULL,checked TEXT NOT NULL,status TEXT NOT NULL,correctedAt TEXT,
+       resolutionEvidence TEXT NOT NULL DEFAULT '[]', UNIQUE(repo,checkId,key));
+   CREATE TABLE tag_edits(issue TEXT NOT NULL REFERENCES issues(id),tag TEXT NOT NULL,present INTEGER NOT NULL,PRIMARY KEY(issue,tag));
+   CREATE TABLE run_corrections(run TEXT PRIMARY KEY REFERENCES runs(id),record TEXT NOT NULL);
+   INSERT INTO issues(id,repo,checkId,key,lastRun,lastSeen,checked,status)
+   SELECT lower(hex(randomblob(16))),r.repo,json_extract(r.record,'$.check'),f.key,r.id,
+       json_extract(r.record,'$.revision'),json_extract(r.record,'$.revision'),
+       CASE WHEN EXISTS(SELECT 1 FROM jobs j JOIN watches w ON w.repo=j.repo AND w.head=j.revision
+                         WHERE j.lastRun=r.id) OR EXISTS(SELECT 1 FROM packages p JOIN watches w ON w.repo=p.repo AND w.head=p.revision
+                         WHERE p.run=r.id) THEN 'open' ELSE 'needs recheck' END
+     FROM runs r JOIN findings f ON f.run=r.id GROUP BY r.repo,json_extract(r.record,'$.check'),f.key HAVING r.rowid=max(r.rowid);`,
 ];
 
 export function openStore(database: string) {

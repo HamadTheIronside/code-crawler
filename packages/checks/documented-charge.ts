@@ -73,7 +73,7 @@ function numericReturn(expression: ts.Expression, checker: ts.TypeChecker) {
 }
 
 export const documentedCharge: Check = {
-  id: "documented-charge", version: "1.1.0", apiVersion: 1, triggers: ["snapshot"],
+  id: "documented-charge", version: "1.2.0", apiVersion: 1, triggers: ["snapshot"],
   inspect(snapshot) {
     const program = programFor(snapshot);
     const checker = program.getTypeChecker();
@@ -108,8 +108,13 @@ export const documentedCharge: Check = {
         examined.detail += `; return ${actual}; ${contracts.length} corroborating contract assertion(s)`;
         for (const assertion of contracts) {
           const promised = terms.unit === "percent" ? assertion.input * terms.value / 100 : terms.value;
-          if (actual === promised) continue;
           const key = `${this.id}:${name}:${subject.symbol}`;
+          if (actual === promised) {
+            (result.corrections ??= []).push({ key, evidence: [cite("comment", file, doc.getStart(), doc.end, snapshot.revision),
+              cite("implementation", file, ret.getStart(), ret.end, snapshot.revision),
+              cite("intent", assertion.intent.getSourceFile(), assertion.intent.getStart(), assertion.intent.end, snapshot.revision)] });
+            continue;
+          }
           result.findings.push({
             key, summary: `${subject.symbol} documents ${terms.value}${terms.unit === "percent" ? "%" : " cents"}, but returns ${actual}, as its contract test expects.`,
             tags: ["stale comment"], claim: { kind: "stale-comment", subject,

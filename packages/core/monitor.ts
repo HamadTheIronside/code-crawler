@@ -10,6 +10,7 @@ import { ReleaseMonitor } from "./releases.ts";
 import { finishMemory, prepareMemory } from "../memory/store.ts";
 import { privateChecks } from "../checks/private/loader.ts";
 import { snapshot } from "../git/snapshot.ts";
+import { restoreIssueState } from "./issues.ts";
 
 function sourceLocation(input: string) {
   if (isAbsolute(input)) return resolve(input);
@@ -109,14 +110,20 @@ export class Monitor {
       this.db.exec("BEGIN IMMEDIATE");
       try {
         const enqueue = this.db.prepare("INSERT OR IGNORE INTO jobs(repo,revision,checkId,version,status) VALUES (?,?,?,?,'pending')");
+        const previousChecks = new Map(this.db.prepare("SELECT checkId,version FROM active_checks WHERE repo=?").all(repo)
+          .map(c => [String(c.checkId), String(c.version)]));
+        const changedConfig = previousChecks.size !== checks.length || checks.some(c => previousChecks.get(c.id) !== c.version);
         this.db.prepare("DELETE FROM active_checks WHERE repo=?").run(repo);
         const activate = this.db.prepare("INSERT INTO active_checks VALUES (?,?,?)");
         for (const check of checks) {
           enqueue.run(repo, revision, check.id, check.version);
           activate.run(repo, check.id, check.version);
+          if (previousChecks.get(check.id) !== check.version)
+            this.db.prepare("UPDATE issues SET checked='' WHERE repo=? AND checkId=?").run(repo, check.id);
         }
         indexRequired = prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
         this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
+        if (watch.head !== revision || changedConfig) restoreIssueState(this.db, repo, revision);
         this.db.exec("COMMIT");
         this.byRepo.set(repo, checks);
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }

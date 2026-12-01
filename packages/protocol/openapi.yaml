@@ -142,6 +142,63 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Finding' } }
         default: { $ref: '#/components/responses/Error' }
+  /v1/issues:
+    get:
+      operationId: listIssues
+      summary: Read persistent findings for a repository
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: tag, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Findings with current tags and resolution state
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Issue' } }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/tags:
+    post:
+      operationId: editTag
+      summary: Add, remove or rename a tag on a repository finding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [repo, issue, action, tag]
+              properties:
+                repo: { type: string }
+                issue: { type: string }
+                action: { type: string, enum: [add,remove,rename] }
+                tag: { type: string, minLength: 1 }
+                replacement: { type: string, minLength: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/source:
+    get:
+      operationId: getSource
+      summary: Read a source file at an observed revision
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: revision, in: query, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Committed text with common credential fields redacted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path,revision,text]
+                properties:
+                  path: { type: string }
+                  revision: { type: string }
+                  text: { type: string }
+        default: { $ref: '#/components/responses/Error' }
   /v1/memory:
     get:
       operationId: getMemory
@@ -229,6 +286,19 @@ components:
             properties:
               error: { type: string }
   schemas:
+    Issue:
+      type: object
+      required: [id,repo,check,lastRun,lastSeen,status,correctedAt,resolutionEvidence,finding]
+      properties:
+        id: { type: string }
+        repo: { type: string }
+        check: { type: string }
+        lastRun: { type: string }
+        lastSeen: { type: string }
+        status: { type: string, enum: [open,needs recheck,corrected] }
+        correctedAt: { type: string, nullable: true }
+        resolutionEvidence: { type: array, items: { $ref: '#/components/schemas/Citation' } }
+        finding: { $ref: '#/components/schemas/Finding' }
     Feature:
       type: object
       required: [id,path,symbol,evidence]
@@ -324,3 +394,9 @@ components:
         status: { type: string, enum: [confirmed,passed,unverified] }
         output: { type: string }
         diff: { type: string }
+        setup:
+          type: object
+          required: [command,status]
+          properties:
+            command: { type: array, items: { type: string } }
+            status: { type: string, enum: [completed,failed,unavailable] }

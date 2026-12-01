@@ -5,6 +5,15 @@
  * Local worker protocol. All source references identify committed content.
  * OpenAPI spec version: 1.0.0
  */
+export type IssueStatus = typeof IssueStatus[keyof typeof IssueStatus];
+
+
+export const IssueStatus = {
+  open: 'open',
+  needs_recheck: 'needs recheck',
+  corrected: 'corrected',
+} as const;
+
 export interface Citation {
   role: string;
   path: string;
@@ -14,6 +23,77 @@ export interface Citation {
   /** @minimum 1 */
   end: number;
   excerpt: string;
+}
+
+export type TestEvidenceStatus = typeof TestEvidenceStatus[keyof typeof TestEvidenceStatus];
+
+
+export const TestEvidenceStatus = {
+  confirmed: 'confirmed',
+  passed: 'passed',
+  unverified: 'unverified',
+} as const;
+
+export type TestEvidenceSetupStatus = typeof TestEvidenceSetupStatus[keyof typeof TestEvidenceSetupStatus];
+
+
+export const TestEvidenceSetupStatus = {
+  completed: 'completed',
+  failed: 'failed',
+  unavailable: 'unavailable',
+} as const;
+
+export type TestEvidenceSetup = {
+  command: string[];
+  status: TestEvidenceSetupStatus;
+};
+
+export interface TestEvidence {
+  base: string;
+  branch: string;
+  /** @nullable */
+  tip: string | null;
+  command: string[];
+  expected: string;
+  /** @nullable */
+  actual: string | null;
+  status: TestEvidenceStatus;
+  output: string;
+  diff: string;
+  setup?: TestEvidenceSetup;
+}
+
+export type FindingClaimSubject = {
+  path: string;
+  symbol: string;
+};
+
+export type FindingClaim = {
+  kind: string;
+  subject: FindingClaimSubject;
+  [key: string]: unknown;
+ };
+
+export interface Finding {
+  key: string;
+  summary: string;
+  tags: string[];
+  claim: FindingClaim;
+  evidence: Citation[];
+  testEvidence?: TestEvidence;
+}
+
+export interface Issue {
+  id: string;
+  repo: string;
+  check: string;
+  lastRun: string;
+  lastSeen: string;
+  status: IssueStatus;
+  /** @nullable */
+  correctedAt: string | null;
+  resolutionEvidence: Citation[];
+  finding: Finding;
 }
 
 export interface Feature {
@@ -86,49 +166,6 @@ export interface CheckRun {
   status: CheckRunStatus;
   diagnostics: string[];
   examined: CheckRunExaminedItem[];
-}
-
-export type FindingClaimSubject = {
-  path: string;
-  symbol: string;
-};
-
-export type FindingClaim = {
-  kind: string;
-  subject: FindingClaimSubject;
-  [key: string]: unknown;
- };
-
-export type TestEvidenceStatus = typeof TestEvidenceStatus[keyof typeof TestEvidenceStatus];
-
-
-export const TestEvidenceStatus = {
-  confirmed: 'confirmed',
-  passed: 'passed',
-  unverified: 'unverified',
-} as const;
-
-export interface TestEvidence {
-  base: string;
-  branch: string;
-  /** @nullable */
-  tip: string | null;
-  command: string[];
-  expected: string;
-  /** @nullable */
-  actual: string | null;
-  status: TestEvidenceStatus;
-  output: string;
-  diff: string;
-}
-
-export interface Finding {
-  key: string;
-  summary: string;
-  tags: string[];
-  claim: FindingClaim;
-  evidence: Citation[];
-  testEvidence?: TestEvidence;
 }
 
 export type IdentityResponse = {
@@ -230,6 +267,43 @@ export type InspectRepositoryBody = {
 export type ListFindingsParams = {
   run: string;
   tag?: string;
+};
+
+export type ListIssuesParams = {
+  repo: string;
+  tag?: string;
+  search?: string;
+};
+
+export type EditTagBodyAction = typeof EditTagBodyAction[keyof typeof EditTagBodyAction];
+
+
+export const EditTagBodyAction = {
+  add: 'add',
+  remove: 'remove',
+  rename: 'rename',
+} as const;
+
+export type EditTagBody = {
+  repo: string;
+  issue: string;
+  action: EditTagBodyAction;
+  /** @minLength 1 */
+  tag: string;
+  /** @minLength 1 */
+  replacement?: string;
+};
+
+export type GetSourceParams = {
+  repo: string;
+  revision: string;
+  path: string;
+};
+
+export type GetSource200 = {
+  path: string;
+  revision: string;
+  text: string;
 };
 
 export type GetMemoryParams = {
@@ -651,6 +725,170 @@ export const listFindings = async (params: ListFindingsParams, options?: Request
 
   const data: listFindingsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as listFindingsResponse
+}
+
+
+
+export type listIssuesResponse200 = {
+  data: Issue[]
+  status: 200
+}
+
+export type listIssuesResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listIssuesResponseSuccess = (listIssuesResponse200) & {
+  headers: Headers;
+};
+export type listIssuesResponseError = (listIssuesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listIssuesResponse = (listIssuesResponseSuccess | listIssuesResponseError)
+
+export const getListIssuesUrl = (params: ListIssuesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/issues?${stringifiedParams}` : `/v1/issues`
+}
+
+/**
+ * @summary Read persistent findings for a repository
+ */
+export const listIssues = async (params: ListIssuesParams, options?: RequestInit): Promise<listIssuesResponse> => {
+
+  const res = await fetch(getListIssuesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIssuesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIssuesResponse
+}
+
+
+
+export type editTagResponse200 = {
+  data: IdentityResponse
+  status: 200
+}
+
+export type editTagResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type editTagResponseSuccess = (editTagResponse200) & {
+  headers: Headers;
+};
+export type editTagResponseError = (editTagResponseDefault) & {
+  headers: Headers;
+};
+
+export type editTagResponse = (editTagResponseSuccess | editTagResponseError)
+
+export const getEditTagUrl = () => {
+
+
+
+
+  return `/v1/tags`
+}
+
+/**
+ * @summary Add, remove or rename a tag on a repository finding
+ */
+export const editTag = async (editTagBody: EditTagBody, options?: RequestInit): Promise<editTagResponse> => {
+
+  const res = await fetch(getEditTagUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(editTagBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: editTagResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as editTagResponse
+}
+
+
+
+export type getSourceResponse200 = {
+  data: GetSource200
+  status: 200
+}
+
+export type getSourceResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getSourceResponseSuccess = (getSourceResponse200) & {
+  headers: Headers;
+};
+export type getSourceResponseError = (getSourceResponseDefault) & {
+  headers: Headers;
+};
+
+export type getSourceResponse = (getSourceResponseSuccess | getSourceResponseError)
+
+export const getGetSourceUrl = (params: GetSourceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/source?${stringifiedParams}` : `/v1/source`
+}
+
+/**
+ * @summary Read a source file at an observed revision
+ */
+export const getSource = async (params: GetSourceParams, options?: RequestInit): Promise<getSourceResponse> => {
+
+  const res = await fetch(getGetSourceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getSourceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getSourceResponse
 }
 
 
