@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "NodeNext",
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["apps/**/*.ts", "packages/**/*.ts", "evals/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "**/dist", "apps/web"]
+}

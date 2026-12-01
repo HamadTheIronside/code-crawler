@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": true,
+  "check": "documented-charge",
+  "testFiles": ["shipping.test.ts"],
+  "issues": [{
+    "id": "stale-handling-policy",
+    "claim": {
+      "kind": "stale-comment",
+      "subject": { "path": "shipping.ts", "symbol": "handling" },
+      "documented": { "unit": "percent", "value": 4 },
+      "example": { "input": 2000, "documentedResult": 80, "implementedResult": 350 }
+    },
+    "anchors": [
+      { "role": "comment", "path": "shipping.ts", "text": "/** Charge 4% of the merchandise. */" },
+      { "role": "implementation", "path": "shipping.ts", "text": "return HANDLING_CENTS;" },
+      { "role": "definition", "path": "shipping.ts", "text": "const HANDLING_CENTS = 350;" },
+      { "role": "intent", "path": "shipping.test.ts", "text": "assert.equal(quote(2_000), 350);" }
+    ]
+  }]
+}

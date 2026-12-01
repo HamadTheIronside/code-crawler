@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": true,
+  "check": "documented-charge",
+  "testFiles": ["pricing.test.ts"],
+  "issues": [{
+    "id": "stale-fee-policy",
+    "claim": {
+      "kind": "stale-comment",
+      "subject": { "path": "pricing.ts", "symbol": "fee" },
+      "documented": { "unit": "percent", "value": 2 },
+      "example": { "input": 10000, "documentedResult": 200, "implementedResult": 500 }
+    },
+    "anchors": [
+      { "role": "comment", "path": "pricing.ts", "text": "/** Charge 2% of the subtotal. */" },
+      { "role": "implementation", "path": "pricing.ts", "text": "return 500;" },
+      { "role": "intent", "path": "pricing.test.ts", "text": "assert.equal(fee(10_000), 500);" }
+    ]
+  }]
+}

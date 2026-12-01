@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": true,
+  "check": "documented-charge",
+  "testFiles": ["pricing.test.ts"],
+  "issues": []
+}
