@@ -60,7 +60,8 @@ function decode(text: string, snapshot: Snapshot, examined: Set<string>): Inspec
 export async function piCheck(state: string, agentDir = getAgentDir()): Promise<Check> {
   const settings = SettingsManager.create(state, agentDir);
   const provider = settings.getDefaultProvider(), modelId = settings.getDefaultModel();
-  const base = { apiVersion: 1 as const, id: "pi-review", version: `${version}:${provider ?? ""}/${modelId ?? ""}`, triggers: ["snapshot"] };
+  const model = provider && modelId ? `${provider}/${modelId}` : undefined;
+  const base = { apiVersion: 1 as const, id: "pi-review", model, version: `${version}:${provider ?? ""}/${modelId ?? ""}`, triggers: ["snapshot"] };
   if (!provider || !modelId) return { ...base, inspect: () => empty("Pi has no configured default provider and model") };
   let models: ModelRuntime;
   try {

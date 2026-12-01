@@ -64,7 +64,7 @@ export class Monitor {
     return repo;
   }
   list(): ListWatches200Item[] {
-    return this.db.prepare(`SELECT repo,branch,head,lastGit,nextGit,diagnostic,lastRelease,nextRelease,releaseDiagnostic FROM watches ORDER BY rowid`).all().map(row => {
+    return this.db.prepare(`SELECT repo,source,branch,head,lastGit,nextGit,diagnostic,lastRelease,nextRelease,releaseDiagnostic FROM watches ORDER BY rowid`).all().map(row => {
       const current = this.db.prepare(`SELECT checkId,version,status,lastRun,attempts FROM jobs JOIN active_checks USING(repo,checkId,version)
         WHERE repo=? AND revision=? ORDER BY jobs.rowid`).all(row.repo, row.head);
       const packages = this.db.prepare("SELECT name,run,status FROM packages WHERE repo=? AND revision=? ORDER BY name").all(row.repo, row.head);
@@ -129,7 +129,8 @@ export class Monitor {
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }
       if (watch.head !== revision) this.releases?.wake(repo);
       if (indexRequired) await finishMemory(this.db, repo, directory, revision);
-    } catch { diagnostic = "Could not fetch advertised Git head; check connectivity, credentials and branch"; }
+    } catch (e) { diagnostic = (e as NodeJS.ErrnoException).code === "ENOENT" ? "Git executable unavailable" :
+      "Could not fetch or prepare advertised Git head; check connectivity, credentials and branch"; }
     try {
       // Old queued jobs still read their own retained objects, even after a rewrite.
       const jobs = this.db.prepare("SELECT revision,checkId,version,lastRun FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);

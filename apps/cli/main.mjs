@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { parse } from "yaml";
 import { processCommand } from "./process.mjs";
 import { startupUnit } from "./startup.mjs";
+import { processRequest } from "../../packages/core/control.mjs";
 
 // Read the spec shipped with this installation, including when the worker is down.
 const spec = parse(readFileSync(new URL("../../packages/protocol/openapi.yaml", import.meta.url), "utf8"));
@@ -22,7 +23,7 @@ function schema(value) {
 async function main([command, ...args]) {
   if (!command || command === "--help") {
     console.log([...operations].map(([name, op]) => `${name}\t${op.summary}`).join("\n"));
-    console.log("start\tStart the local worker\nstatus\tRead local process status\nstop\tStop the local worker\nstartup-unit\tPrint a Linux user service definition");
+    console.log("start\tStart the local worker\nstatus\tRead local process status\nstop\tStop the local worker\nstartup-unit\tPrint this platform's user startup definition");
     return;
   }
   if (command === "startup-unit") { process.stdout.write(startupUnit()); return; }
@@ -44,11 +45,20 @@ async function main([command, ...args]) {
   }
   const options = Object.fromEntries(params.map(p => [kebab(p.name), { type: "string" }]));
   const { values } = parseArgs({ args, options });
+  let base = `http://127.0.0.1:${process.env.CRAWLER_PORT ?? "43127"}`;
+  if (!process.env.CRAWLER_PORT || process.env.CRAWLER_PORT === "0") {
+    try { base = (await processRequest("status")).url; } catch { /* An explicit, foreground API has no control socket. */ }
+  }
   let path = op.path;
   const query = new URLSearchParams(), body = {};
   for (const p of params) {
-    const raw = values[kebab(p.name)];
-    if (raw === undefined) {
+    let raw = values[kebab(p.name)];
+    const fallback = p.in === "query" && spec["x-cli-query-defaults"]?.[p.name];
+    if (raw === undefined && fallback) {
+      const response = await fetch(new URL(fallback.path, base));
+      if (response.ok) raw = (await response.json())[fallback.field];
+    }
+    if (raw == null) {
       if (p.required) throw new Error(`Missing --${kebab(p.name)}`);
       continue;
     }
@@ -56,8 +66,7 @@ async function main([command, ...args]) {
     if (p.in === "query") query.set(p.name, raw);
     if (p.in === "body") body[p.name] = schema(p.schema).type === "integer" ? Number(raw) : raw;
   }
-  const port = process.env.CRAWLER_PORT ?? "43127";
-  const url = new URL(path, `http://127.0.0.1:${port}`);
+  const url = new URL(path, base);
   url.search = query.toString();
   const response = await fetch(url, { method: op.method.toUpperCase(),
     ...(bodySchema ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}) });

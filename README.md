@@ -84,8 +84,10 @@ The local CLI (`node apps/cli/main.mjs` in the checkout, `code-crawler` in a
 packed installation) has `start`, `status`, and `stop` process controls. `start`
 detaches and returns the owning PID. On Linux, `startup-unit` emits a systemd
 user unit with the current installation, state, port, and executable search
-path. It does not activate the service. Linux user-manager startup and shutdown
-were exercised with a disposable runtime unit; macOS/Windows startup is unverified.
+path. On macOS it emits a LaunchAgent plist; on Windows it emits a current-user
+Task Scheduler logon task. It does not activate the service. Linux user-manager
+startup and shutdown were exercised with a disposable runtime unit; the other
+definitions were parsed as XML on Linux, but have not been run on their platforms.
 License: Apache-2.0.
 
 Use `list-issues --repo ID` for persistent issues across runs; `list-findings
@@ -95,6 +97,10 @@ lifecycle proof (`node --test tests/lifecycle.test.ts`) moves two like-named
 issues, retains manual edits, confirms a correction with fresh evidence, and
 leaves removed evidence needing recheck. A late A result is still readable
 after B completes but cannot replace B's current findings or map.
+`select-repository --repo ID` sets a persistent default for CLI queries. An
+explicit `--repo` always wins, and mutations continue to name their repository.
+`get-changes --since CURSOR` waits for a new worker change cursor or returns
+the current one when the long poll expires.
 
 ## Contract and clients
 

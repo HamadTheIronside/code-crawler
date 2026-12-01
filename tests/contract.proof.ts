@@ -42,6 +42,14 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     assert.match(await cli("list-findings", "--help"), /--tag <string>/);
     const { id: repo } = JSON.parse(await cli("register-repository", "--directory", fixture.directory));
     const { id: run } = JSON.parse(await cli("inspect-repository", "--repo", repo, "--check", seed.id));
+    await cli("select-repository", "--repo", repo);
+    assert.deepEqual(JSON.parse(await cli("get-selection")), { repo });
+    const [tracked] = JSON.parse(await cli("list-issues", "--tag", "needs review"));
+    assert.equal(tracked.finding.key, "id-0");
+    const { cursor } = JSON.parse(await cli("get-changes"));
+    const change = cli("get-changes", "--since", cursor);
+    await cli("edit-tag", "--repo", repo, "--issue", tracked.id, "--action", "add", "--tag", "triaged");
+    assert.notEqual(JSON.parse(await change).cursor, cursor);
     const list = JSON.parse(await cli("list-findings", "--run", run)) as { key: string }[];
     assert.deepEqual(list.map(f => f.key), ["id-0", "id-1"]);
     assert.deepEqual(JSON.parse(await cli("list-findings", "--run", run, "--tag", "needs review")).map((f: { key: string }) => f.key), ["id-0"]);

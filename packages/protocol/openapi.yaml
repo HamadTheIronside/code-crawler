@@ -3,6 +3,8 @@ info:
   title: Code Crawler
   description: Local worker protocol. All source references identify committed content.
   version: 1.0.0
+x-cli-query-defaults:
+  repo: { path: /v1/selection, field: repo }
 paths:
   /v1/status:
     get:
@@ -15,9 +17,58 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [protocolVersion]
+                required: [protocolVersion,piModel]
                 properties:
                   protocolVersion: { type: integer, enum: [1] }
+                  piModel: { type: string, nullable: true }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/selection:
+    get:
+      operationId: getSelection
+      summary: Read the default repository for CLI queries
+      responses:
+        '200':
+          description: The selected repository, or null before selection
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [repo]
+                properties:
+                  repo: { type: string, nullable: true }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: selectRepository
+      summary: Select the default repository for subsequent CLI queries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [repo]
+              properties:
+                repo: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/changes:
+    get:
+      operationId: getChanges
+      summary: Read the change cursor, or wait for updates since a prior cursor
+      parameters:
+        - { name: since, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Opaque cursor. Renew an unchanged long poll.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cursor]
+                properties:
+                  cursor: { type: string }
         default: { $ref: '#/components/responses/Error' }
   /v1/repositories:
     post:
@@ -65,9 +116,10 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [repo,branch,head,lastGit,nextGit,diagnostic,current,lastRelease,nextRelease,releaseDiagnostic,packages]
+                  required: [repo,source,branch,head,lastGit,nextGit,diagnostic,current,lastRelease,nextRelease,releaseDiagnostic,packages]
                   properties:
                     repo: { type: string }
+                    source: { type: string }
                     branch: { type: string, nullable: true }
                     head: { type: string, nullable: true }
                     lastGit: { type: integer, nullable: true, description: Unix milliseconds }

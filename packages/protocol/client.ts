@@ -190,6 +190,25 @@ export const GetStatus200ProtocolVersion = {
 
 export type GetStatus200 = {
   protocolVersion: GetStatus200ProtocolVersion;
+  /** @nullable */
+  piModel: string | null;
+};
+
+export type GetSelection200 = {
+  /** @nullable */
+  repo: string | null;
+};
+
+export type SelectRepositoryBody = {
+  repo: string;
+};
+
+export type GetChangesParams = {
+  since?: string;
+};
+
+export type GetChanges200 = {
+  cursor: string;
 };
 
 export type RegisterRepositoryBody = {
@@ -237,6 +256,7 @@ export type ListWatches200ItemCurrentItem = {
 
 export type ListWatches200Item = {
   repo: string;
+  source: string;
   /** @nullable */
   branch: string | null;
   /** @nullable */
@@ -418,6 +438,163 @@ export const getStatus = async ( options?: RequestInit): Promise<getStatusRespon
 
   const data: getStatusResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getStatusResponse
+}
+
+
+
+export type getSelectionResponse200 = {
+  data: GetSelection200
+  status: 200
+}
+
+export type getSelectionResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getSelectionResponseSuccess = (getSelectionResponse200) & {
+  headers: Headers;
+};
+export type getSelectionResponseError = (getSelectionResponseDefault) & {
+  headers: Headers;
+};
+
+export type getSelectionResponse = (getSelectionResponseSuccess | getSelectionResponseError)
+
+export const getGetSelectionUrl = () => {
+
+
+
+
+  return `/v1/selection`
+}
+
+/**
+ * @summary Read the default repository for CLI queries
+ */
+export const getSelection = async ( options?: RequestInit): Promise<getSelectionResponse> => {
+
+  const res = await fetch(getGetSelectionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getSelectionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getSelectionResponse
+}
+
+
+
+export type selectRepositoryResponse200 = {
+  data: IdentityResponse
+  status: 200
+}
+
+export type selectRepositoryResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type selectRepositoryResponseSuccess = (selectRepositoryResponse200) & {
+  headers: Headers;
+};
+export type selectRepositoryResponseError = (selectRepositoryResponseDefault) & {
+  headers: Headers;
+};
+
+export type selectRepositoryResponse = (selectRepositoryResponseSuccess | selectRepositoryResponseError)
+
+export const getSelectRepositoryUrl = () => {
+
+
+
+
+  return `/v1/selection`
+}
+
+/**
+ * @summary Select the default repository for subsequent CLI queries
+ */
+export const selectRepository = async (selectRepositoryBody: SelectRepositoryBody, options?: RequestInit): Promise<selectRepositoryResponse> => {
+
+  const res = await fetch(getSelectRepositoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(selectRepositoryBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: selectRepositoryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as selectRepositoryResponse
+}
+
+
+
+export type getChangesResponse200 = {
+  data: GetChanges200
+  status: 200
+}
+
+export type getChangesResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getChangesResponseSuccess = (getChangesResponse200) & {
+  headers: Headers;
+};
+export type getChangesResponseError = (getChangesResponseDefault) & {
+  headers: Headers;
+};
+
+export type getChangesResponse = (getChangesResponseSuccess | getChangesResponseError)
+
+export const getGetChangesUrl = (params?: GetChangesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/changes?${stringifiedParams}` : `/v1/changes`
+}
+
+/**
+ * @summary Read the change cursor, or wait for updates since a prior cursor
+ */
+export const getChanges = async (params?: GetChangesParams, options?: RequestInit): Promise<getChangesResponse> => {
+
+  const res = await fetch(getGetChangesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getChangesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getChangesResponse
 }
 
 

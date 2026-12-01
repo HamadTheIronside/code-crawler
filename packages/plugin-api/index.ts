@@ -21,6 +21,7 @@ export interface Check {
   apiVersion: 1;
   id: string;
   version: string;
+  model?: string;
   triggers: readonly string[];
   inspect(snapshot: Snapshot, input?: { repo: string; retryOf?: string; relationships?: () => Relationship[] }): Inspection | Promise<Inspection>;
 }

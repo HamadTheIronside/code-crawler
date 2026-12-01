@@ -10,6 +10,8 @@ import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 import { editTag, listIssues } from "../../packages/core/issues.ts";
 import { redact } from "../../packages/core/redact.ts";
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 
 class RequestError extends Error {
   status: number;
@@ -31,6 +33,9 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
   const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
   const db = openStore(database);
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
+  const instance = randomUUID();
+  const closing = new AbortController();
+  const cursor = () => `${instance}:${db.prepare("SELECT total_changes() AS n").get()!.n}`;
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -41,7 +46,25 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
-      if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1 });
+      if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1,
+        piModel: configured.find(c => c.id === "pi-review")?.model ?? null });
+      if (req.method === "GET" && url.pathname === "/v1/changes") {
+        const since = url.searchParams.get("since"), disconnected = new AbortController();
+        const signal = AbortSignal.any([closing.signal, disconnected.signal, AbortSignal.timeout(20000)]);
+        res.once("close", () => disconnected.abort());
+        while (!signal.aborted && since === cursor()) await delay(250, undefined, { signal }).catch(() => {});
+        if (!res.destroyed) return send(200, { cursor: cursor() });
+        return;
+      }
+      if (req.method === "GET" && url.pathname === "/v1/selection") return send(200,
+        { repo: db.prepare("SELECT repo FROM selection WHERE slot=1").get()?.repo ?? null });
+      if (req.method === "POST" && url.pathname === "/v1/selection") {
+        const { repo, ...extra } = await body(req);
+        if (typeof repo !== "string" || Object.keys(extra).length) throw new RequestError(400, "Expected repo");
+        if (!db.prepare("SELECT id FROM repositories WHERE id=?").get(repo)) throw new RequestError(404, "Unknown repository");
+        db.prepare("INSERT OR REPLACE INTO selection VALUES (1,?)").run(repo);
+        return send(200, { id: repo });
+      }
       if (req.method === "GET" && url.pathname === "/v1/issues") {
         const repo = url.searchParams.get("repo");
         if (!repo) throw new RequestError(400, "Expected repo");
@@ -143,6 +166,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
   } catch (e) { await monitor.close(); db.close(); throw e; }
   return {
     url: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
-    close: () => new Promise<void>((ok, fail) => server.close(async err => { await monitor.close(); db.close(); if (err) fail(err); else ok(); })),
+    close: () => { closing.abort(); return new Promise<void>((ok, fail) =>
+      server.close(async err => { await monitor.close(); db.close(); if (err) fail(err); else ok(); })); },
   };
 }

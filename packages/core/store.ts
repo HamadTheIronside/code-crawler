@@ -34,6 +34,7 @@ const migrations = [
                          WHERE j.lastRun=r.id) OR EXISTS(SELECT 1 FROM packages p JOIN watches w ON w.repo=p.repo AND w.head=p.revision
                          WHERE p.run=r.id) THEN 'open' ELSE 'needs recheck' END
      FROM runs r JOIN findings f ON f.run=r.id GROUP BY r.repo,json_extract(r.record,'$.check'),f.key HAVING r.rowid=max(r.rowid);`,
+  `CREATE TABLE selection(slot INTEGER PRIMARY KEY CHECK(slot=1),repo TEXT NOT NULL REFERENCES repositories(id));`,
 ];
 
 export function openStore(database: string) {
