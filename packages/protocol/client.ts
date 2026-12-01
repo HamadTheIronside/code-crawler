@@ -104,6 +104,20 @@ export type WatchRepositoryBody = {
   source: string;
 };
 
+export type ListWatches200ItemPackagesItemStatus = typeof ListWatches200ItemPackagesItemStatus[keyof typeof ListWatches200ItemPackagesItemStatus];
+
+
+export const ListWatches200ItemPackagesItemStatus = {
+  completed: 'completed',
+  incomplete: 'incomplete',
+} as const;
+
+export type ListWatches200ItemPackagesItem = {
+  name: string;
+  run: string;
+  status: ListWatches200ItemPackagesItemStatus;
+};
+
 export type ListWatches200ItemCurrentItemStatus = typeof ListWatches200ItemCurrentItemStatus[keyof typeof ListWatches200ItemCurrentItemStatus];
 
 
@@ -138,6 +152,12 @@ export type ListWatches200Item = {
   nextGit: number;
   /** @nullable */
   diagnostic: string | null;
+  /** @nullable */
+  lastRelease: number | null;
+  nextRelease: number;
+  /** @nullable */
+  releaseDiagnostic: string | null;
+  packages: ListWatches200ItemPackagesItem[];
   current: ListWatches200ItemCurrentItem[];
 };
 

@@ -6,6 +6,7 @@ import type { ListWatches200Item } from "../protocol/client.ts";
 import { fetchHead } from "../git/remote.ts";
 import { getSettings } from "./store.ts";
 import { inspect } from "./jobs.ts";
+import { ReleaseMonitor } from "./releases.ts";
 
 function sourceLocation(input: string) {
   if (isAbsolute(input)) return resolve(input);
@@ -25,7 +26,8 @@ export class Monitor {
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
-  constructor(db: DatabaseSync, state: string, checks: readonly Check[]) {
+  private releases?: ReleaseMonitor;
+  constructor(db: DatabaseSync, state: string, checks: readonly Check[], allowRegistry = true) {
     this.db = db; this.state = state; this.checks = checks;
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -37,6 +39,7 @@ export class Monitor {
       db.exec("COMMIT");
     } catch (e) { db.exec("ROLLBACK"); throw e; }
     db.exec("UPDATE jobs SET status='pending' WHERE status='running'; UPDATE watches SET nextGit=0");
+    if (allowRegistry) this.releases = new ReleaseMonitor(db);
     this.schedule();
   }
   register(input: string) {
@@ -54,14 +57,16 @@ export class Monitor {
     return repo;
   }
   list(): ListWatches200Item[] {
-    return this.db.prepare(`SELECT repo,branch,head,lastGit,nextGit,diagnostic FROM watches ORDER BY rowid`).all().map(row => {
+    return this.db.prepare(`SELECT repo,branch,head,lastGit,nextGit,diagnostic,lastRelease,nextRelease,releaseDiagnostic FROM watches ORDER BY rowid`).all().map(row => {
       const current = this.db.prepare("SELECT checkId,version,status,lastRun,attempts FROM jobs WHERE repo=? AND revision=?").all(row.repo, row.head)
         .filter(job => this.checks.some(c => c.id === job.checkId && c.version === job.version));
-      return { ...row, current } as unknown as ListWatches200Item;
+      const packages = this.db.prepare("SELECT name,run,status FROM packages WHERE repo=? AND revision=? ORDER BY name").all(row.repo, row.head);
+      return { ...row, current, packages } as unknown as ListWatches200Item;
     });
   }
   settingsChanged() {
     this.db.prepare("UPDATE watches SET nextGit=coalesce(lastGit,0)+?").run(getSettings(this.db).gitPollSeconds * 1000);
+    this.releases?.settingsChanged();
     this.schedule();
   }
   private schedule() {
@@ -85,7 +90,7 @@ export class Monitor {
     return task;
   }
   private async reconcile(repo: string) {
-    const watch = this.db.prepare("SELECT source,directory FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
+    const watch = this.db.prepare("SELECT source,directory,head FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
     if (!watch) return;
     const directory = String(watch.directory);
     let diagnostic: string | null = null;
@@ -98,10 +103,11 @@ export class Monitor {
         this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
         this.db.exec("COMMIT");
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }
+      if (watch.head !== revision) this.releases?.wake(repo);
     } catch { diagnostic = "Could not fetch advertised Git head; check connectivity, credentials and branch"; }
     try {
       // Old queued jobs still read their own retained objects, even after a rewrite.
-      const jobs = this.db.prepare("SELECT revision,checkId,version FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
+      const jobs = this.db.prepare("SELECT revision,checkId,version,lastRun FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
       for (const job of jobs) {
         this.abort.signal.throwIfAborted();
         const check = this.checks.find(c => c.id === job.checkId && c.version === job.version);
@@ -111,7 +117,7 @@ export class Monitor {
         await inspect(this.db, repo, directory, String(job.revision), check.id, check, run => {
           this.db.prepare("UPDATE jobs SET status=?,lastRun=? WHERE repo=? AND revision=? AND checkId=? AND version=?")
             .run(run.status, run.id, ...key);
-        });
+        }, typeof job.lastRun === "string" ? job.lastRun : undefined);
       }
     } catch { diagnostic ??= "Could not complete pending inspection"; }
     const now = Date.now();
@@ -122,5 +128,6 @@ export class Monitor {
     clearTimeout(this.timer);
     this.abort.abort();
     await Promise.allSettled(this.active.values());
+    await this.releases?.close();
   }
 }

@@ -12,6 +12,12 @@ const migrations = [
    CREATE TABLE jobs(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, checkId TEXT NOT NULL,
       version TEXT NOT NULL, status TEXT NOT NULL, lastRun TEXT REFERENCES runs(id), attempts INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY(repo,revision,checkId,version));`,
+  `ALTER TABLE watches ADD COLUMN lastRelease INTEGER;
+   ALTER TABLE watches ADD COLUMN nextRelease INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE watches ADD COLUMN releaseDiagnostic TEXT;
+   CREATE TABLE packages(repo TEXT NOT NULL REFERENCES watches(repo), revision TEXT NOT NULL, name TEXT NOT NULL,
+      metadata TEXT, version TEXT NOT NULL, run TEXT NOT NULL REFERENCES runs(id), status TEXT NOT NULL,
+      PRIMARY KEY(repo,revision,name));`,
 ];
 
 export function openStore(database: string) {

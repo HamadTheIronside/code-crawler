@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import ts from "typescript";
 import { startWorker } from "../apps/worker/service.ts";
+import { sourceChecks } from "../packages/checks/index.ts";
 import { snapshot } from "../packages/git/snapshot.ts";
 import type { CheckRun, Finding } from "../packages/plugin-api/index.ts";
 import { prepareFixture } from "./fixture.ts";
@@ -36,7 +37,7 @@ async function observe(cases: string, caseId: string, phase: string, buildId: st
     const source = snapshot(trial.directory, trial.revision);
     if (!label.testFiles.every(path => source.files().includes(path))) throw new Error("Contract test missing from snapshot");
     // Keep the worker's temporary checkout/control state outside the subject.
-    const worker = await startWorker(join(trial.root, "worker.sqlite"));
+    const worker = await startWorker(join(trial.root, "worker.sqlite"), 0, sourceChecks, !label.localOnly);
     try {
       async function api(route: string, body?: unknown) {
         const response = await fetch(worker.url + route, body === undefined ? {} : {

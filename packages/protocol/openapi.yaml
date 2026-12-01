@@ -65,7 +65,7 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [repo,branch,head,lastGit,nextGit,diagnostic,current]
+                  required: [repo,branch,head,lastGit,nextGit,diagnostic,current,lastRelease,nextRelease,releaseDiagnostic,packages]
                   properties:
                     repo: { type: string }
                     branch: { type: string, nullable: true }
@@ -73,6 +73,18 @@ paths:
                     lastGit: { type: integer, nullable: true, description: Unix milliseconds }
                     nextGit: { type: integer, description: Unix milliseconds }
                     diagnostic: { type: string, nullable: true }
+                    lastRelease: { type: integer, nullable: true }
+                    nextRelease: { type: integer }
+                    releaseDiagnostic: { type: string, nullable: true }
+                    packages:
+                      type: array
+                      items:
+                        type: object
+                        required: [name,run,status]
+                        properties:
+                          name: { type: string }
+                          run: { type: string }
+                          status: { type: string, enum: [completed,incomplete] }
                     current:
                       type: array
                       items:

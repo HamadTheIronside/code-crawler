@@ -86,14 +86,14 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     await assert.rejects(cli("update-settings", "--git-poll-seconds=-1"), /HTTP 400/);
     const port = Number(new URL(worker.url).port);
     await worker.close();
-    worker = await startWorker(db, port);
+    worker = await startWorker(db, port, [seed]);
     await page.reload();
     await page.waitForFunction(() => !!window.client);
     assert.deepEqual(await page.evaluate(async () => (await window.client.getSettings()).data), expected);
     assert.deepEqual(JSON.parse(await cli("get-settings")), expected);
     console.log(JSON.stringify({ client: "Firefox", version: browser.version(), run, cliAndBrowserKeys: ["id-0"],
       excludedKey: "id-1", settingsAfterRestart: expected, validation: 400, installedHelpOperations: ids.length }));
-    const env = { ...process.env, CRAWLER_STATE: join(install, "state"), CRAWLER_PORT: "0" };
+    const env = { ...process.env, CRAWLER_STATE: join(install, "state"), CRAWLER_PORT: "0", PI_CODING_AGENT_DIR: join(install, "pi") };
     const bin = join(install, "node_modules/.bin/code-crawler");
     const lifecycle = async (command: string) => JSON.parse((await exec(bin, [command], { env })).stdout);
     const started = await Promise.all([lifecycle("start"), lifecycle("start")]);

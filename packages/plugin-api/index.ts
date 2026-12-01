@@ -16,5 +16,5 @@ export interface Check {
   id: string;
   version: string;
   triggers: readonly string[];
-  inspect(snapshot: Snapshot): Inspection | Promise<Inspection>;
+  inspect(snapshot: Snapshot, input?: { repo: string; retryOf?: string }): Inspection | Promise<Inspection>;
 }

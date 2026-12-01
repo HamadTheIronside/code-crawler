@@ -16,7 +16,7 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=24.12"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "workspaces": [
     "apps/*",
@@ -36,11 +36,23 @@
     "worker": "node apps/worker/main.ts"
   },
   "dependencies": {
+    "@earendil-works/chord": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-durable": "1.7.0",
+    "@earendil-works/pi-schema": "1.7.0",
+    "@npmcli/config": "11.2.1",
+    "minimatch": "11.0.10",
+    "npm-package-arg": "14.0.0",
+    "npm-registry-fetch": "20.0.2",
+    "semver": "7.8.5",
     "typescript": "5.9.3",
     "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "@types/npm-package-arg": "6.1.4",
+    "@types/npm-registry-fetch": "8.0.9",
+    "@types/semver": "7.8.0",
     "orval": "8.51.0",
     "playwright": "1.65.2"
   }

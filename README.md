@@ -1,6 +1,6 @@
 # code-crawler
 
-Local, reporting-only exploration of committed TypeScript. Requires Node 24.12+
+Local, reporting-only exploration of committed TypeScript. Requires Node 24.15+ LTS (or 26+)
 and Git. The first built-in check compares a documented numeric charge with the
 function's return value and an independently written `node:test` contract. Its
 coverage is deliberately specific; a completed run is not a clean bill of health
@@ -100,3 +100,24 @@ keys returned by the CLI and the generated client in Firefox. It also checks
 HTTP 400 for invalid intervals, simultaneous edits to different intervals and
 persisted values in both clients after restart. The seed belongs to this
 protocol test only; discovery scores use the built-in check.
+
+## What the monitors have demonstrated
+
+- Git polls default to 300 seconds; package metadata polls default to 3,600.
+  `update-settings` changes either without replacing the other. The Git proof
+  covers a same-SHA branch rename, a divergent replacement tree, a failed and
+  a credentialed repo on the same worker, and retry at an unchanged SHA.
+- `tests/releases.test.ts` runs two disposable registries. A new `1.0.1`
+  publication with `latest` still at `2.0.0` produced one package finding with
+  two workspace resolutions/use sites. The next unchanged poll reused the run.
+  A subsequent tag-only move had no new published version. The failing private
+  scope contacted only its own registry. This verifies metadata; official release
+  notes and new API applicability are not yet researched.
+- The worker passes Pi's `ModelRuntime` to Pi Durable 1.7.0. Investigations use
+  a per-input SQLite transcript and only `list_sources` and `read_source`.
+  Source read through these tools can reach the **configured model provider**.
+  With no Pi default model the check is incomplete; the other checks still run.
+  `tests/pi.test.ts` uses a disposable Pi configuration and a counted loopback
+  HTTP transport. Two requests on registration, two on a commit, none on
+  replay of the saved answer, and none over three hours of simulated idle
+  polls. The scripted replies prove workflow behavior only.

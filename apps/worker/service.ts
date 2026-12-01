@@ -4,7 +4,7 @@ import { resolve, dirname } from "node:path";
 import { git } from "../../packages/git/snapshot.ts";
 import { Monitor } from "../../packages/core/monitor.ts";
 import { inspect } from "../../packages/core/jobs.ts";
-import { documentedCharge } from "../../packages/checks/documented-charge.ts";
+import { sourceChecks } from "../../packages/checks/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 
 class RequestError extends Error {
@@ -23,9 +23,10 @@ async function body(req: IncomingMessage) {
   throw new RequestError(400, "Expected a JSON object");
 }
 
-export async function startWorker(database: string, port = 0, checks: readonly Check[] = [documentedCharge]) {
+export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
+  const configured = checks ?? [...sourceChecks, await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
   const db = openStore(database);
-  const monitor = new Monitor(db, dirname(database), checks);
+  const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -71,7 +72,7 @@ export async function startWorker(database: string, port = 0, checks: readonly C
         if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
-        const implementation = checks.find(c => c.id === check);
+        const implementation = configured.find(c => c.id === check);
         let revision = "";
         try {
           const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);
