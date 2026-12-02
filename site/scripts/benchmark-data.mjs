@@ -49,6 +49,7 @@ function outcomes(items) {
   const controls = items.filter(t => t.kind === 'control');
   return {
     completed: items.length,
+    reports: items.reduce((total, t) => total + t.findings, 0),
     bugs: bugs.reduce((n, t) => n + t.expected, 0),
     detected: bugs.reduce((n, t) => n + t.detected, 0),
     supported: bugs.reduce((n, t) => n + t.supported, 0),
@@ -69,6 +70,7 @@ function trialData(trial, definition) {
   assert.ok(trial.tokens === null || count(trial.tokens));
   if (trial.status === 'completed') {
     assert.ok(trial.attempts > 0);
+    assert.ok(count(trial.findings), `Missing or invalid accepted finding count for ${definition.id}`);
     if (definition.kind === 'bug') {
       assert.ok(count(trial.detected) && count(trial.supported));
       assert.ok(trial.supported <= trial.detected && trial.detected <= trial.expected);
@@ -81,6 +83,7 @@ function trialData(trial, definition) {
   return {
     id: definition.id, pair: definition.pair, kind: definition.kind, expected: definition.expected,
     status: trial.status, attempts: trial.attempts, reason: trial.reason ?? null,
+    findings: trial.status === 'completed' ? trial.findings : null,
     detected: trial.status === 'completed' ? trial.detected : null,
     supported: trial.status === 'completed' ? trial.supported : null,
     flagged: trial.status === 'completed' ? trial.flagged : null,

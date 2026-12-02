@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, liveLifecycleCaption } from './benchmark-data.mjs';
+import { benchmarkInputs, liveLifecycleCaption, seconds } from './benchmark-data.mjs';
 import { snapshotView, interpretation, availability, effortNote, writingStudy, models } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -54,12 +54,17 @@ function chart(report) {
 `;
 }
 
-function comparisonChart(title, rows, axis, max, value) {
-  const labels = rows.map(p => `"${p.effort} · ${models.find(m => m.id === p.model).short}"`);
+function comparisonChart(rows) {
+  const labels = rows.map(({ model, effort, matched }) => {
+    const name = models.find(m => m.id === model).short;
+    const time = matched.time.n ? `${seconds(matched.time.value)}s` : 'time unknown';
+    return `"${effort} ${name} · ${matched.detected}/${matched.bugs} · ${time}"`;
+  });
+  const counts = rows.map(p => p.matched.reports);
   return ['```mermaid', '---', 'config:', '  xyChart:', '    width: 410',
     `    height: ${100 + rows.length * 28}`, '    showDataLabel: true', '---',
-    'xychart-beta horizontal', `    title "${title}"`, `    x-axis [${labels.join(', ')}]`,
-    `    y-axis "${axis}" 0 --> ${max}`, `    bar [${rows.map(value).join(', ')}]`, '```'].join('\n');
+    'xychart-beta horizontal', '    title "Findings by setting"', `    x-axis [${labels.join(', ')}]`,
+    `    y-axis "Accepted reports" 0 --> ${Math.max(1, ...counts)}`, `    bar [${counts.join(', ')}]`, '```'].join('\n');
 }
 
 const { report, lifecycle } = benchmarkInputs();
@@ -73,17 +78,14 @@ const view = snapshotView(report);
 const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
 const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
 if (view) {
-  output.push(view.intro, `**${view.top}** ${view.contrast}`, interpretation,
-    'Read the rows within each effort to compare **Astra 6.2, Terra 6.1 and Sol 6.2**. Only Terra measured `none` (Pi `off`).',
-    comparisonChart('Bugs found by setting', view.rows, `Bugs found (of ${report.commonBugs})`, report.commonBugs, r => r.matched.detected));
-  const timed = view.rows.filter(r => r.matched.time.n);
-  if (timed.length) {
-    const timeMax = Math.ceil(Math.max(...timed.map(r => r.matched.time.value)) / 5000) * 5 || 5;
-    output.push(comparisonChart('Time per inspection', timed, 'Median seconds', timeMax, r => Number((r.matched.time.value/1000).toFixed(2))));
-  }
-  output.push(`### Exact results for all ${view.rows.length} settings`, table(view.table),
+  const totalReports = view.rows.reduce((total, p) => total + p.matched.reports, 0);
+  output.push(view.intro,
+    `**Read each row:** effort and model · seeded bugs detected out of ${report.commonBugs} · median seconds per inspection. **Bar length:** accepted finding entries across the ${report.commonCases.length} inspections. A finding can recur on multiple revisions; the ${totalReports} entries are not ${totalReports} distinct bugs.`,
+    'The rows compare Astra 6.2, Terra 6.1 and Sol 6.2. Only Terra measured `none` (Pi `off`).',
+    comparisonChart(view.rows), `**${view.top}** ${view.contrast}`,
+    `### Exact results for all ${view.rows.length} settings`, table(view.table), interpretation,
     `${view.missing} ${effortNote}`, view.historical, availability,
-    `[Per-case evidence and scoring method](${methods}) · [Frozen exports and replay commands](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md).`);
+    `Snapshot data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring method](${methods}) · [Replay commands](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md).`);
 } else {
   output.push('No shared, scored bug/control pairs are available in this checkout.');
 }

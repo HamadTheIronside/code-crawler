@@ -37,8 +37,8 @@ export function snapshotView(report) {
   const missing = rows.flatMap(p => p.trials.filter(t => report.commonCases.includes(t.id) && t.tokens === null)
     .map(t => `${models.find(m => m.id === p.model).name} ${p.effort} lacks a token total for ${t.id}. Its median is ${tokens(p.matched.usage.value)} reported tokens (n=${p.matched.usage.n}).`)).join(' ');
   const table = {
-    columns: ['Model', 'Effort', 'Found / bugs', 'Strict / bugs', 'Flagged / controls', 'Median seconds', 'Median reported tokens'],
-    rows: rows.map(({ model, effort, matched: r }) => [model, effort, ratio(r.detected, r.bugs),
+    columns: ['Model', 'Effort', 'Accepted reports', 'Detected / bugs', 'Strict / bugs', 'Flagged / controls', 'Median seconds', 'Median reported tokens'],
+    rows: rows.map(({ model, effort, matched: r }) => [model, effort, r.reports, ratio(r.detected, r.bugs),
       ratio(r.supported, r.bugs), ratio(r.flagged, r.controls), sample(r.time, seconds), sample(r.usage, tokens)]),
   };
   return { rows, intro, top, contrast, historical, missing, table };
