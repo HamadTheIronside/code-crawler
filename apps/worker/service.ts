@@ -1,14 +1,14 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
 import { resolve, dirname } from "node:path";
-import { git, snapshot } from "../../packages/git/snapshot.ts";
+import { git } from "../../packages/git/snapshot.ts";
+import { readSource, readSourceDiff, SourceError } from "../../packages/git/source.ts";
 import { Monitor } from "../../packages/core/monitor.ts";
 import { readMemory } from "../../packages/memory/store.ts";
 import { sourceChecks } from "../../packages/checks/index.ts";
 import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 import { editTag, listIssues } from "../../packages/core/issues.ts";
-import { redact, reportableSource } from "../../packages/core/redact.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { serveWeb } from "./web.ts";
@@ -82,14 +82,21 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
           throw new RequestError(404, "Unknown repository finding");
         return send(200, { id: issue });
       }
-      if (req.method === "GET" && url.pathname === "/v1/source") {
+      if (req.method === "GET" && ["/v1/source", "/v1/source-diff"].includes(url.pathname)) {
         const repo = url.searchParams.get("repo"), revision = url.searchParams.get("revision"), path = url.searchParams.get("path");
         if (!repo || !revision || !path) throw new RequestError(400, "Expected repo, revision and path");
         const dir = db.prepare(`SELECT directory FROM repositories JOIN memory ON id=repo WHERE repo=? AND revision=?`).get(repo, revision);
+        if (!dir) throw new RequestError(404, "Source unavailable at recorded revision");
+        const maxBytes = url.searchParams.has("maxBytes") ? Number(url.searchParams.get("maxBytes")) : undefined;
+        if (maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes < 1))
+          throw new RequestError(400, "Expected maxBytes to be a positive integer");
         try {
-          if (!dir || !reportableSource(path)) throw new Error();
-          return send(200, { path, revision, text: redact(snapshot(String(dir.directory), revision).read(path)) });
-        } catch { throw new RequestError(404, "Source unavailable at recorded revision"); }
+          return send(200, url.pathname === "/v1/source-diff" ? await readSourceDiff(String(dir.directory), revision, path)
+            : await readSource(String(dir.directory), revision, path, maxBytes));
+        } catch (e) {
+          if (e instanceof SourceError) throw new RequestError(e.status, e.message);
+          throw new RequestError(404, "Source unavailable at recorded revision");
+        }
       }
       if (req.method === "GET" && url.pathname === "/v1/memory") {
         const repo = url.searchParams.get("repo");

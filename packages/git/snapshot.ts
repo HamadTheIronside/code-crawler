@@ -1,11 +1,15 @@
 import { execFileSync } from "node:child_process";
 import type { Snapshot } from "../plugin-api/index.ts";
 
-export function git(directory: string, args: string[], extraEnv: NodeJS.ProcessEnv = {}) {
+export function gitEnvironment(extraEnv: NodeJS.ProcessEnv = {}) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  return { ...env, GIT_TERMINAL_PROMPT: "0", ...extraEnv };
+}
+
+export function git(directory: string, args: string[], extraEnv: NodeJS.ProcessEnv = {}) {
   return execFileSync("git", ["--no-replace-objects", "-C", directory, ...args], {
     encoding: "utf8", maxBuffer: Infinity, stdio: ["ignore", "pipe", "pipe"],
-    env: { ...env, GIT_TERMINAL_PROMPT: "0", ...extraEnv },
+    env: gitEnvironment(extraEnv),
   });
 }
 
