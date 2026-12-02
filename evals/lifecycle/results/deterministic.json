@@ -1,0 +1,742 @@
+[
+  {
+    "scenario": "chain",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "failed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 5,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 8,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 2,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 5,
+      "watchedRevisions": 5,
+      "coveredRevisions": 5,
+      "completedRuns": 5,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 5,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 1,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "ba65780b2718874f5cd0b6904711e6bd07610729",
+      "0d6d76b7316138bc0fd254794342db979b4c6184",
+      "fc99d737e1da788a25498095688ba7316b3ac2c9",
+      "89ef68ace52c3a7e6972009f0ff3f928c6c6d235",
+      "01d08a24c542acf403fd5a0ee550498b5541389b"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "rename",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "failed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 4,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 1,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 1,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 2,
+      "watchedRevisions": 2,
+      "coveredRevisions": 2,
+      "completedRuns": 2,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 2,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 1,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "e031e13d4314038b8ce321e81392e44344f1b5f3",
+      "f075cb4872b1b1b37dfb3739242e89dcbe87a40f"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "partial",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "failed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 3,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 1,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 1,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 2,
+      "watchedRevisions": 2,
+      "coveredRevisions": 2,
+      "completedRuns": 2,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 2,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 1,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "e031e13d4314038b8ce321e81392e44344f1b5f3",
+      "43e5781ee8f74407accb92fe4e7d328a6793fbe5"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "preexisting",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "incomplete",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 4,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 1
+      },
+      "duplicates": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 3,
+      "watchedRevisions": 2,
+      "coveredRevisions": 2,
+      "completedRuns": 2,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 2,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "e031e13d4314038b8ce321e81392e44344f1b5f3",
+      "0e22e9aec9c941fd49f8cdbb1fb79d4b7f540783",
+      "d9cbd9ead5b0b8c71936beb509f1d80fffa777b6"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "independent",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "failed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 6,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 1,
+        "failed": 1,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 3,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 3,
+      "watchedRevisions": 3,
+      "coveredRevisions": 3,
+      "completedRuns": 3,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 3,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 1,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "ba65780b2718874f5cd0b6904711e6bd07610729",
+      "65a24e8590e5b99a59e147e8c46aec3fa872c34f",
+      "a67831315768a9340a53e0504955eecb83e4c508"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "skipped",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "incomplete",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 1
+      },
+      "detection": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 3,
+      "watchedRevisions": 3,
+      "coveredRevisions": 2,
+      "completedRuns": 2,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 2,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "ba65780b2718874f5cd0b6904711e6bd07610729",
+      "0d6d76b7316138bc0fd254794342db979b4c6184",
+      "e236a80289a9b43f1ef8265607ca20234c518f15"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "recovery",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "passed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 1,
+      "watchedRevisions": 1,
+      "coveredRevisions": 1,
+      "completedRuns": 1,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 1,
+      "checkEntries": 2,
+      "idleActions": 0,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": null,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "e031e13d4314038b8ce321e81392e44344f1b5f3"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  },
+  {
+    "scenario": "idle",
+    "origin": "deterministic-worker",
+    "profile": null,
+    "build": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "status": "passed",
+    "attempted": true,
+    "completed": true,
+    "metrics": {
+      "coverage": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "detection": {
+        "passed": 2,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "attribution": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "duplicates": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "resolution": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "reinstatement": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "evidence": {
+        "passed": 1,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "recovery": {
+        "passed": 0,
+        "failed": 0,
+        "incomplete": 0
+      },
+      "calls": {
+        "passed": 4,
+        "failed": 0,
+        "incomplete": 0
+      }
+    },
+    "counts": {
+      "revisions": 1,
+      "watchedRevisions": 1,
+      "coveredRevisions": 1,
+      "completedRuns": 1,
+      "incompleteRuns": 0,
+      "interruptedAttempts": 0,
+      "checkEntries": 1,
+      "idleActions": 4,
+      "idleCheckEntries": 0,
+      "duplicateRecords": 0,
+      "unexpectedFindings": 0,
+      "missedReports": 0,
+      "missedResolutions": 0,
+      "spuriousResolutions": 0,
+      "idleModelCalls": 0,
+      "observedAssistantTurns": null
+    },
+    "revisions": [
+      "e031e13d4314038b8ce321e81392e44344f1b5f3"
+    ],
+    "versions": [
+      "1.0.0"
+    ],
+    "observed": {
+      "routes": [],
+      "responseModels": [],
+      "efforts": [],
+      "tokens": null,
+      "elapsedMs": null,
+      "unsupportedEfforts": []
+    }
+  }
+]

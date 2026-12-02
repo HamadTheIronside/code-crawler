@@ -1,0 +1,41 @@
+{
+  "corpusVersion": "parcel-history-v1",
+  "scenarios": [
+    { "id": "chain", "title": "Introduction, unrelated change, fix and reintroduction", "revisions": [
+      { "label": "A", "edit": "baseline", "broken": [], "actions": ["poll"] },
+      { "label": "B", "edit": "weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] },
+      { "label": "C", "edit": "rename-display", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] },
+      { "label": "D", "edit": "align-weight-reader", "broken": [], "actions": ["poll"] },
+      { "label": "E", "edit": "old-weight-reader", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] }
+    ] },
+    { "id": "rename", "title": "Move a still-broken reader and its evidence", "revisions": [
+      { "label": "A", "edit": "initial-weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] },
+      { "label": "B", "edit": "move-reader", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] }
+    ] },
+    { "id": "partial", "title": "Express fixed, standard shipments still broken", "revisions": [
+      { "label": "A", "edit": "initial-weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] },
+      { "label": "B", "edit": "align-express-reader", "broken": ["standard-weight"], "actions": ["poll"] }
+    ] },
+    { "id": "preexisting", "title": "First watch starts after a harmless edit beside an older bug", "revisions": [
+      { "label": "A", "edit": "initial-weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["before-watch"] },
+      { "label": "B", "edit": "rename-display", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] },
+      { "label": "C", "edit": "rename-unit", "broken": ["standard-weight", "express-weight"], "actions": ["poll"] }
+    ] },
+    { "id": "independent", "title": "Two independent regressions land together; only weight is fixed", "revisions": [
+      { "label": "A", "edit": "baseline", "broken": [], "actions": ["poll"] },
+      { "label": "B", "edit": "both-drift", "broken": ["standard-weight", "express-weight", "zone"], "actions": ["poll"] },
+      { "label": "C", "edit": "align-weight-reader", "broken": ["zone"], "actions": ["poll"] }
+    ] },
+    { "id": "skipped", "title": "An intermediate broken revision falls between polls", "revisions": [
+      { "label": "A", "edit": "baseline", "broken": [], "actions": ["poll"] },
+      { "label": "B", "edit": "weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["no-poll"] },
+      { "label": "C", "edit": "align-weight-reader", "broken": [], "actions": ["poll"] }
+    ] },
+    { "id": "recovery", "title": "Kill an in-flight job before commit; recover the same SHA", "revisions": [
+      { "label": "A", "edit": "initial-weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["interrupt", "restart"] }
+    ] },
+    { "id": "idle", "title": "Repeated unchanged polls and worker restarts", "revisions": [
+      { "label": "A", "edit": "initial-weight-drift", "broken": ["standard-weight", "express-weight"], "actions": ["poll", "poll", "restart", "poll", "restart"] }
+    ] }
+  ]
+}
