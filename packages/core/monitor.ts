@@ -203,9 +203,11 @@ export class Monitor {
       .run(diagnostic, now, this.configDirty.delete(repo) ? 0 : now + getSettings(this.db).gitPollSeconds * 1000, repo);
   }
   async close() {
+    await Promise.all([this.stopPolling(), Promise.allSettled(this.configuring.values())]);
+  }
+  private async stopPolling() {
     clearTimeout(this.timer);
     this.abort.abort();
-    await Promise.allSettled(this.configuring.values());
     await Promise.allSettled(this.active.values());
     await Promise.allSettled(this.runningChecks.values());
     await this.releases?.close();
