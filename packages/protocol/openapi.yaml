@@ -6,6 +6,21 @@ info:
 x-cli-query-defaults:
   repo: { path: /v1/selection, field: repo }
 paths:
+  /v1/usage:
+    get:
+      operationId: getUsage
+      summary: Read saved worker and model usage for one repository
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, description: Inclusive UTC start date, schema: { type: string, format: date } }
+        - { name: to, in: query, description: Inclusive UTC end date, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Recorded activity; undated attempts appear only without date filters. Reads never run inspections.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsageReport' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/status:
     get:
       operationId: getStatus
@@ -238,6 +253,7 @@ paths:
         - { name: repo, in: query, required: true, schema: { type: string } }
         - { name: revision, in: query, required: true, schema: { type: string } }
         - { name: path, in: query, required: true, schema: { type: string } }
+        - { name: maxBytes, in: query, description: Optional text preview budget; larger blobs return 413 and binary blobs return 415., schema: { type: integer, minimum: 1 } }
       responses:
         '200':
           description: Committed text with common credential fields redacted
@@ -250,6 +266,21 @@ paths:
                   path: { type: string }
                   revision: { type: string }
                   text: { type: string }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/source-diff:
+    get:
+      operationId: getSourceDiff
+      summary: Compare a recorded file with the observed commit's first parent
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: revision, in: query, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Git metadata, redacted regular-file content and unified hunk coordinates. A detail explains any omitted comparison.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceDiff' }
         default: { $ref: '#/components/responses/Error' }
   /v1/memory:
     get:
@@ -338,6 +369,33 @@ components:
             properties:
               error: { type: string }
   schemas:
+    DiffFile:
+      type: object
+      required: [path,mode]
+      properties:
+        path: { type: string }
+        mode: { type: string }
+        text: { type: string, description: Redacted blob with original line coordinates }
+    SourceDiff:
+      type: object
+      required: [path,revision,baseRevision,status,hunks]
+      properties:
+        path: { type: string }
+        revision: { type: string }
+        baseRevision: { type: string, nullable: true }
+        status: { type: string, enum: [added,deleted,renamed,modified,unchanged,no-parent,base-unavailable] }
+        before: { $ref: '#/components/schemas/DiffFile' }
+        after: { $ref: '#/components/schemas/DiffFile' }
+        detail: { type: string }
+        hunks:
+          type: array
+          items:
+            type: object
+            required: [oldStart,newStart,operations]
+            properties:
+              oldStart: { type: integer, minimum: 0 }
+              newStart: { type: integer, minimum: 0 }
+              operations: { type: string, description: 'One Git marker per hunk line: space for context, + for addition, - for deletion. Text comes from the corresponding redacted side.' }
     Issue:
       type: object
       required: [id,repo,check,lastRun,lastSeen,status,correctedAt,resolutionEvidence,finding]
@@ -382,6 +440,69 @@ components:
       properties:
         gitPollSeconds: { $ref: '#/components/schemas/Interval' }
         releasePollSeconds: { $ref: '#/components/schemas/Interval' }
+    UsageMetric:
+      type: object
+      description: Sum of recorded values only. Null means no observations; observed counts the contributing records.
+      required: [value, observed]
+      properties:
+        value: { type: number, nullable: true }
+        observed: { type: integer, minimum: 0 }
+    UsageActivity:
+      type: object
+      description: Saved attempts, partitioned by outcome. Failed is an explicitly recorded execution error.
+      required: [attempts, completed, failed, incomplete, elapsedMs]
+      properties:
+        attempts: { type: integer }
+        completed: { type: integer }
+        failed: { type: integer }
+        incomplete: { type: integer }
+        elapsedMs: { $ref: '#/components/schemas/UsageMetric' }
+    UsageTokens:
+      type: object
+      description: Recorded Pi token accounting, summed across assistant turns (including repeated context).
+      required: [input, output, cacheRead, cacheWrite, total]
+      properties:
+        input: { $ref: '#/components/schemas/UsageMetric' }
+        output: { $ref: '#/components/schemas/UsageMetric' }
+        cacheRead: { $ref: '#/components/schemas/UsageMetric' }
+        cacheWrite: { $ref: '#/components/schemas/UsageMetric' }
+        total: { $ref: '#/components/schemas/UsageMetric' }
+    UsageProfile:
+      type: object
+      required: [provider, model, responseModel, requestedEffort, effort, turns, totalTokens]
+      properties:
+        provider: { type: string, nullable: true }
+        model: { type: string, nullable: true }
+        responseModel: { type: string, nullable: true }
+        requestedEffort: { type: string, nullable: true }
+        effort: { type: string, nullable: true }
+        turns: { type: integer }
+        totalTokens: { $ref: '#/components/schemas/UsageMetric' }
+    UsageReport:
+      type: object
+      required: [repo, from, to, undated, datedBySubmission, investigations, pi, turns, requests, tokens, profiles, worker, checks]
+      properties:
+        repo: { type: string }
+        from: { type: string, nullable: true }
+        to: { type: string, nullable: true }
+        undated: { type: integer, description: Repository-wide saved attempts without a verified start date }
+        datedBySubmission: { type: integer, description: Included attempts dated by a matched durable Pi submission }
+        investigations: { type: integer, description: Distinct Pi checks by revision and check version in range }
+        pi: { $ref: '#/components/schemas/UsageActivity' }
+        turns: { $ref: '#/components/schemas/UsageMetric' }
+        requests: { $ref: '#/components/schemas/UsageMetric' }
+        tokens: { $ref: '#/components/schemas/UsageTokens' }
+        providerCostUsd: { $ref: '#/components/schemas/UsageMetric' }
+        profiles: { type: array, items: { $ref: '#/components/schemas/UsageProfile' } }
+        worker: { $ref: '#/components/schemas/UsageActivity' }
+        checks:
+          type: array
+          items:
+            type: object
+            required: [check, activity]
+            properties:
+              check: { type: string }
+              activity: { $ref: '#/components/schemas/UsageActivity' }
     AgentTurn:
       type: object
       required: [provider,model,responseModel,requestedEffort,effort,tokens]
@@ -392,6 +513,11 @@ components:
         requestedEffort: { type: string, nullable: true }
         effort: { type: string, nullable: true, description: "Observed provider-native reasoning effort" }
         tokens: { type: integer, nullable: true, minimum: 0 }
+        input: { type: integer, minimum: 0, description: Pi-accounted uncached input tokens }
+        output: { type: integer, minimum: 0, description: Includes reasoning tokens }
+        cacheRead: { type: integer, minimum: 0 }
+        cacheWrite: { type: integer, minimum: 0 }
+        providerCostUsd: { type: number, minimum: 0, description: Provider-reported billed USD only }
     AgentTrace:
       type: object
       required: [runtime,turns]
@@ -399,6 +525,8 @@ components:
         runtime: { type: string }
         unsupportedEffort: { type: string }
         elapsedMs: { type: number, minimum: 0 }
+        attemptKey: { type: string, description: Durable Pi submission identity stable on recovery }
+        requests: { type: integer, minimum: 0, description: Known transport count only; absent if not instrumented }
         turns: { type: array, items: { $ref: '#/components/schemas/AgentTurn' } }
     CheckRun:
       type: object
@@ -409,6 +537,9 @@ components:
         revision: { type: string }
         check: { type: string }
         checkVersion: { type: string }
+        startedAt: { type: integer, description: Worker start time in Unix milliseconds }
+        elapsedMs: { type: number, minimum: 0, description: Elapsed check execution time }
+        executionFailed: { type: boolean, description: An explicit execution error on an incomplete check }
         agent: { $ref: '#/components/schemas/AgentTrace' }
         status: { type: string, enum: [completed, incomplete] }
         diagnostics: { type: array, items: { type: string } }

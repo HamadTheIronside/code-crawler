@@ -48,11 +48,12 @@ function ReleaseDetails({ claim }: { claim: FindingClaim }) {
   </section>;
 }
 
-function IssueDetail({ issue, refresh }: { issue: Issue; refresh: () => void }) {
+function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => void; jump: number }) {
   const { finding, repo } = issue, test = finding.testEvidence;
   return <div className="detail panel-inset section-stack">
     <section className="stack"><h4>Evidence</h4><p className="field-hint">{issue.check} · last observed at <code>{issue.lastSeen}</code></p>
-      <Evidence repo={repo} citations={finding.evidence}/>
+      <Evidence key={jump} repo={repo} citations={finding.evidence}
+        initial={jump ? Math.max(0, finding.evidence.findIndex(c => c.path === finding.claim.subject.path)) : undefined}/>
       {!finding.evidence.length && <p>No local source citations in this report.</p>}
     </section>
     {issue.correctedAt && <section className="stack"><h4>Confirmed corrected at <code>{issue.correctedAt.slice(0, 9)}</code></h4>
@@ -74,6 +75,7 @@ function IssueDetail({ issue, refresh }: { issue: Issue; refresh: () => void }) 
 export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: string; refresh: () => void }) {
   const [search, setSearch] = useState(""), [tag, setTag] = useState(""), [status, setStatus] = useState("all");
   const [open, setOpen] = useState(focus);
+  const [jump, setJump] = useState(0);
   const tags = [...new Set(issues.flatMap(i => i.finding.tags))].sort();
   const visible = issues.filter(i => (status === "all" || i.status === status || (status === "active" && i.status !== "corrected")) && (!tag || i.finding.tags.includes(tag)) &&
     [i.finding.summary, i.finding.claim.subject.path, i.finding.claim.subject.symbol, ...i.finding.tags].join(" ").toLowerCase().includes(search.toLowerCase()));
@@ -86,8 +88,9 @@ export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: 
         {["open", "needs recheck", "corrected"].map(s => <option key={s}>{s}</option>)}</select></div></div>
     {visible.length ? <ul className="panel finding-list">{visible.map(i => <li key={i.id}>
       <FindingRow summary={i.finding.summary} source={`${i.finding.claim.subject.path} · ${i.finding.claim.subject.symbol}`}
-        tags={i.finding.tags} status={i.status} open={open === i.id} onOpen={() => setOpen(open === i.id ? undefined : i.id)}/>
-      {open === i.id && <IssueDetail issue={i} refresh={refresh}/>}
+        tags={i.finding.tags} status={i.status} open={open === i.id} onOpen={() => { setOpen(open === i.id ? undefined : i.id); setJump(0); }}
+        onSource={i.finding.evidence.length ? () => { setOpen(i.id); setJump(value => value + 1); } : undefined}/>
+      {open === i.id && <IssueDetail issue={i} refresh={refresh} jump={jump}/>}
     </li>)}</ul> : <p className="panel panel-inset">{issues.length ? "No findings match these filters." : "No findings recorded. Check Settings to see which inspections have completed."}</p>}
   </section>;
 }

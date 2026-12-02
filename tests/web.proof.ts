@@ -10,6 +10,58 @@ import { prepareFixture } from "../evals/fixture.ts";
 import { sourceChecks } from "../packages/checks/index.ts";
 import { git } from "../packages/git/snapshot.ts";
 
+test("Findings opens cited lines and a real first-parent diff in Firefox at desktop and mobile widths", async () => {
+  const trial = prepareFixture("evals/cases/fee-policy/snapshot");
+  const path = join(trial.directory, "pricing.ts");
+  writeFileSync(path, "// <img src=x onerror=alert(1)>\n".repeat(90) +
+    readFileSync(path, "utf8").replace("/** Charge 2% of the subtotal. */", "/**\n * Charge 3% of the subtotal.\n */"));
+  git(trial.directory, ["add", "pricing.ts"]);
+  git(trial.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Update documented charge"]);
+  const revision = git(trial.directory, ["rev-parse", "HEAD"]).trim();
+  const worker = await startWorker(join(trial.root, "worker.sqlite"), 0, sourceChecks, false);
+  const browser = await firefox.launch();
+  try {
+    const r = await fetch(worker.url + "/v1/repositories", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ directory: trial.directory }) });
+    const { id } = await r.json();
+    for (const width of [1280, 360]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      const requests = new Set<string>();
+      page.on("request", r => requests.add(r.url()));
+      await page.goto(`${worker.url}/?repo=${id}`);
+      const direct = page.getByRole("button", { name: /Open source evidence for pricing\.ts/ }).first();
+      await direct.focus(); await page.keyboard.press("Enter");
+      const viewer = page.getByRole("region", { name: "Committed evidence" });
+      const source = page.getByRole("region", { name: "Source of pricing.ts" });
+      await source.locator("[data-cited] code span[style]").first().waitFor();
+      assert.equal(await source.locator("[data-cited]").count(), 3);
+      assert.ok(await source.evaluate(el => {
+        const cited = el.querySelector("[data-cited]")!.getBoundingClientRect(), box = el.getBoundingClientRect();
+        return cited.top >= box.top && cited.bottom <= box.bottom;
+      }), "the citation is visible without scrolling the file");
+      assert.equal(await viewer.getByText(revision, { exact: true }).count(), 1);
+      assert.equal(await source.locator("img").count(), 0);
+      await viewer.getByRole("button", { name: "Previous lines" }).click();
+      assert.match(await source.innerText(), /<img src=x onerror=alert\(1\)>/);
+      await viewer.getByRole("button", { name: "Jump to evidence" }).click();
+      mkdirSync(".local/design", { recursive: true });
+      await viewer.screenshot({ path: `.local/design/cited-source-${width}.png` });
+      await viewer.getByRole("button", { name: "Changes", exact: true }).click();
+      const diff = page.getByRole("region", { name: "Changes to pricing.ts" });
+      await diff.locator('[data-change="added"][data-cited] code span[style]').first().waitFor();
+      assert.match(await diff.innerText(), /Charge 3%/);
+      assert.equal(await viewer.getByText(trial.revision, { exact: true }).count(), 1);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await viewer.screenshot({ path: `.local/design/cited-diff-${width}.png` });
+      await viewer.getByRole("button", { name: "Previous lines" }).click();
+      assert.match(await diff.locator('[data-change="removed"]').first().innerText(), /Charge 2%/);
+      assert.ok([...requests].every(url => url.startsWith(worker.url + "/")));
+      console.log(JSON.stringify({ client: `Firefox ${browser.version()}`, width, recorded: revision, firstParent: trial.revision, cited: "91–93" }));
+      await page.close();
+    }
+  } finally { await browser.close(); await worker.close(); trial.close(); }
+});
+
 test("operator screens keep repo-scoped reads and edits, share settings, and expose renamed evidence by graph and keyboard", async () => {
   const a = prepareFixture("evals/cases/fee-policy/snapshot"), b = prepareFixture("evals/cases/return-clean/snapshot");
   const db = join(a.root, "worker.sqlite");

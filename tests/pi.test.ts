@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { piCheck } from "../packages/agent/inspect.ts";
+import { legacyUsage } from "../packages/agent/legacy-usage.ts";
 import { strictReport } from "../packages/agent/report.ts";
 import { openStore } from "../packages/core/store.ts";
 import { Monitor } from "../packages/core/monitor.ts";
@@ -96,6 +97,16 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     assert.equal(row().status, "completed", JSON.stringify(record()));
     assert.deepEqual(record().examined.map((e: { path: string }) => e.path), ["pricing.ts"]);
     assert.equal(requests.length, 2);
+    // A legacy receipt carries the ordered trace, but not the durable key.
+    // Recover a date from the matching terminal input only, never from mtime.
+    const historical = record();
+    delete historical.startedAt;
+    delete historical.agent.attemptKey;
+    const legacy = legacyUsage(trial.root, historical);
+    assert.ok(legacy?.startedAt);
+    assert.equal(legacy?.turns[0].tokens, null);
+    historical.agent.turns[0].model = "different-model";
+    assert.equal(legacyUsage(trial.root, historical), undefined);
     const map = JSON.parse(String(db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=?").get(repo, trial.revision)?.payload));
     assert.ok(map.explanations.some((e: { basis: string }) => e.basis === "pi"));
     assert.ok(requests.every(r => r.model === "workflow-only" && r.reasoning === "high"));
@@ -112,6 +123,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     monitor = new Monitor(db, trial.root, [await piCheck(trial.root, agentDir)], false);
     await monitor.poll(repo);
     assert.equal(row().status, "completed");
+    assert.equal(row().lastRun, committed, "recovering the same durable Pi submission reuses its receipt");
     assert.deepEqual(record().examined.map((e: { path: string }) => e.path), ["pricing.ts"]);
     assert.equal(requests.length, 4);
     t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
@@ -151,6 +163,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     git(trial.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-m", "New input"]);
     await monitor.poll(repo);
     const lastFailure = row().lastRun, afterRetry = requests.length;
+    assert.ok(lastFailure, "the failed attempt must have a saved receipt before retrying");
     await monitor.poll(repo);
     await monitor.close();
     monitor = new Monitor(db, trial.root, [await piCheck(trial.root, agentDir)], false);
@@ -176,9 +189,18 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
       assert.equal(original.status, "incomplete");
       assert.equal(corrected.status, "completed");
       assert.equal(corrected.revision, original.revision);
+      assert.ok(legacyUsage(trial.root, corrected, lastFailure)?.startedAt, "retry ledger is keyed by its predecessor");
       assert.equal((await get("watches"))[0].current[0].lastRun, id);
       assert.equal(await retry(), id);
       assert.equal(requests.length, afterRetry + 2);
+      const usage = await get("usage?repo=" + repo);
+      assert.equal(usage.investigations, 3);
+      assert.equal(usage.pi.attempts, 4);
+      assert.equal(usage.turns.value, 8, "four saved attempts, two assistant responses each");
+      assert.equal(usage.requests.value, null, "the trace does not meter HTTP transport");
+      assert.equal(usage.tokens.total.value, null);
+      assert.equal(usage.providerCostUsd, undefined);
+      assert.equal(requests.length, afterRetry + 2, "reading usage does not request another model response");
       console.log(JSON.stringify({ revision: corrected.revision, incompleteRun: lastFailure, recoveredRun: id,
         unchangedPollAndRestartRequests: 0, concurrentRetryRequestsToModel: 2, completedRetryRequests: 0 }));
     } finally { await worker.close(); }
@@ -207,6 +229,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
         assert.ok(requests.slice(before).every(request => request.reasoning === "low"));
         assert.equal(r.model, "local-proof/workflow-only");
         assert.deepEqual(r.run.agent!.turns.map(t => [t.requestedEffort, t.effort, t.tokens]), [["low", null, 0], ["low", null, 5]]);
+        assert.deepEqual(r.run.agent!.turns.map(t => [t.input, t.output, t.providerCostUsd]), [[0, 0, undefined], [2, 3, undefined]]);
         assert.equal(r.score.incomplete, false);
       } else {
         assert.equal(requests.length, before);

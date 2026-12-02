@@ -50,9 +50,13 @@
   .workspace h2 { @apply text-xl font-semibold; }
   .workspace h3, .workspace h4 { @apply font-semibold; }
   .muted { @apply text-muted-foreground; }
-  .nav { @apply flex gap-row-gap border-b border-border; }
+  .nav { @apply flex flex-wrap gap-row-gap border-b border-border; }
   .nav button { @apply min-h-control-height cursor-pointer px-control-inset text-muted-foreground; }
   .nav button[aria-current] { @apply font-semibold text-primary underline decoration-2 underline-offset-8; }
+  @media (width < 40rem) {
+    .workspace > .nav { @apply gap-tight; }
+    .workspace > .nav button { @apply px-row-gap; }
+  }
   .button, .workspace select { @apply min-h-control-height max-w-full min-w-0 rounded-control border px-control-inset font-medium; }
   .button { @apply w-fit cursor-pointer border-primary bg-primary text-primary-foreground; }
   .button.secondary { @apply border-input bg-card text-foreground; }
@@ -61,6 +65,13 @@
   .controls { @apply min-w-0 items-end; }
   .controls > .field, .controls > input, .controls > select { @apply w-full min-w-0 sm:w-auto sm:max-w-sm; }
   .controls > .field:first-child { @apply grow; }
+  .usage-metrics { @apply grid grid-cols-2 gap-panel-inset sm:grid-cols-4; }
+  .usage-profile { @apply grid gap-row-gap border-t border-border pt-control-inset wrap-anywhere sm:grid-cols-[2fr_1fr_1fr]; }
+  .usage-table { @apply w-full table-fixed text-left text-sm tabular-nums; }
+  .usage-table th, .usage-table td { @apply border-t border-border py-row-gap pe-row-gap align-top wrap-anywhere; }
+  .usage-table thead th { @apply font-medium text-muted-foreground; }
+  .usage-table th:first-child { @apply w-2/5; }
+  .usage-table th:nth-child(2) { @apply w-1/3 whitespace-nowrap sm:w-1/4; }
   .workspace label { @apply text-sm font-medium; }
   .row-title, .text-action, .workspace summary { @apply cursor-pointer text-left; }
   .text-action { @apply w-fit font-medium text-primary underline decoration-1 underline-offset-2; }
@@ -71,7 +82,28 @@
   .workspace pre { @apply min-w-0 max-w-full overflow-auto whitespace-pre-wrap rounded-control bg-card p-control-inset font-mono text-sm wrap-anywhere; }
   .workspace code, .preserve-lines, .workspace select { @apply wrap-anywhere; }
   .preserve-lines { @apply whitespace-pre-line; }
-  .source-mark { @apply bg-secondary text-secondary-foreground; }
+  .source-view h5 { @apply font-semibold; }
+  .source-view .nav button[aria-pressed=true] { @apply font-semibold text-primary underline decoration-2 underline-offset-8; }
+  .source-pages .text-action:disabled { @apply cursor-default text-muted-foreground no-underline; }
+  .source-jump input { @apply w-24; }
+  .code-sheet { @apply grid min-w-0 max-h-96 overflow-auto rounded-control border border-border bg-card py-row-gap font-mono text-sm; }
+  .code-row { @apply grid min-w-full w-max items-baseline; grid-template-columns: minmax(5ch, auto) 1fr; }
+  .diff-row { grid-template-columns: 5ch 5ch 3ch 1fr; }
+  .code-row .gutter, .code-key > span { @apply select-none px-tight text-right text-muted-foreground tabular-nums; }
+  .code-row code { @apply whitespace-pre px-row-gap; tab-size: 4; }
+  .code-row .change-sign { @apply text-center font-semibold; }
+  .code-key { @apply sticky top-0 mb-tight border-b border-border bg-card pb-tight text-xs; }
+  .code-row[data-change=added] { @apply bg-secondary; }
+  .code-row[data-change=removed] { background: color-mix(in srgb, var(--color-destructive) 9%, var(--color-card)); }
+  .code-row[data-cited]:not(.diff-row) .gutter,
+  .diff-row[data-cited] .gutter:nth-child(2) { @apply bg-primary font-bold text-primary-foreground; }
+  .code-row[data-cited]:not(.diff-row) { @apply bg-secondary; }
+  @media (width < 40rem) {
+    .source-view { @apply p-control-inset; }
+    .code-row:not([data-long]) { @apply w-full; grid-template-columns: 4ch minmax(0, 1fr); }
+    .diff-row:not([data-long]) { grid-template-columns: 4ch 4ch 2ch minmax(0, 1fr); }
+    .code-row:not([data-long]) code { @apply whitespace-pre-wrap wrap-anywhere; }
+  }
   .graph { @apply h-80 overflow-hidden; }
   .workspace [role="alert"] { @apply text-destructive; }
 }

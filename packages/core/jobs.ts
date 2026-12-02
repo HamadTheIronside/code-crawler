@@ -15,6 +15,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
                               check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false,
                               onlyKey?: string) {
   let inspection: Inspection;
+  const startedAt = Date.now();
   const start = performance.now();
   try {
     if (!implementation) throw new Error("Check unavailable");
@@ -27,19 +28,32 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
   } catch (e) {
     const reason = !implementation ? "Check unavailable" : implementation.apiVersion !== 1 ?
       "Incompatible check API" : "Failed to read the revision or execute the check";
-    inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason] };
+    inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason],
+      ...(implementation?.apiVersion === 1 ? { executionFailed: true } : {}) };
   }
   const { findings, interpretations, tests, corrections, ...details } = inspection;
-  if (details.agent) details.agent.elapsedMs = performance.now() - start;
+  const elapsedMs = performance.now() - start;
+  if (details.agent) details.agent.elapsedMs = elapsedMs;
   for (const test of tests ?? []) {
     const finding = findings.find(f => f.key === test.key);
     if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);
   }
-  const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable", ...details };
+  const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable",
+    ...details, startedAt, elapsedMs };
   const savedFindings = findings.map(f => ({ ...f, key: reportKey(f.key) }));
   const savedCorrections = corrections?.map(c => ({ ...c, key: reportKey(c.key) }));
   db.exec("BEGIN IMMEDIATE");
   try {
+    if (check === "pi-review" && record.agent?.attemptKey) {
+      const prior = db.prepare(`SELECT record FROM runs WHERE repo=? AND json_extract(record,'$.agent.attemptKey')=?`)
+        .get(repo, record.agent.attemptKey);
+      if (prior) {
+        const saved: CheckRun = JSON.parse(String(prior.record));
+        onSaved?.(saved);
+        db.exec("COMMIT");
+        return saved;
+      }
+    }
     db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, reportJson(record));
     if (savedCorrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(savedCorrections));
     const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
