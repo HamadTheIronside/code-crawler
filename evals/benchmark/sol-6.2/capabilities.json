@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "provider": "openai-codex",
+  "extension": "gpt-6.2-sol",
+  "probes": [
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "off",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "minimal",
+      "effort": "low",
+      "responseModel": null,
+      "status": "alias",
+      "reason": "different-wire-effort"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "high",
+      "effort": "high",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "medium",
+      "effort": "medium",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "low",
+      "effort": "low",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "xhigh",
+      "effort": "xhigh",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "ultra",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "requestedEffort": "max",
+      "effort": "max",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    }
+  ]
+}

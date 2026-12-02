@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { piCheck } from "../../packages/agent/inspect.ts";
 import { prepareFixture } from "../fixture.ts";
 import { crawlerBuild } from "../build.ts";
-import { models, provider, selections } from "./probe.mjs";
+import { extensionModels, models, provider, selections } from "./probe.mjs";
 
 export const project = fileURLToPath(new URL("../../", import.meta.url));
 export const caseDirectory = join(project, "evals/cases");
@@ -33,7 +33,8 @@ export async function selectionPlan(probeFile, scope) {
   assert.equal(capabilities.provider, provider);
   const probes = new Map(capabilities.probes.map(p => [`${p.model}/${p.requestedEffort}`, p]));
   const profiles = [];
-  for (const model of models) {
+  if (capabilities.extension) assert(extensionModels.includes(capabilities.extension));
+  for (const model of capabilities.extension ? [capabilities.extension] : models) {
     for (const requestedEffort of selections) {
       const evidence = probes.get(`${model}/${requestedEffort}`);
       if (evidence?.status !== "supported") continue;
@@ -43,7 +44,8 @@ export async function selectionPlan(probeFile, scope) {
       profiles.push({ id: `${model}-${effort}`, provider, model, effort, requestedEffort, status: "supported" });
     }
   }
-  assert(profiles.some(p => p.model === "gpt-6.1-sol" && p.effort === "high"), "Baseline selection was not accepted");
+  if (capabilities.extension) assert(profiles.length && profiles.every(p => p.model === capabilities.extension), "Extension was not accepted");
+  else assert(profiles.some(p => p.model === "gpt-6.1-sol" && p.effort === "high"), "Baseline selection was not accepted");
   assert(!(profiles.some(p => p.model === models[2]) && profiles.some(p => p.model === models[3])), "Terra fallback cannot replace a supported preferred Terra");
   const state = mkdtempSync(join(tmpdir(), "crawler-prompt-"));
   let promptVersion;

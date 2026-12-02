@@ -46,6 +46,7 @@ async function one(plan) {
   const { observe } = await import("../run.ts");
   const profile = plan.profiles.find(p => p.id === values.profile);
   assert(profile);
+  assert.notEqual(profile.model, "gpt-6.1-sol", "This model's receipts are archival only");
   const location = values.attempt;
   assert(location && !existsSync(join(location, "record.json")));
   const unit = plan.cases.find(c => c.id === values.case);
@@ -90,20 +91,22 @@ function lock(scope) {
 }
 
 async function run(plan) {
+  const admitted = values.profile ? plan.profiles.filter(p => p.id === values.profile) : plan.profiles;
+  assert(admitted.length && admitted.every(p => p.model !== "gpt-6.1-sol"), "This plan includes a superseded Sol model; use the approved profile allowlist");
   const history = values.scope === "history";
   const hist = history && readJSON(join(root, "history-plan.json"));
   requirePinned(history ? hist.revision : plan.build.revision, values.scope);
   assert.equal(crawlerBuild(), plan.build.crawler);
   assert.equal(process.version, plan.build.tools.node);
   const runtime = await accountRuntime();
-  for (const profile of plan.profiles) verifyEndpoint(runtime.getModel(profile.provider, profile.model));
+  for (const profile of admitted) verifyEndpoint(runtime.getModel(profile.provider, profile.model));
   await runtime.settleCredentialWrites();
   const profilesFile = join(root, `${values.scope}-profiles.json`);
   atomicJSON(profilesFile, { profiles: Object.fromEntries(plan.profiles.map(p => [p.id, {
     provider: p.provider, model: p.model, effort: p.requestedEffort }])) });
   const cases = history ? hist.scenarios : plan.cases;
-  const first = plan.profiles.find(p => p.model === "gpt-6.1-sol" && p.requestedEffort === "high");
-  const baseline = cases.map(unit => ({ unit, profile: first }));
+  const first = plan.profiles.find(p => p.model === "gpt-6.2-sol" && p.requestedEffort === "high");
+  const baseline = first ? cases.map(unit => ({ unit, profile: first })) : [];
   // Exercise an actual cross-file behavioral bug/control early; no case is dropped.
   if (!history) baseline.sort((a,b) => Number(b.unit.pair === "pagination") - Number(a.unit.pair === "pagination"));
   const rest = cases.flatMap(unit => plan.profiles.filter(p => p !== first).map(profile => ({ unit, profile })));

@@ -7,6 +7,7 @@ import { getSupportedThinkingLevels } from "@earendil-works/pi-ai/models";
 
 export const provider = "openai-codex";
 export const models = ["gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-terra", "gpt-6.1-terra"];
+export const extensionModels = ["gpt-6.2-sol"];
 export const selections = ["high", "off", "minimal", "low", "medium", "xhigh", "max", "ultra"];
 
 export async function accountRuntime() {
@@ -69,16 +70,21 @@ async function probe(runtime, model, requestedEffort) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { out: { type: "string" }, retry: { type: "boolean" } } });
-  const path = resolve(values.out ?? ".local/benchmark/probes.json");
+  const { values } = parseArgs({ options: { out: { type: "string" }, retry: { type: "boolean" }, extension: { type: "string" } } });
+  if (values.extension) assert(extensionModels.includes(values.extension), "Only probe an explicitly selected extension model");
+  const selected = values.extension ? [values.extension] : models.filter(m => m !== "gpt-6.1-sol");
+  assert(values.out, "Supply a new capability evidence path; the original Sol 6.1 cohort is archival");
+  const path = resolve(values.out);
   process.umask(0o077);
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const runtime = await accountRuntime();
-  const result = existsSync(path) ? JSON.parse(readFileSync(path)) : { schemaVersion: 1, provider, probes: [] };
+  const result = existsSync(path) ? JSON.parse(readFileSync(path)) : { schemaVersion: 1, provider,
+    ...(values.extension ? { extension: values.extension } : {}), probes: [] };
   assert.equal(result.provider, provider);
+  assert.equal(result.extension, values.extension, "Do not append an extension to the original capability evidence");
   const terra = runtime.getModel(provider, "gpt-6.2-terra");
   const todo = [];
-  for (const id of models) {
+  for (const id of selected) {
     if (terra && id === "gpt-6.1-terra") continue;
     const model = runtime.getModel(provider, id);
     for (const requestedEffort of selections) {

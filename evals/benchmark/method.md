@@ -7,7 +7,12 @@ and submit a structured review. It cannot run commands/tests, inspect Git
 history, browse files outside the subject, or see the scoring labels. These
 are measurements of that investigator as shipped.
 
-## What was selected
+## Active versus historical selections
+
+The operator replaced Sol 6.1 with **Sol 6.2** on December 2, 2026.
+Existing Sol 6.1 receipts retain their original identity and usage; they
+are superseded history and excluded from active comparisons. No new Sol
+6.1 request, probe, retry, or fallback belongs in this benchmark.
 
 `capabilities.json` is the allow-listed output of `probe.mjs`. Each accepted
 row required a successful short, non-benchmark response via Pi's
@@ -23,6 +28,14 @@ on all three models; it is recorded as an alias, not a separately measured
 minimal effort. `ultra` was not selectable in stock Pi 1.7. No implicit
 default or unapproved substitute is in the matrix.
 
+Sol 6.2 was independently probed through the same account. See
+`sol-6.2/capabilities.json`: exact `low`, `medium`, `high`, `xhigh`, `max`
+were accepted; `minimal` sent `low`, and `off`/`ultra` were not selectable.
+Its snapshot and history plans use separate private state. The public
+`sol-6.2/equivalence.json` receipt compares the complete case list and SHA,
+labels, oracles, crawler, worker tools, prompt, scorer and history fixture
+with the respective original plans before combining approved rows.
+
 ## Replay and export
 
 Use the **snapshot** `build.revision` in `results.json` and the separate
@@ -36,11 +49,15 @@ watched fixture, and out of version control.
 
 ```bash
 unset OPENAI_API_KEY CODEX_API_KEY
-export STATE="$PWD/.local/benchmark"
-node evals/benchmark/probe.mjs --out "$STATE/probes.json"
-node evals/benchmark/matrix.mjs freeze --state "$STATE" --capabilities "$STATE/probes.json"
-node evals/benchmark/matrix.mjs run --state "$STATE" --jobs 4
-node evals/benchmark/matrix.mjs export --state "$STATE" --capabilities "$STATE/probes.json" --out "$STATE/results.public.json"
+# For new Sol work, run in the replacement checkout, never the older Sol cohort.
+export STATE="$PWD/.local/benchmark-sol-6.2"
+export CAP="$PWD/evals/benchmark/sol-6.2/capabilities.json"
+node evals/benchmark/matrix.mjs freeze --state "$STATE" --capabilities "$CAP"
+node evals/benchmark/matrix.mjs history-freeze --state "$STATE" --capabilities "$CAP"
+node evals/benchmark/matrix.mjs run --state "$STATE" --jobs 2
+node evals/benchmark/matrix.mjs run --scope history --state "$STATE" --jobs 1
+node evals/benchmark/matrix.mjs export --state "$STATE" --capabilities "$CAP" --out "$STATE/results.public.json"
+node evals/benchmark/matrix.mjs export --scope history --state "$STATE" --out "$STATE/history.public.json"
 ```
 
 For an offline reproduction of the published snapshot projection from the
@@ -54,15 +71,16 @@ digests; never the claim text, private source, oracle output, run
 transcripts, credentials or account IDs.
 
 ```bash
-node evals/benchmark/matrix.mjs history-freeze --state "$STATE"
-node evals/benchmark/matrix.mjs run --scope history --state "$STATE" --jobs 2
-node evals/benchmark/matrix.mjs export --scope history --state "$STATE" --out "$STATE/history.public.json"
+# Run from the replacement checkout, passing immutable original worktrees.
+# BASE_STATE is the absolute directory holding the original two pinned plans.
+node evals/benchmark/resume-selected.mjs --checkout "$BASE_SNAPSHOT_CHECKOUT" --state "$BASE_STATE" --jobs 3
+node evals/benchmark/resume-selected.mjs --checkout "$BASE_HISTORY_CHECKOUT" --state "$BASE_STATE" --scope history --jobs 2
 ```
 
 The defaults schedule every accepted distinct profile and every unit.
-To replay a particular cell in **new private state**, add `--profile
-gpt-6.1-sol-high --case pagination`, or `--scope history --scenario chain
---profile gpt-6.1-sol-high`. Rerunning the coordinator against its original
+To replay a particular replacement cell in **new private state**, add `--profile
+gpt-6.2-sol-high --case pagination`, or `--scope history --scenario chain
+--profile gpt-6.2-sol-high`. Rerunning the selected coordinator against its original
 state resumes missing cells instead of re-running successful ones. An
 explicit `--retry-failed` can retry a repaired authentication or runner
 failure; transient transport/rate failures back off. The first attempt
@@ -110,6 +128,14 @@ new-source progress remains part of what is being measured.
   attempt may not appear in those totals. `idleModelCalls: 0` is inferred
   from unchanged check-entry counters and run identity across explicit idle
   actions, not from assumptions about idle time.
+  At first the run used four snapshot slots and two separate history
+  slots on the same host and subscription. The original Sol-high baseline
+  ran first. After cutover, the Astra/Terra allowlist used three snapshot
+  and two history slots; the separate Sol 6.2 cohort used two snapshot
+  slots and one history slot.
+  A fresh Pi investigation does not control provider-side caching,
+  subscription load, or other tenants. Treat latency as observed under
+  these conditions, not as isolated model throughput.
 - **Adjudication:** opaque candidate references and the original automatic
   verdict are retained. The separate [blind review rule](review.md) governs
   independent adjudication and cannot change a first-attempt record. Record
