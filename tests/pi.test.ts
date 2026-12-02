@@ -163,6 +163,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     git(trial.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-m", "New input"]);
     await monitor.poll(repo);
     const lastFailure = row().lastRun, afterRetry = requests.length;
+    assert.ok(lastFailure, "the failed attempt must have a saved receipt before retrying");
     await monitor.poll(repo);
     await monitor.close();
     monitor = new Monitor(db, trial.root, [await piCheck(trial.root, agentDir)], false);
