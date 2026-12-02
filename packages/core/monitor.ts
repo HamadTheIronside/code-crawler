@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { resolve, join, isAbsolute } from "node:path";
+import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { Check } from "../plugin-api/index.ts";
 import type { ListWatches200Item } from "../protocol/client.ts";
-import { fetchHead } from "../git/remote.ts";
+import { fetchHead, sourceLocation } from "../git/remote.ts";
 import { getSettings } from "./store.ts";
 import { inspect } from "./jobs.ts";
 import { ReleaseMonitor } from "./releases.ts";
@@ -11,17 +11,7 @@ import { finishMemory, prepareMemory } from "../memory/store.ts";
 import { privateChecks } from "../checks/private/loader.ts";
 import { snapshot } from "../git/snapshot.ts";
 import { restoreIssueState } from "./issues.ts";
-
-function sourceLocation(input: string) {
-  if (isAbsolute(input)) return resolve(input);
-  if (/^[\w.-]+@[\w.-]+:[^\s]+$/.test(input)) return input;
-  const url = new URL(input);
-  const loopback = ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname);
-  if ((!["https:", "ssh:", "file:"].includes(url.protocol) && !(url.protocol === "http:" && loopback)) ||
-      url.password || url.search || url.hash || (url.protocol !== "ssh:" && url.username))
-    throw new Error("Use host Git credentials rather than embedding them in the URL");
-  return url.href;
-}
+import { skillSettings } from "../checks/skills/store.ts";
 
 export class Monitor {
   private db: DatabaseSync;
@@ -31,6 +21,7 @@ export class Monitor {
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
+  private configDirty = new Set<string>();
   private runningChecks = new Map<string, Promise<string>>();
   private releases?: ReleaseMonitor;
   private localOnly: boolean;
@@ -83,7 +74,7 @@ export class Monitor {
     if (running) return explicit ? running : undefined;
     const job = this.db.prepare("SELECT status,lastRun FROM jobs WHERE repo=? AND revision=? AND checkId=? AND version=?").get(...key);
     // A settled model failure waits for a new input or an operator. Interrupted jobs still recover their transcript.
-    if (job?.lastRun && (job.status === "completed" || (check?.model && job.status === "incomplete" && !explicit)))
+    if (job?.lastRun && (job.status === "completed" || ((check?.model || check?.runtime === "pi") && job.status === "incomplete" && !explicit)))
       return String(job.lastRun);
     if (job) this.db.prepare("UPDATE jobs SET status='running',attempts=attempts+1 WHERE repo=? AND revision=? AND checkId=? AND version=?").run(...key);
     const task = inspect(this.db, repo, directory, revision, id, check, job ? run => {
@@ -97,6 +88,14 @@ export class Monitor {
   settingsChanged() {
     this.db.prepare("UPDATE watches SET nextGit=coalesce(lastGit,0)+?").run(getSettings(this.db).gitPollSeconds * 1000);
     this.releases?.settingsChanged();
+    this.schedule();
+  }
+  skillsChanged(repo?: string) {
+    const watches = repo ? [{ repo }] : this.db.prepare("SELECT repo FROM watches").all();
+    for (const watch of watches) {
+      if (this.active.has(String(watch.repo))) this.configDirty.add(String(watch.repo));
+      this.db.prepare("UPDATE watches SET nextGit=0 WHERE repo=?").run(watch.repo);
+    }
     this.schedule();
   }
   private schedule() {
@@ -126,8 +125,8 @@ export class Monitor {
     let diagnostic: string | null = null;
     try {
       const { revision, branch } = await fetchHead(directory, String(watch.source), this.abort.signal);
-      const checks = [...this.checks, ...privateChecks(this.state, snapshot(directory, revision), directory,
-        new Set(this.checks.map(c => c.id)), this.abort.signal)];
+      const checks = [...this.checks, ...await privateChecks(this.state, snapshot(directory, revision), directory,
+        new Set(this.checks.map(c => c.id)), this.abort.signal, repo, this.localOnly, skillSettings(this.db, repo))];
       let indexRequired: boolean;
       this.db.exec("BEGIN IMMEDIATE");
       try {
@@ -165,7 +164,7 @@ export class Monitor {
     } catch { diagnostic ??= "Could not complete pending inspection"; }
     const now = Date.now();
     this.db.prepare("UPDATE watches SET diagnostic=?,lastGit=?,nextGit=? WHERE repo=?")
-      .run(diagnostic, now, now + getSettings(this.db).gitPollSeconds * 1000, repo);
+      .run(diagnostic, now, this.configDirty.delete(repo) ? 0 : now + getSettings(this.db).gitPollSeconds * 1000, repo);
   }
   async close() {
     clearTimeout(this.timer);

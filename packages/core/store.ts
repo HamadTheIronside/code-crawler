@@ -35,6 +35,12 @@ const migrations = [
                          WHERE p.run=r.id) THEN 'open' ELSE 'needs recheck' END
      FROM runs r JOIN findings f ON f.run=r.id GROUP BY r.repo,json_extract(r.record,'$.check'),f.key HAVING r.rowid=max(r.rowid);`,
   `CREATE TABLE selection(slot INTEGER PRIMARY KEY CHECK(slot=1),repo TEXT NOT NULL REFERENCES repositories(id));`,
+  `CREATE TABLE skill_versions(id TEXT NOT NULL, pin TEXT NOT NULL, text TEXT NOT NULL, digest TEXT NOT NULL, licenseFiles TEXT NOT NULL,
+      PRIMARY KEY(id,pin));
+   CREATE TABLE installed_skills(id TEXT PRIMARY KEY, source TEXT NOT NULL, entry TEXT NOT NULL, pin TEXT NOT NULL,
+      FOREIGN KEY(id,pin) REFERENCES skill_versions(id,pin));
+   CREATE TABLE skill_checks(repo TEXT NOT NULL REFERENCES watches(repo), checkId TEXT NOT NULL, config TEXT NOT NULL,
+      PRIMARY KEY(repo,checkId));`,
 ];
 
 export function openStore(database: string) {

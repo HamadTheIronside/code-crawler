@@ -13,6 +13,7 @@ import { editTag, listIssues } from "../../packages/core/issues.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { serveWeb } from "./web.ts";
+import { skillRequest } from "./skills.ts";
 
 class RequestError extends Error {
   status: number;
@@ -37,6 +38,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const instance = randomUUID();
   const closing = new AbortController();
+  const reserved = new Set([...configured.map(c => c.id), "pi-review", "package-releases", "repo-config", "operator-config"]);
   const cursor = () => `${instance}:${db.prepare("SELECT total_changes() AS n").get()!.n}`;
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {
@@ -48,6 +50,10 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
+      if (/^\/v1\/(?:skills|skill-checks|skill-validation)(?:\/|$)/.test(url.pathname)) {
+        try { return send(200, await skillRequest(db, dirname(database), monitor, reserved, url, req.method!, () => body(req), closing.signal)); }
+        catch (e) { throw e instanceof RequestError ? e : new RequestError(400, (e as Error).message); }
+      }
       if (req.method === "GET" && !url.pathname.startsWith("/v1/") && await serveWeb(url.pathname, res)) return;
       if (req.method === "GET" && url.pathname === "/v1/usage") {
         const query = url.searchParams;

@@ -6,6 +6,96 @@ info:
 x-cli-query-defaults:
   repo: { path: /v1/selection, field: repo }
 paths:
+  /v1/skills:
+    get:
+      operationId: listInstalledSkills
+      summary: Read operator-installed Git skills and retained pins
+      responses:
+        '200':
+          description: Installed skills
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/InstalledSkill' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: installSkill
+      summary: Install from Git, update explicitly or select a retained pin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillInstall' }
+      responses:
+        '200':
+          description: Installed pin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InstalledSkill' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/skill-checks:
+    get:
+      operationId: listSkillChecks
+      summary: List skill activations managed through this API for one watch
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Watch-local activations
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { $ref: '#/components/schemas/SkillActivation' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/skill-checks/{repo}/{check}:
+    put:
+      operationId: enableSkillCheck
+      summary: Enable or replace a skill check on one watch
+      parameters:
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: check, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillActivation' }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: disableSkillCheck
+      summary: Remove an API-managed activation, retaining its run history
+      parameters:
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: check, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Identity' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/skill-validation/{repo}/{check}:
+    post:
+      operationId: validateSkillCheck
+      summary: Resolve selected skill and file scope at the current Git head without running inference
+      parameters:
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: check, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillActivation' }
+      responses:
+        '200':
+          description: Resolved skill and actual scoped file count
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision, digest, eligibleFiles]
+                properties:
+                  revision: { type: string }
+                  digest: { type: string }
+                  eligibleFiles: { type: integer, minimum: 0 }
+        default: { $ref: '#/components/responses/Error' }
   /v1/usage:
     get:
       operationId: getUsage
@@ -528,6 +618,44 @@ components:
         attemptKey: { type: string, description: Durable Pi submission identity stable on recovery }
         requests: { type: integer, minimum: 0, description: Known transport count only; absent if not instrumented }
         turns: { type: array, items: { $ref: '#/components/schemas/AgentTurn' } }
+    SkillInstall:
+      type: object
+      required: [id, source, ref, entry]
+      properties:
+        id: { type: string }
+        source: { type: string }
+        ref: { type: string }
+        entry: { type: string }
+        previousPin: { type: string, description: Current pin required for update or rollback }
+    InstalledSkill:
+      type: object
+      required: [id, source, entry, pin, digest, versions, licenseFiles]
+      properties:
+        id: { type: string }
+        source: { type: string }
+        entry: { type: string }
+        pin: { type: string }
+        digest: { type: string }
+        versions: { type: array, items: { type: string } }
+        licenseFiles: { type: array, description: License file paths in the selected commit, items: { type: string } }
+    SkillActivation:
+      type: object
+      required: [skill, task, include]
+      properties:
+        skill: { type: string, description: Installed skill ID with installed prefix or committed relative SKILL.md }
+        task: { type: string }
+        include: { type: array, minItems: 1, items: { type: string } }
+        exclude: { type: array, items: { type: string } }
+    SkillReceipt:
+      allOf:
+        - $ref: '#/components/schemas/SkillActivation'
+        - type: object
+          required: [digest]
+          properties:
+            digest: { type: string, description: SHA-256 of selected skill text }
+            pin: { type: string, description: Git commit of an installed skill }
+            model: { type: string, description: Requested Pi provider/model }
+            effort: { type: string, description: Requested Pi thinking level }
     CheckRun:
       type: object
       required: [id, repo, revision, check, checkVersion, status, examined, diagnostics]
@@ -541,6 +669,8 @@ components:
         elapsedMs: { type: number, minimum: 0, description: Elapsed check execution time }
         executionFailed: { type: boolean, description: An explicit execution error on an incomplete check }
         agent: { $ref: '#/components/schemas/AgentTrace' }
+        skill: { $ref: '#/components/schemas/SkillReceipt' }
+        eligibleFiles: { type: integer, minimum: 0, description: Regular reportable files matching this skill's scope }
         status: { type: string, enum: [completed, incomplete] }
         diagnostics: { type: array, items: { type: string } }
         examined:

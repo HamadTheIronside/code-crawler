@@ -62,6 +62,7 @@
   .button.secondary { @apply border-input bg-card text-foreground; }
   .button:disabled { @apply cursor-default opacity-60; }
   .workspace select { @apply w-full border-input bg-card; }
+  .field textarea { @apply min-h-control-height w-full rounded-control border border-input bg-card p-control-inset font-mono; }
   .controls { @apply min-w-0 items-end; }
   .controls > .field, .controls > input, .controls > select { @apply w-full min-w-0 sm:w-auto sm:max-w-sm; }
   .controls > .field:first-child { @apply grow; }

@@ -22,6 +22,10 @@ Open the loopback `url` it prints and choose **Watch a repository**.
 `node apps/cli/main.mjs stop` shuts down the worker.
 [See a finding and its Memory map](site/src/content/docs/docs/guides/results/README.md).
 
+Choose **Settings → Skill checks** to run a Markdown review skill such as
+[No AI Slop](https://github.com/petergyang/no-ai-slop) through your configured Pi model.
+[Install a pinned skill, preview its file scope, and enable it on a watch](site/src/content/docs/docs/guides/checks/README.md).
+
 Choose **Usage** for the selected repository's saved inspections and model usage.
 The same report is available with `node apps/cli/main.mjs get-usage --repo <id>`
 and `GET /v1/usage?repo=<id>`. Optional `--from` and `--to` dates (`YYYY-MM-DD`)

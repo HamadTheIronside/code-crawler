@@ -162,6 +162,25 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       const realIssues = await (await fetch(started[0].url + "/v1/issues?repo=" + installedWatches[0].repo)).json();
       assert.ok(realIssues.some((i: { finding: { claim: { kind: string }; evidence: {revision: string}[] } }) =>
         i.finding.claim.kind === "stale-comment" && i.finding.evidence.every(c => c.revision === fixture.revision)));
+      const skill = prepareFixture("evals/skills/acronym");
+      try {
+        const { stdout } = await installed(["install-skill", "--id", "glossary", "--source", skill.directory,
+          "--ref", "HEAD", "--entry", "SKILL.md"], env);
+        assert.equal(JSON.parse(stdout).pin, skill.revision);
+        const params = ["--repo", installedWatches[0].repo, "--check", "manual-docs", "--skill", "installed:glossary",
+          "--task", "Find unexplained acronyms.", "--include", '["manuals/**/*.md"]'];
+        const preview = JSON.parse((await installed(["validate-skill-check", ...params], env)).stdout);
+        assert.deepEqual([preview.revision, preview.eligibleFiles], [fixture.revision, 0]);
+        await installed(["enable-skill-check", ...params], env);
+        await installedPage.getByRole("button", { name: "Settings", exact: true }).click();
+        await installedPage.getByText("Manage checks for this watch", { exact: true }).click();
+        await installedPage.getByRole("button", { name: "Edit manual-docs" }).click();
+        assert.equal(await installedPage.getByLabel("Include paths (one glob per line)", { exact: true }).inputValue(), "manuals/**/*.md");
+        await installedPage.getByRole("button", { name: "Preview scope" }).click();
+        await installedPage.getByText(/0 matching files at .*No model was run/).waitFor();
+        await installedPage.setViewportSize({ width: 360, height: 800 });
+        assert.ok(await installedPage.evaluate(() => window.document.documentElement.scrollWidth <= innerWidth));
+      } finally { skill.close(); }
       await installedPage.close();
       t.diagnostic("Installed web page and revision-grounded issue verified");
     } finally { await lifecycle("stop"); }
@@ -194,6 +213,8 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       assert.notEqual(restarted.pid, started[0].pid);
       const [watch] = await (await fetch(restarted.url + "/v1/watches")).json();
       assert.equal(watch.head, fixture.revision);
+      const restored = JSON.parse((await installed(["list-skill-checks", "--repo", watch.repo], env)).stdout);
+      assert.equal(restored["manual-docs"].skill, "installed:glossary");
       console.log(JSON.stringify({ detachedPid: started[0].pid, secondStartPid: started[1].pid, restartedPid: restarted.pid,
         restoredRevision: watch.head }));
     } finally { await lifecycle("stop"); }

@@ -1,0 +1,5 @@
+{
+  "issue": { "skill": "no-ai-slop", "subject": "README.md", "line": 3, "pattern": "weasel attribution" },
+  "control": { "skill": "no-ai-slop", "findings": 0 },
+  "acronym": { "skill": "unexplained-acronym", "subject": "README.md", "line": 3, "term": "DPM" }
+}

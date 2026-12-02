@@ -1,6 +1,18 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir } from "node:fs/promises";
+import { isAbsolute, resolve } from "node:path";
+
+export function sourceLocation(input: string) {
+  if (isAbsolute(input)) return resolve(input);
+  if (/^[\w.-]+@[\w.-]+:[^\s]+$/.test(input)) return input;
+  const url = new URL(input);
+  const loopback = ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname);
+  if ((!["https:", "ssh:", "file:"].includes(url.protocol) && !(url.protocol === "http:" && loopback)) ||
+      url.password || url.search || url.hash || (url.protocol !== "ssh:" && url.username))
+    throw new Error("Use host Git credentials rather than embedding them in the URL");
+  return url.href;
+}
 
 const exec = promisify(execFile);
 export async function gitRemote(directory: string, args: string[], signal: AbortSignal) {

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve, posix } from "node:path";
 import { Worker } from "node:worker_threads";
 import type { Check, Inspection, Snapshot } from "../../plugin-api/index.ts";
+import { activation, definition, installedSource, object, type SkillSource } from "../skills/definition.ts";
 
 type Modules = Record<string, string>;
 function unavailable(id: string, reason: string): Check {
@@ -42,14 +43,38 @@ function moduleCheck(id: string, modules: Modules, directory: string, signal: Ab
     } };
 }
 
-export function privateChecks(state: string, s: Snapshot, directory: string, reserved: Set<string>, signal: AbortSignal) {
+export interface SkillSettings {
+  sources?: Map<string, SkillSource>;
+  checks?: Record<string, unknown>;
+}
+
+export async function privateChecks(state: string, s: Snapshot, directory: string, reserved: Set<string>, signal: AbortSignal,
+                                    repo: string, localOnly: boolean, managed: SkillSettings = {}) {
   const checks = new Map<string, Check>();
   const installed = new Map<string, string>();
-  function register(config: string, local: boolean) {
-    const values: unknown = JSON.parse(config).checks;
-    if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error();
+  const skills = new Map<string, unknown>();
+  const skillIds = new Set<string>();
+  async function register(values: unknown, local: boolean) {
+    if (!object(values)) throw new Error();
     for (const [id, folder] of Object.entries(values)) {
       if (!/^[\w.-]+$/.test(id) || reserved.has(id)) throw new Error();
+      if (object(folder) && ["pi-review", "package-releases", "repo-config", "operator-config"].includes(id)) throw new Error();
+      if (checks.has(id) && (object(folder) || skillIds.has(id))) {
+        skillIds.add(id);
+        checks.set(id, { ...unavailable(id, "Conflicting skill check ID"), runtime: "pi" });
+        continue;
+      }
+      if (object(folder)) {
+        skillIds.add(id);
+        try {
+          const skill = definition(id, activation(folder), s, name => installedSource(name, skills, managed.sources));
+          const { piSkillCheck } = await import("../../agent/inspect.ts");
+          checks.set(id, await piSkillCheck(state, skill, localOnly));
+        } catch (e) {
+          checks.set(id, { ...unavailable(id, (e as Error).message), runtime: "pi" });
+        }
+        continue;
+      }
       try {
         if (typeof folder !== "string" || !folder) throw new Error();
         let modules: Modules;
@@ -67,12 +92,26 @@ export function privateChecks(state: string, s: Snapshot, directory: string, res
   }
   const operatorFile = join(state, "checks.json");
   if (existsSync(operatorFile)) {
-    try { register(readFileSync(operatorFile, "utf8"), true); }
+    try {
+      const config = JSON.parse(readFileSync(operatorFile, "utf8"));
+      if (!object(config)) throw new Error();
+      if (config.skills !== undefined) {
+        if (!object(config.skills)) throw new Error();
+        for (const [id, path] of Object.entries(config.skills)) skills.set(id, path);
+      }
+      if (config.checks !== undefined) await register(config.checks, true);
+      if (object(config.watches) && Object.hasOwn(config.watches, repo)) {
+        const watch = config.watches[repo];
+        if (!object(watch)) throw new Error();
+        await register(watch.checks, true);
+      }
+    }
     catch { checks.set("operator-config", unavailable("operator-config", "Invalid operator checks.json")); }
   }
   if (s.files().includes(".code-crawler.json")) {
-    try { register(s.read(".code-crawler.json"), false); }
+    try { await register(JSON.parse(s.read(".code-crawler.json")).checks, false); }
     catch { checks.set("repo-config", unavailable("repo-config", "Invalid committed .code-crawler.json")); }
   }
+  if (managed.checks) await register(managed.checks, true);
   return [...checks.values()];
 }

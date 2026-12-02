@@ -39,14 +39,14 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);
   }
   const record: CheckRun = { id: randomUUID(), repo, revision, check, checkVersion: implementation?.version ?? "unavailable",
-    ...details, startedAt, elapsedMs };
+    ...details, ...(implementation?.skill ? { skill: implementation.skill } : {}), startedAt, elapsedMs };
   const savedFindings = findings.map(f => ({ ...f, key: reportKey(f.key) }));
   const savedCorrections = corrections?.map(c => ({ ...c, key: reportKey(c.key) }));
   db.exec("BEGIN IMMEDIATE");
   try {
-    if (check === "pi-review" && record.agent?.attemptKey) {
-      const prior = db.prepare(`SELECT record FROM runs WHERE repo=? AND json_extract(record,'$.agent.attemptKey')=?`)
-        .get(repo, record.agent.attemptKey);
+    if ((check === "pi-review" || implementation?.runtime === "pi") && record.agent?.attemptKey) {
+      const prior = db.prepare(`SELECT record FROM runs WHERE repo=? AND json_extract(record,'$.check')=? AND json_extract(record,'$.agent.attemptKey')=?`)
+        .get(repo, check, record.agent.attemptKey);
       if (prior) {
         const saved: CheckRun = JSON.parse(String(prior.record));
         onSaved?.(saved);
