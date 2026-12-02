@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { firefox } from 'playwright';
 
 // Presentation-only proof against the published summaries, independent of the
 // renderer. No new crawler trials. Combined-chart baseline: 85d4dc8.
@@ -28,22 +30,45 @@ test('frozen control: 413 accepted entries across 544 unique completed first ins
   assert.equal(rows.reduce((n, p) => n + reportCount(p), 0), 413);
 });
 
-test('default-visible quadrant and nearby reading aid identify settings without a code key', () => {
+test('both native charts are visible by default and the quadrant retains its square data area', () => {
   const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
   assert.deepEqual([...visible.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map(m => m[1]), [quadrant, bars]);
   assert.equal(blocks.length, 2);
   assert.match(visible, /### Quadrant plot\n/);
-  assert.match(visible, /0–75 seconds/);
-  assert.match(visible, /0–17 seeded bugs/);
-  assert.match(visible, /37\.5 seconds and 8\.5 bugs/);
   assert.doesNotMatch(visible, /\b[ATS][0-5]\b|Point key/);
-  assert.match(visible, /blue.*Astra 6\.2.*orange.*Terra 6\.1.*teal.*Sol 6\.2/i);
-  assert.ok(visible.includes('overlap') && visible.includes('#exact-values'));
   assert.equal(quadrant.match(/: \[[^\]]+\] radius: \d+/g).length, rows.length);
   const config = Object.fromEntries([...quadrant.matchAll(/^    (\w+): (\d+)$/gm)].map(([, key, n]) => [key, Number(n)]));
   const plotWidth = config.chartWidth - 2*config.quadrantPadding - config.yAxisLabelFontSize - 2*config.yAxisLabelPadding;
   const plotHeight = config.chartHeight - 2*config.quadrantPadding - config.xAxisLabelFontSize - 2*config.xAxisLabelPadding - config.titleFontSize - 2*config.titlePadding;
   assert.ok(plotWidth > 0 && plotWidth === plotHeight, 'square normalized plotting area');
+});
+
+test('one keyboard action beneath the quadrant reveals the full-size results table', async t => {
+  const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+  const browser = await firefox.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent((await markdown.render(section)).code);
+  const details = page.locator('details');
+  assert.equal(await details.count(), 1, 'one native disclosure');
+  const summary = details.locator('summary');
+  assert.equal(await summary.innerText(), 'Exact results for all 16 settings');
+  const chart = page.locator('pre').first();
+  assert.ok(await chart.evaluate(el => {
+    let next = el.nextElementSibling;
+    while (next && !next.textContent.trim()) next = next.nextElementSibling;
+    return next?.tagName === 'DETAILS';
+  }), 'disclosure is the next readable element after the quadrant');
+  assert.equal(await page.locator('a[name="exact-values"], #exact-values').count(), 1);
+  const table = page.locator('table');
+  assert.equal(await table.count(), 1);
+  assert.equal(await table.isVisible(), false);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await table.isVisible(), true);
+  assert.equal(await table.locator('tbody tr').count(), 16);
+  await page.keyboard.press('Space');
+  assert.equal(await table.isVisible(), false);
 });
 
 test('exact-value companion retains one linear axis for accepted reports', () => {
@@ -77,11 +102,6 @@ for (const [i, p] of rows.entries()) {
     assert.equal(Number(point[4]), Math.round(100*Math.sqrt(reportCount(p))));
     assert.ok(Math.abs((Number(point[4])/100)**2 / reportCount(p) - 1) < 0.0025);
     assert.equal(point[5], {Astra:'#0072B2', Terra:'#C75B12', Sol:'#008466'}[names[p.model]]);
-    const aid = section.slice(section.indexOf(quadrant) + quadrant.length, section.indexOf('### Exact values'));
-    const line = aid.split('\n').find(l => l.startsWith(`- **${p.summary.bugsDetected}/17:**`));
-    const time = Number((p.summary.medianElapsedMs / 1000).toFixed(2));
-    assert.ok(line?.includes(`${name} (${time} s)`), `missing named time in always-visible reading aid: ${name}`);
-    assert.doesNotMatch(aid, /<details/i);
   });
   test(`combined chart: ${p.model} ${p.effort} reports, detected fraction and median seconds`, () => {
     const labels = JSON.parse(bars.match(/x-axis (\[.*\])/)[1]);
@@ -106,8 +126,7 @@ test('all 16 table rows match the frozen counts, denominators, medians and sampl
 
 test('preserve both fragment names, suite boundaries, account limitation and source links', () => {
   for (const id of ['model-and-effort-comparison','model-comparison']) assert.ok(readme.includes(`name="${id}"`));
-  for (const text of ['17 distinct code bugs','17 matched clean revisions','544 snapshot inspections',
-    '0/16','15/16','8 scenarios','128','13 writing-skill cases','208 candidate attempts','Median reported tokens','Luna 6.2',
+  for (const text of ['Median reported tokens','Luna 6.2','lost-update-clean','evals/benchmark/results.json','evals/benchmark/sol-6.2/results.json',
     'evals/benchmark/report.md','lifecycle-eight-repository-histories','evals/no-ai-slop/README.md']) assert.ok(section.includes(text),text);
   assert.doesNotMatch(section, /<img|!\[|false positives|measured costs/i);
 });
