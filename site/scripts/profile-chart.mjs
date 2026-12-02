@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { benchmarkInputs, liveLifecycleCaption, seconds } from './benchmark-data.mjs';
-import { snapshotView, interpretation, availability, effortNote, writingStudy, models } from './snapshot-view.mjs';
+import { snapshotView, interpretation, availability, effortNote, writingStudy, models, effortOrder } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readme = new URL('README.md', root);
@@ -54,6 +54,33 @@ function chart(report) {
 `;
 }
 
+function quadrantChart(rows, maxSeconds, bugs) {
+  // Mermaid accepts only integer radii. Use hundredths for every SVG length
+  // so rounding a radius doesn't collapse adjacent report counts.
+  const scale = 100;
+  const layout = {
+    chartWidth: 410, chartHeight: 444, quadrantPadding: 12,
+    titleFontSize: 18, titlePadding: 8, xAxisLabelFontSize: 15, xAxisLabelPadding: 4,
+    yAxisLabelFontSize: 15, yAxisLabelPadding: 4, pointLabelFontSize: 13, pointTextPadding: 7,
+    quadrantInternalBorderStrokeWidth: 0.7, quadrantExternalBorderStrokeWidth: 1,
+  };
+  const points = rows.map(({ model, effort, matched }) => {
+    assert.ok(matched.time.n, `No median inspection time to plot for ${model} ${effort}`);
+    const id = models.find(m => m.id === model).short[0] + effortOrder.indexOf(effort);
+    const x = matched.time.value / (maxSeconds * 1000);
+    const y = matched.detected / bugs;
+    const radius = Math.round(scale * Math.sqrt(matched.reports));
+    return `    ${id}: [${x}, ${y}] radius: ${radius}`;
+  });
+  return ['```mermaid', '---', 'config:', '  quadrantChart:',
+    ...Object.entries(layout).map(([key, value]) => `    ${key}: ${value * scale}`),
+    '    xAxisPosition: bottom', '---', 'quadrantChart', '    title Speed and bug detection',
+    '    accTitle: Speed and bug detection by model and effort',
+    `    accDescr: Left is faster, up means more of ${bugs} bugs detected, and circle area shows accepted report count. Exact values follow in the table.`,
+    '    x-axis Faster --> Slower', '    y-axis Fewer bugs --> More bugs',
+    ...points, '```'].join('\n');
+}
+
 function comparisonChart(rows) {
   const labels = rows.map(({ model, effort, matched }) => {
     const name = models.find(m => m.id === model).short;
@@ -79,9 +106,15 @@ const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
 const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
 if (view) {
   const totalReports = view.rows.reduce((total, p) => total + p.matched.reports, 0);
-  output.push(view.intro,
+  const bugs = report.commonBugs;
+  const maxSeconds = Math.max(5, 5 * Math.ceil(Math.max(...view.rows.map(p => p.matched.time.value)) / 5000));
+  output.push('### Quadrant plot', view.intro,
+    `**Left is faster; up finds more seeded bugs.** The axes run linearly from 0–${maxSeconds} seconds per inspection (median) and 0–${bugs} seeded bugs detected. The center lines mark ${maxSeconds / 2} seconds and ${bugs / 2} bugs, the midpoints of the scales. Bigger circles mean more accepted reports across the ${report.commonCases.length} first inspections, not necessarily more correct findings.`,
+    quadrantChart(view.rows, maxSeconds, bugs),
+    `**Point key:** A = Astra 6.2, T = Terra 6.1, S = Sol 6.2. ${effortOrder.map((effort, i) => `${i} = ${effort}`).join(', ')}. Only Terra measured \`none\` (Pi \`off\`).`,
+    `**Overlapping points:** Terra none, medium and high (T0, T2, T3) all found 9 bugs in about 9–11 seconds; Astra low and medium (A1, A2) both found 6 in about 20–21 seconds. These circles and some labels overlap at their measured positions. [Read the exact values below](#exact-values) to distinguish them. Circle area tracks report count: Mermaid draws integer radii, so the plot uses \`round(100 × √reports)\` in hundredth-size units.`,
+    '### Exact values',
     `**Read each row:** effort and model · seeded bugs detected out of ${report.commonBugs} · median seconds per inspection. **Bar length:** accepted finding entries across the ${report.commonCases.length} inspections. A finding can recur on multiple revisions; the ${totalReports} entries are not ${totalReports} distinct bugs.`,
-    'The rows compare Astra 6.2, Terra 6.1 and Sol 6.2. Only Terra measured `none` (Pi `off`).',
     comparisonChart(view.rows), `**${view.top}** ${view.contrast}`,
     `### Exact results for all ${view.rows.length} settings`, table(view.table), interpretation,
     `${view.missing} ${effortNote}`, view.historical, availability,
