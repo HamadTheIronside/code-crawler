@@ -50,20 +50,22 @@ requests or account billing. Reading usage never starts an inspection.
 
 **Left is faster; up finds more seeded bugs.** The axes run linearly from 0–75 seconds per inspection (median) and 0–17 seeded bugs detected. The center lines mark 37.5 seconds and 8.5 bugs, the midpoints of the scales. Bigger circles mean more accepted reports across the 34 first inspections, not necessarily more correct findings.
 
+**Circle colors:** blue for Astra 6.2, orange for Terra 6.1, teal for Sol 6.2. Each circle also carries its model name and effort.
+
 ```mermaid
 ---
 config:
   quadrantChart:
-    chartWidth: 41000
-    chartHeight: 44400
-    quadrantPadding: 1200
+    chartWidth: 49400
+    chartHeight: 52800
+    quadrantPadding: 5400
     titleFontSize: 1800
     titlePadding: 800
     xAxisLabelFontSize: 1500
     xAxisLabelPadding: 400
     yAxisLabelFontSize: 1500
     yAxisLabelPadding: 400
-    pointLabelFontSize: 1300
+    pointLabelFontSize: 1675
     pointTextPadding: 700
     quadrantInternalBorderStrokeWidth: 70
     quadrantExternalBorderStrokeWidth: 100
@@ -72,30 +74,37 @@ config:
 quadrantChart
     title Speed and bug detection
     accTitle: Speed and bug detection by model and effort
-    accDescr: Left is faster, up means more of 17 bugs detected, and circle area shows accepted report count. Exact values follow in the table.
+    accDescr: Each circle is labeled with its model, version and effort. Left is faster, up means more of 17 bugs detected, and area shows accepted report count. Color identifies the model. Where names overlap, read the named settings and median seconds immediately below.
     x-axis Faster --> Slower
     y-axis Fewer bugs --> More bugs
-    T0: [0.12295225129333334, 0.5294117647058824] radius: 480
-    A1: [0.28313823003999994, 0.35294117647058826] radius: 480
-    T1: [0.10965415530666668, 0.5882352941176471] radius: 400
-    S1: [0.15873698751999998, 0.5882352941176471] radius: 490
-    A2: [0.26746024328, 0.35294117647058826] radius: 469
-    T2: [0.13795642503999997, 0.5294117647058824] radius: 412
-    S2: [0.17930506471333335, 0.4117647058823529] radius: 520
-    A3: [0.29443892856000003, 0.4117647058823529] radius: 469
-    T3: [0.14193833026, 0.5294117647058824] radius: 447
-    S3: [0.22089191723333332, 0.47058823529411764] radius: 539
-    A4: [0.43706188016666664, 0.4117647058823529] radius: 520
-    T4: [0.17159717828, 0.6470588235294118] radius: 458
-    S4: [0.2747541124133333, 0.47058823529411764] radius: 592
-    A5: [0.9776661442733333, 0.47058823529411764] radius: 608
-    T5: [0.5942112639, 0.47058823529411764] radius: 608
-    S5: [0.5215487085866666, 0.47058823529411764] radius: 574
+    "Terra 6.1 · none": [0.12295225129333334, 0.5294117647058824] radius: 480, color: #C75B12
+    "Astra 6.2 · low": [0.28313823003999994, 0.35294117647058826] radius: 480, color: #0072B2
+    "Terra 6.1 · low": [0.10965415530666668, 0.5882352941176471] radius: 400, color: #C75B12
+    "Sol 6.2 · low": [0.15873698751999998, 0.5882352941176471] radius: 490, color: #008466
+    "Astra 6.2 · medium": [0.26746024328, 0.35294117647058826] radius: 469, color: #0072B2
+    "Terra 6.1 · medium": [0.13795642503999997, 0.5294117647058824] radius: 412, color: #C75B12
+    "Sol 6.2 · medium": [0.17930506471333335, 0.4117647058823529] radius: 520, color: #008466
+    "Astra 6.2 · high": [0.29443892856000003, 0.4117647058823529] radius: 469, color: #0072B2
+    "Terra 6.1 · high": [0.14193833026, 0.5294117647058824] radius: 447, color: #C75B12
+    "Sol 6.2 · high": [0.22089191723333332, 0.47058823529411764] radius: 539, color: #008466
+    "Astra 6.2 · xhigh": [0.43706188016666664, 0.4117647058823529] radius: 520, color: #0072B2
+    "Terra 6.1 · xhigh": [0.17159717828, 0.6470588235294118] radius: 458, color: #C75B12
+    "Sol 6.2 · xhigh": [0.2747541124133333, 0.47058823529411764] radius: 592, color: #008466
+    "Astra 6.2 · max": [0.9776661442733333, 0.47058823529411764] radius: 608, color: #0072B2
+    "Terra 6.1 · max": [0.5942112639, 0.47058823529411764] radius: 608, color: #C75B12
+    "Sol 6.2 · max": [0.5215487085866666, 0.47058823529411764] radius: 574, color: #008466
 ```
 
-**Point key:** A = Astra 6.2, T = Terra 6.1, S = Sol 6.2. 0 = none, 1 = low, 2 = medium, 3 = high, 4 = xhigh, 5 = max. Only Terra measured `none` (Pi `off`).
+**Where labels overlap:** Read each line below from fastest to slowest at the same detection count. The circles themselves also overlap among the three Terra settings at 9 hits and between the two Astra settings at 6 hits.
 
-**Overlapping points:** Terra none, medium and high (T0, T2, T3) all found 9 bugs in about 9–11 seconds; Astra low and medium (A1, A2) both found 6 in about 20–21 seconds. These circles and some labels overlap at their measured positions. [Read the exact values below](#exact-values) to distinguish them. Circle area tracks report count: Mermaid draws integer radii, so the plot uses `round(100 × √reports)` in hundredth-size units.
+- **11/17:** Terra 6.1 · xhigh (12.87 s).
+- **10/17:** Terra 6.1 · low (8.22 s); Sol 6.2 · low (11.91 s).
+- **9/17:** Terra 6.1 · none (9.22 s); Terra 6.1 · medium (10.35 s); Terra 6.1 · high (10.65 s).
+- **8/17:** Sol 6.2 · high (16.57 s); Sol 6.2 · xhigh (20.61 s); Sol 6.2 · max (39.12 s); Terra 6.1 · max (44.57 s); Astra 6.2 · max (73.32 s).
+- **7/17:** Sol 6.2 · medium (13.45 s); Astra 6.2 · high (22.08 s); Astra 6.2 · xhigh (32.78 s).
+- **6/17:** Astra 6.2 · medium (20.06 s); Astra 6.2 · low (21.24 s).
+
+Only Terra measured `none` (Pi `off`). [See the report count for each setting](#exact-values). Mermaid draws integer radii, so the plot uses `round(100 × √reports)` in hundredth-size units.
 
 ### Exact values
 
