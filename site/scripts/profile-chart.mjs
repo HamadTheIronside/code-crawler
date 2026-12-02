@@ -62,7 +62,7 @@ function quadrantChart(rows, maxSeconds, bugs) {
     // Keep the 363 × 363 data area; leave room for the name at the right edge.
     chartWidth: 494, chartHeight: 528, quadrantPadding: 54,
     titleFontSize: 18, titlePadding: 8, xAxisLabelFontSize: 15, xAxisLabelPadding: 4,
-    yAxisLabelFontSize: 15, yAxisLabelPadding: 4, pointLabelFontSize: 11.7, pointTextPadding: 7,
+    yAxisLabelFontSize: 15, yAxisLabelPadding: 4, pointLabelFontSize: 5, pointTextPadding: 7,
     quadrantInternalBorderStrokeWidth: 0.7, quadrantExternalBorderStrokeWidth: 1,
   };
   const points = rows.map(({ model, effort, matched }) => {
