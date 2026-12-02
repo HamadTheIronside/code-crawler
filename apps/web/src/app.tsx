@@ -8,7 +8,9 @@ import { Input } from "./ui/input.tsx";
 import "./theme.css";
 
 const Memory = lazy(() => import("./memory.tsx"));
-type View = "Findings" | "Memory" | "Settings";
+const Usage = lazy(() => import("./usage.tsx"));
+const views = ["Findings", "Memory", "Usage", "Settings"] as const;
+type View = typeof views[number];
 function AddRepo({ onAdded }: { onAdded: (id: string) => void }) {
   const [source, setSource] = useState(""), [error, setError] = useState(""), [pending, setPending] = useState(false);
   return <form className="panel panel-inset stack" onSubmit={async e => {
@@ -33,11 +35,17 @@ function App() {
   const { generation, refresh } = useChanges();
   const { data: watches, error } = useRead("watches", generation, signal => result(listWatches({ signal })));
   const [selection, select] = useState(new URL(location.href).searchParams.get("repo") ?? "");
-  const [view, setView] = useState<View>("Findings"), [adding, add] = useState(false), [focus, setFocus] = useState<string>();
+  const [view, setView] = useState<View>(() => views.find(v => v.toLowerCase() === new URL(location.href).searchParams.get("view")) ?? "Findings");
+  const [adding, add] = useState(false), [focus, setFocus] = useState<string>();
   const watch = watches?.find(w => w.repo === selection) ?? (selection ? undefined : watches?.[0]);
   function choose(id: string) {
     const url = new URL(location.href); url.searchParams.set("repo", id); history.replaceState(null, "", url);
     select(id); setFocus(undefined); add(false);
+  }
+  function navigate(v: View) {
+    const url = new URL(location.href);
+    if (v === "Findings") url.searchParams.delete("view"); else url.searchParams.set("view", v.toLowerCase());
+    history.replaceState(null, "", url); setView(v);
   }
   return <main className="workspace"><header className="masthead">
     <div className="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
@@ -49,14 +57,18 @@ function App() {
       {watches.map(w => <option key={w.repo} value={w.repo}>{w.source}</option>)}</select></div>}
       {!!watches?.length && <button className="button secondary" onClick={() => add(!adding)} aria-expanded={adding}>{adding ? "Close" : "Add repository"}</button>}</div>
   </header>
-    <nav className="nav" aria-label="Repository views">{(["Findings","Memory","Settings"] as const).map(v =>
-      <button key={v} aria-current={view === v ? "page" : undefined} onClick={() => { setView(v); setFocus(undefined); }}>{v}</button>)}</nav>
+    <nav className="nav" aria-label="Repository views">{views.map(v =>
+      <button key={v} aria-current={view === v ? "page" : undefined} onClick={() => { navigate(v); setFocus(undefined); }}>{v}</button>)}</nav>
     {error && <p role="alert">Cannot read the worker: {error}</p>}
     {(adding || (watches && !watches.length)) && <AddRepo onAdded={id => { choose(id); refresh(); }}/>}
-    {watch ? <RepoView key={watch.repo} watch={watch} view={view} generation={generation} refresh={refresh} focus={focus}
-      openIssue={id => { setFocus(id); setView("Findings"); }}/> : view === "Settings" ?
+    {view === "Usage" && watch ? <Suspense fallback={<p role="status">Loading Usage…</p>}>
+      <Usage repo={watch.repo} generation={generation}/></Suspense> :
+      watch ? <RepoView key={watch.repo} watch={watch} view={view} generation={generation} refresh={refresh} focus={focus}
+      openIssue={id => { setFocus(id); navigate("Findings"); }}/> : view === "Settings" ?
       <SettingsView generation={generation} refresh={refresh}/> : !watches && !error ? <p role="status">Connecting to the worker…</p> :
-      selection && !adding ? <p>Waiting for the selected repository. Choose another repository above if needed.</p> : null}
+      selection && !adding ? <p>Waiting for the selected repository. Choose another repository above if needed.</p> :
+      view === "Usage" && watches && !watches.length ? <section className="stack"><h1>Usage</h1>
+        <p>Watch a repository to see its recorded usage here.</p></section> : null}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<App/>);

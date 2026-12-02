@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
+import { usageReader, validUsageDate } from "../../packages/core/usage.ts";
 import { resolve, dirname } from "node:path";
 import { git } from "../../packages/git/snapshot.ts";
 import { readSource, readSourceDiff, SourceError } from "../../packages/git/source.ts";
@@ -32,6 +33,7 @@ async function body(req: IncomingMessage) {
 export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
   const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
   const db = openStore(database);
+  const usage = usageReader(db, dirname(database));
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const instance = randomUUID();
   const closing = new AbortController();
@@ -47,6 +49,16 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
       if (req.method === "GET" && !url.pathname.startsWith("/v1/") && await serveWeb(url.pathname, res)) return;
+      if (req.method === "GET" && url.pathname === "/v1/usage") {
+        const query = url.searchParams;
+        const repo = query.get("repo"), from = query.get("from"), to = query.get("to");
+        if (!repo || [...query.keys()].some(k => !["repo", "from", "to"].includes(k) || query.getAll(k).length !== 1))
+          throw new RequestError(400, "Expected repo and optional from and to dates");
+        if (!validUsageDate(from) || !validUsageDate(to) || (from && to && from > to))
+          throw new RequestError(400, "Use inclusive UTC dates (YYYY-MM-DD) with from on or before to");
+        if (!db.prepare("SELECT id FROM repositories WHERE id=?").get(repo)) throw new RequestError(404, "Unknown repository");
+        return send(200, usage(repo, from, to));
+      }
       if (req.method === "GET" && url.pathname === "/v1/status") return send(200, { protocolVersion: 1,
         piModel: configured.find(c => c.id === "pi-review")?.model ?? null });
       if (req.method === "GET" && url.pathname === "/v1/changes") {

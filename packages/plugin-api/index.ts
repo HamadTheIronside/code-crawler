@@ -8,7 +8,7 @@ export interface Snapshot {
   read(path: string): string;
 }
 
-export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics" | "agent"> {
+export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics" | "agent" | "executionFailed"> {
   findings: Finding[];
   interpretations?: Interpretation[];
   tests?: ReturnTest[];

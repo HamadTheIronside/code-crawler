@@ -112,6 +112,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
     monitor = new Monitor(db, trial.root, [await piCheck(trial.root, agentDir)], false);
     await monitor.poll(repo);
     assert.equal(row().status, "completed");
+    assert.equal(row().lastRun, committed, "recovering the same durable Pi submission reuses its receipt");
     assert.deepEqual(record().examined.map((e: { path: string }) => e.path), ["pricing.ts"]);
     assert.equal(requests.length, 4);
     t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
@@ -179,6 +180,14 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
       assert.equal((await get("watches"))[0].current[0].lastRun, id);
       assert.equal(await retry(), id);
       assert.equal(requests.length, afterRetry + 2);
+      const usage = await get("usage?repo=" + repo);
+      assert.equal(usage.investigations, 3);
+      assert.equal(usage.pi.attempts, 4);
+      assert.equal(usage.turns.value, 8, "four saved attempts, two assistant responses each");
+      assert.equal(usage.requests.value, null, "the trace does not meter HTTP transport");
+      assert.equal(usage.tokens.total.value, null);
+      assert.equal(usage.providerCostUsd, undefined);
+      assert.equal(requests.length, afterRetry + 2, "reading usage does not request another model response");
       console.log(JSON.stringify({ revision: corrected.revision, incompleteRun: lastFailure, recoveredRun: id,
         unchangedPollAndRestartRequests: 0, concurrentRetryRequestsToModel: 2, completedRetryRequests: 0 }));
     } finally { await worker.close(); }
@@ -207,6 +216,7 @@ test("configured Pi model uses pinned source tools; actual transport stays silen
         assert.ok(requests.slice(before).every(request => request.reasoning === "low"));
         assert.equal(r.model, "local-proof/workflow-only");
         assert.deepEqual(r.run.agent!.turns.map(t => [t.requestedEffort, t.effort, t.tokens]), [["low", null, 0], ["low", null, 5]]);
+        assert.deepEqual(r.run.agent!.turns.map(t => [t.input, t.output, t.providerCostUsd]), [[0, 0, undefined], [2, 3, undefined]]);
         assert.equal(r.score.incomplete, false);
       } else {
         assert.equal(requests.length, before);

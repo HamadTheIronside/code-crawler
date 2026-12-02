@@ -184,6 +184,80 @@ export interface Settings {
   releasePollSeconds: Interval;
 }
 
+/**
+ * Sum of recorded values only. Null means no observations; observed counts the contributing records.
+ */
+export interface UsageMetric {
+  /** @nullable */
+  value: number | null;
+  /** @minimum 0 */
+  observed: number;
+}
+
+/**
+ * Saved attempts, partitioned by outcome. Failed is an explicitly recorded execution error.
+ */
+export interface UsageActivity {
+  attempts: number;
+  completed: number;
+  failed: number;
+  incomplete: number;
+  elapsedMs: UsageMetric;
+}
+
+/**
+ * Recorded Pi token accounting, summed across assistant turns (including repeated context).
+ */
+export interface UsageTokens {
+  input: UsageMetric;
+  output: UsageMetric;
+  cacheRead: UsageMetric;
+  cacheWrite: UsageMetric;
+  total: UsageMetric;
+}
+
+export interface UsageProfile {
+  /** @nullable */
+  provider: string | null;
+  /** @nullable */
+  model: string | null;
+  /** @nullable */
+  responseModel: string | null;
+  /** @nullable */
+  requestedEffort: string | null;
+  /** @nullable */
+  effort: string | null;
+  turns: number;
+  totalTokens: UsageMetric;
+}
+
+export type UsageReportChecksItem = {
+  check: string;
+  activity: UsageActivity;
+};
+
+export interface UsageReport {
+  repo: string;
+  /** @nullable */
+  from: string | null;
+  /** @nullable */
+  to: string | null;
+  /** Repository-wide saved attempts without a verified start date */
+  undated: number;
+  /** Included attempts dated by a matched durable Pi submission */
+  datedBySubmission: number;
+  /** Distinct Pi checks by revision and check version in range */
+  investigations: number;
+  pi: UsageActivity;
+  turns: UsageMetric;
+  requests: UsageMetric;
+  tokens: UsageTokens;
+  providerCostUsd?: UsageMetric;
+  profiles: UsageProfile[];
+  worker: UsageActivity;
+  checks: UsageReportChecksItem[];
+}
+
 export interface AgentTurn {
   /** @nullable */
   provider: string | null;
@@ -209,6 +283,25 @@ export interface AgentTurn {
      * @nullable
      */
   tokens: number | null;
+  /**
+     * Pi-accounted uncached input tokens
+     * @minimum 0
+     */
+  input?: number;
+  /**
+     * Includes reasoning tokens
+     * @minimum 0
+     */
+  output?: number;
+  /** @minimum 0 */
+  cacheRead?: number;
+  /** @minimum 0 */
+  cacheWrite?: number;
+  /**
+     * Provider-reported billed USD only
+     * @minimum 0
+     */
+  providerCostUsd?: number;
 }
 
 export interface AgentTrace {
@@ -216,6 +309,13 @@ export interface AgentTrace {
   unsupportedEffort?: string;
   /** @minimum 0 */
   elapsedMs?: number;
+  /** Durable Pi submission identity stable on recovery */
+  attemptKey?: string;
+  /**
+     * Known transport count only; absent if not instrumented
+     * @minimum 0
+     */
+  requests?: number;
   turns: AgentTurn[];
 }
 
@@ -239,6 +339,15 @@ export interface CheckRun {
   revision: string;
   check: string;
   checkVersion: string;
+  /** Worker start time in Unix milliseconds */
+  startedAt?: number;
+  /**
+     * Elapsed check execution time
+     * @minimum 0
+     */
+  elapsedMs?: number;
+  /** An explicit execution error on an incomplete check */
+  executionFailed?: boolean;
   agent?: AgentTrace;
   status: CheckRunStatus;
   diagnostics: string[];
@@ -256,6 +365,14 @@ export type SettingsResponse = Settings;
 
 export type ErrorResponse = {
   error: string;
+};
+
+export type GetUsageParams = {
+  repo: string;
+  /** Inclusive UTC start date */
+  from?: string;
+  /** Inclusive UTC end date */
+  to?: string;
 };
 
 export type GetStatus200ProtocolVersion = typeof GetStatus200ProtocolVersion[keyof typeof GetStatus200ProtocolVersion];
@@ -479,6 +596,63 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+export type getUsageResponse200 = {
+  data: UsageReport
+  status: 200
+}
+
+export type getUsageResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getUsageResponseSuccess = (getUsageResponse200) & {
+  headers: Headers;
+};
+export type getUsageResponseError = (getUsageResponseDefault) & {
+  headers: Headers;
+};
+
+export type getUsageResponse = (getUsageResponseSuccess | getUsageResponseError)
+
+export const getGetUsageUrl = (params: GetUsageParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/usage?${stringifiedParams}` : `/v1/usage`
+}
+
+/**
+ * @summary Read saved worker and model usage for one repository
+ */
+export const getUsage = async (params: GetUsageParams, options?: RequestInit): Promise<getUsageResponse> => {
+
+  const res = await fetch(getGetUsageUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getUsageResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getUsageResponse
+}
+
+
 
 export type getStatusResponse200 = {
   data: GetStatus200
