@@ -65,7 +65,7 @@ config:
     xAxisLabelPadding: 400
     yAxisLabelFontSize: 1500
     yAxisLabelPadding: 400
-    pointLabelFontSize: 1675
+    pointLabelFontSize: 1170
     pointTextPadding: 700
     quadrantInternalBorderStrokeWidth: 70
     quadrantExternalBorderStrokeWidth: 100
