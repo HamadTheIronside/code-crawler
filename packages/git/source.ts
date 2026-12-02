@@ -17,7 +17,7 @@ export class SourceError extends Error {
 // Only inspect local objects. Never consult a worktree file, textconv driver or remote.
 async function objectGit(directory: string, ...args: string[]) {
   return (await exec("git", ["--no-replace-objects", "--literal-pathspecs", "-C", directory, ...args], {
-    encoding: "buffer", maxBuffer: Infinity, env: gitEnvironment({ GIT_NO_LAZY_FETCH: "1", LC_ALL: "C" }),
+    encoding: "buffer", maxBuffer: Infinity, env: gitEnvironment({ GIT_NO_LAZY_FETCH: "1", GIT_ALLOW_PROTOCOL: "", LC_ALL: "C" }),
   })).stdout;
 }
 
@@ -39,7 +39,11 @@ async function readBlob(directory: string, oid: string, maxBytes?: number) {
   const buffer = await objectGit(directory, "cat-file", "blob", oid);
   if (maxBytes !== undefined && (buffer.includes(0) || !isUtf8(buffer)))
     throw new SourceError(415, "Binary or non-UTF-8 file; no text preview.");
-  return redact(buffer.toString());
+  const raw = buffer.toString();
+  const text = redact(raw);
+  // A redacted multiline key at EOF can end in placeholder newlines. Preserve
+  // the last physical line in previews so Git's final hunk indexes still match.
+  return maxBytes !== undefined && text.endsWith("\n") && !raw.endsWith("\n") ? text + "[redacted]" : text;
 }
 
 export async function readSource(directory: string, revision: string, path: string, maxBytes?: number) {
@@ -124,7 +128,7 @@ export async function readSourceDiff(directory: string, revision: string, path: 
     throw e;
   }
   if (before && after) {
-    const patch = await objectGit(directory, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
+    const patch = await objectGit(directory, "-c", "diff.suppressBlankEmpty=false", "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
       "--unified=3", "--output-indicator-new=+", "--output-indicator-old=-", "--output-indicator-context= ",
       before.oid, after.oid, "--");
     diff.hunks = readHunks(patch.toString());

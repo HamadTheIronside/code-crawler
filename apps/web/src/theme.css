@@ -82,7 +82,28 @@
   .workspace pre { @apply min-w-0 max-w-full overflow-auto whitespace-pre-wrap rounded-control bg-card p-control-inset font-mono text-sm wrap-anywhere; }
   .workspace code, .preserve-lines, .workspace select { @apply wrap-anywhere; }
   .preserve-lines { @apply whitespace-pre-line; }
-  .source-mark { @apply bg-secondary text-secondary-foreground; }
+  .source-view h5 { @apply font-semibold; }
+  .source-view .nav button[aria-pressed=true] { @apply font-semibold text-primary underline decoration-2 underline-offset-8; }
+  .source-pages .text-action:disabled { @apply cursor-default text-muted-foreground no-underline; }
+  .source-jump input { @apply w-24; }
+  .code-sheet { @apply grid min-w-0 max-h-96 overflow-auto rounded-control border border-border bg-card py-row-gap font-mono text-sm; }
+  .code-row { @apply grid min-w-full w-max items-baseline; grid-template-columns: minmax(5ch, auto) 1fr; }
+  .diff-row { grid-template-columns: 5ch 5ch 3ch 1fr; }
+  .code-row .gutter, .code-key > span { @apply select-none px-tight text-right text-muted-foreground tabular-nums; }
+  .code-row code { @apply whitespace-pre px-row-gap; tab-size: 4; }
+  .code-row .change-sign { @apply text-center font-semibold; }
+  .code-key { @apply sticky top-0 mb-tight border-b border-border bg-card pb-tight text-xs; }
+  .code-row[data-change=added] { @apply bg-secondary; }
+  .code-row[data-change=removed] { background: color-mix(in srgb, var(--color-destructive) 9%, var(--color-card)); }
+  .code-row[data-cited]:not(.diff-row) .gutter,
+  .diff-row[data-cited] .gutter:nth-child(2) { @apply bg-primary font-bold text-primary-foreground; }
+  .code-row[data-cited]:not(.diff-row) { @apply bg-secondary; }
+  @media (width < 40rem) {
+    .source-view { @apply p-control-inset; }
+    .code-row:not([data-long]) { @apply w-full; grid-template-columns: 4ch minmax(0, 1fr); }
+    .diff-row:not([data-long]) { grid-template-columns: 4ch 4ch 2ch minmax(0, 1fr); }
+    .code-row:not([data-long]) code { @apply whitespace-pre-wrap wrap-anywhere; }
+  }
   .graph { @apply h-80 overflow-hidden; }
   .workspace [role="alert"] { @apply text-destructive; }
 }
