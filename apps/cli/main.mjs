@@ -64,7 +64,12 @@ async function main([command, ...args]) {
     }
     if (p.in === "path") path = path.replace(`{${p.name}}`, encodeURIComponent(raw));
     if (p.in === "query") query.set(p.name, raw);
-    if (p.in === "body") body[p.name] = schema(p.schema).type === "integer" ? Number(raw) : raw;
+    if (p.in === "body") {
+      const type = schema(p.schema).type;
+      if (type === "array") {
+        try { body[p.name] = JSON.parse(raw); } catch { throw new Error(`Use a JSON array for --${kebab(p.name)}`); }
+      } else body[p.name] = type === "integer" ? Number(raw) : raw;
+    }
   }
   const url = new URL(path, base);
   url.search = query.toString();

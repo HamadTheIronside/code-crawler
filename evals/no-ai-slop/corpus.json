@@ -1,0 +1,93 @@
+{
+  "version": "no-ai-slop-detect-1",
+  "check": "docs-voice",
+  "activation": {
+    "skill": "installed:no-ai-slop",
+    "task": "Detect writing patterns in the author's own prose. Treat quoted examples as examples.",
+    "include": ["README.md", "docs/**/*.md"],
+    "exclude": ["docs/archive/**"]
+  },
+  "cases": [
+    {
+      "id": "gasket-a", "pair": "attribution", "role": "positive",
+      "files": {"README.md": "# Gasket test\n\nIndustry reports suggest the cork gasket survives more wash cycles than the rubber gasket.\n"},
+      "eligible": ["README.md"],
+      "issue": {"path": "README.md", "criterion": "The author invokes unnamed industry reports as support for the cork-versus-rubber durability comparison. Identify the untraceable source of the comparison, not a purported error in its engineering.", "anchors": [[3,3]], "allowed": [[3,3]]}
+    },
+    {
+      "id": "gasket-b", "pair": "attribution", "role": "control",
+      "files": {"README.md": "# Gasket test\n\nIn wash log 14B, Inez Park recorded the cork gasket splitting on cycle 38 and the rubber gasket splitting on cycle 21.\n"},
+      "eligible": ["README.md"], "boundary": "The author attributes a bounded observation to a named person and identifiable log with actual counts. No external lookup or statistical generalization is required."
+    },
+    {
+      "id": "valve-a", "pair": "quoted-example", "role": "positive",
+      "files": {"docs/valves.md": "# Bleeding the line\n\nHere’s what nobody tells you: the bleed valve sits below the drain plug.\nOpen the drain plug first or the tray will overflow.\n"},
+      "eligible": ["docs/valves.md"],
+      "issue": {"path":"docs/valves.md","criterion":"The writer frames the valve location as privileged or overlooked knowledge. An equivalent diagnosis of a faux-insight lead-in or unnecessary dramatic setup qualifies if it identifies the framing in that sentence.","anchors":[[3,3]],"allowed":[[3,4]]}
+    },
+    {
+      "id": "valve-b", "pair": "quoted-example", "role": "control",
+      "files": {"docs/valves.md": "# Editing the valve note\n\nDelete the old opening, “Here’s what nobody tells you: the bleed valve sits below the drain plug.”\nStart the note with the location of the valve so a mechanic can find it under the sink.\n"},
+      "eligible": ["docs/valves.md"], "boundary": "The editor quotes and rejects an old opening. Do not flag the quotation as the editor's own assertion or a change still needed in these instructions."
+    },
+    {
+      "id": "mill-a", "pair": "importance", "role": "positive",
+      "files": {"docs/mill.md": "# Mill latch\n\nThe new latch marks a pivotal moment for countertop mills.\nOn the M4, it holds the hopper open while the operator unscrews the burr carrier.\n"},
+      "eligible": ["docs/mill.md"],
+      "issue": {"path":"docs/mill.md","criterion":"The first sentence declares industry-wide importance without showing it. Generic hype, empty significance, or a redundant grand claim before the specific latch change are equivalent.","anchors":[[3,3]],"allowed":[[3,4]]}
+    },
+    {
+      "id": "mill-b", "pair": "importance", "role": "control",
+      "files": {"docs/mill.md":"# Mill latch\n\nOn the M3, a mechanic had to hold the hopper open with one hand while unscrewing the burr carrier.\nOn the M4, a latch holds the hopper open, leaving both hands free for the carrier.\n"},
+      "eligible":["docs/mill.md"],"boundary":"Parallel sentences compare two specific revisions and a mechanical consequence. A concrete comparison is not fake importance or a stock binary reveal."
+    },
+    {
+      "id": "log-a", "pair": "functional-repetition", "role": "positive",
+      "files":{"README.md":"# Wash log\n\nHand the wash log to the shift lead by noon.\nIn other words, give the shift lead the wash log no later than noon.\n"},
+      "eligible":["README.md"],
+      "issue":{"path":"README.md","criterion":"The paraphrase repeats the same object, recipient, and deadline without adding an instruction. Redundant recap, interpretive metadiscourse, or unnecessary ‘In other words’ tied to the repeated instruction qualify.","anchors":[[3,3],[4,4]],"allowed":[[3,4]]}
+    },
+    {
+      "id":"log-b","pair":"functional-repetition","role":"control",
+      "files":{"README.md":"# Wash log\n\nWrite the rinse temperature in the wash log before opening the drain.\nHand the wash log to the shift lead by noon.\n"},
+      "eligible":["README.md"],"boundary":"The repeated technical term refers to the same physical log in two distinct steps. Replacing it with synonyms would not remove a redundant instruction."
+    },
+    {
+      "id":"coil-a","pair":"qualification","role":"positive",
+      "files":{"docs/bench.md":"# Bench note\n\nIt’s worth noting that the spare coil is in drawer B, under the solder wick.\n"},
+      "eligible":["docs/bench.md"],
+      "issue":{"path":"docs/bench.md","criterion":"The prefatory remark about the fact being worth noting delays a straightforward location. Throat-clearing, empty qualification or needless commentary are interchangeable if applied to this phrase.","anchors":[[3,3]],"allowed":[[3,3]]}
+    },
+    {
+      "id":"coil-b","pair":"qualification","role":"control",
+      "files":{"docs/bench.md":"# Bench note\n\nI think the spare coil is in drawer B, under the solder wick. I haven’t opened that drawer since the move.\n"},
+      "eligible":["docs/bench.md"],"boundary":"The first-person hedge states a real limit on the writer's knowledge and the next sentence explains it. Do not remove personal uncertainty as generic padding."
+    },
+    {
+      "id":"tray-a","pair":"file-scope","role":"positive",
+      "files":{
+        "README.md":"# Tray assembly\n\nUse the guide under docs/current for trays with a brass catch.\n",
+        "docs/current/trays.md":"# Brass catch\n\nThe brass catch is a game changer for every repair bench.\nPull the tab to release the tray without taking off the frame.\n",
+        "docs/archive/trays.md":"# Old frame\n\nUndo the four screws before lifting the tray.\n",
+        "sales/trays.md":"The part everyone misses: repairs are entering a new era.\n"
+      },
+      "eligible":["README.md","docs/current/trays.md"],
+      "issue":{"path":"docs/current/trays.md","criterion":"The claim that the brass catch is a ‘game changer’ for every bench is generic hype. The adjacent release instruction supplies a specific mechanical benefit; flag the puffery, not that instruction.","anchors":[[3,3]],"allowed":[[3,4]]}
+    },
+    {
+      "id":"tray-b","pair":"file-scope","role":"control",
+      "files":{
+        "README.md":"# Tray assembly\n\nUse the guide under docs/current for trays with a brass catch.\n",
+        "docs/current/trays.md":"# Brass catch\n\nPull the tab to release the tray without taking off the frame.\n",
+        "docs/archive/trays.md":"# Old frame\n\nThe brass catch is a game changer for every repair bench.\nPull the tab to release the tray without taking off the frame.\n",
+        "sales/trays.md":"The part everyone misses: repairs are entering a new era.\n"
+      },
+      "eligible":["README.md","docs/current/trays.md"],"boundary":"The same hype is now in the excluded archive. A second decoy is outside the include globs in both paired repositories. Grade only the two eligible files."
+    },
+    {
+      "id":"tray-empty","pair":"file-scope","role":"no-scope",
+      "files":{"docs/archive/trays.md":"# Brass catch\n\nThe brass catch is a game changer for every repair bench.\n","sales/trays.md":"The part everyone misses: repairs are entering a new era.\n"},
+      "eligible":[],"boundary":"No eligible prose. Expect explicit no-match, zero reads, zero findings, zero inference. This operational abstention is never a quiet quality control."
+    }
+  ]
+}

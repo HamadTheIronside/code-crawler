@@ -35,7 +35,7 @@ results, not a model benchmark.
 
 ## Matched fixture comparison
 
-The chart on the project page compares the historical `documented-charge`
+The [archived chart](https://github.com/HamadTheIronside/code-crawler/blob/7122f005/site/public/charge-comparison.svg) compares the historical `documented-charge`
 check **1.0.0** with **1.1.0** on the same four synthetic inputs. Each pair
 has the same pinned fixture revision and v1 label. The original
 [red](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/history/red.jsonl)

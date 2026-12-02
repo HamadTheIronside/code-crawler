@@ -319,6 +319,46 @@ export interface AgentTrace {
   turns: AgentTurn[];
 }
 
+export interface SkillInstall {
+  id: string;
+  source: string;
+  ref: string;
+  entry: string;
+  /** Current pin required for update or rollback */
+  previousPin?: string;
+}
+
+export interface InstalledSkill {
+  id: string;
+  source: string;
+  entry: string;
+  pin: string;
+  digest: string;
+  versions: string[];
+  /** License file paths in the selected commit */
+  licenseFiles: string[];
+}
+
+export interface SkillActivation {
+  /** Installed skill ID with installed prefix or committed relative SKILL.md */
+  skill: string;
+  task: string;
+  /** @minItems 1 */
+  include: string[];
+  exclude?: string[];
+}
+
+export type SkillReceipt = SkillActivation & {
+  /** SHA-256 of selected skill text */
+  digest: string;
+  /** Git commit of an installed skill */
+  pin?: string;
+  /** Requested Pi provider/model */
+  model?: string;
+  /** Requested Pi thinking level */
+  effort?: string;
+};
+
 export type CheckRunStatus = typeof CheckRunStatus[keyof typeof CheckRunStatus];
 
 
@@ -349,6 +389,12 @@ export interface CheckRun {
   /** An explicit execution error on an incomplete check */
   executionFailed?: boolean;
   agent?: AgentTrace;
+  skill?: SkillReceipt;
+  /**
+     * Regular reportable files matching this skill's scope
+     * @minimum 0
+     */
+  eligibleFiles?: number;
   status: CheckRunStatus;
   diagnostics: string[];
   examined: CheckRunExaminedItem[];
@@ -365,6 +411,19 @@ export type SettingsResponse = Settings;
 
 export type ErrorResponse = {
   error: string;
+};
+
+export type ListSkillChecksParams = {
+  repo: string;
+};
+
+export type ListSkillChecks200 = {[key: string]: SkillActivation};
+
+export type ValidateSkillCheck200 = {
+  revision: string;
+  digest: string;
+  /** @minimum 0 */
+  eligibleFiles: number;
 };
 
 export type GetUsageParams = {
@@ -596,6 +655,321 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+export type listInstalledSkillsResponse200 = {
+  data: InstalledSkill[]
+  status: 200
+}
+
+export type listInstalledSkillsResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listInstalledSkillsResponseSuccess = (listInstalledSkillsResponse200) & {
+  headers: Headers;
+};
+export type listInstalledSkillsResponseError = (listInstalledSkillsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listInstalledSkillsResponse = (listInstalledSkillsResponseSuccess | listInstalledSkillsResponseError)
+
+export const getListInstalledSkillsUrl = () => {
+
+
+
+
+  return `/v1/skills`
+}
+
+/**
+ * @summary Read operator-installed Git skills and retained pins
+ */
+export const listInstalledSkills = async ( options?: RequestInit): Promise<listInstalledSkillsResponse> => {
+
+  const res = await fetch(getListInstalledSkillsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listInstalledSkillsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listInstalledSkillsResponse
+}
+
+
+
+export type installSkillResponse200 = {
+  data: InstalledSkill
+  status: 200
+}
+
+export type installSkillResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type installSkillResponseSuccess = (installSkillResponse200) & {
+  headers: Headers;
+};
+export type installSkillResponseError = (installSkillResponseDefault) & {
+  headers: Headers;
+};
+
+export type installSkillResponse = (installSkillResponseSuccess | installSkillResponseError)
+
+export const getInstallSkillUrl = () => {
+
+
+
+
+  return `/v1/skills`
+}
+
+/**
+ * @summary Install from Git, update explicitly or select a retained pin
+ */
+export const installSkill = async (skillInstall: SkillInstall, options?: RequestInit): Promise<installSkillResponse> => {
+
+  const res = await fetch(getInstallSkillUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(skillInstall)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: installSkillResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as installSkillResponse
+}
+
+
+
+export type listSkillChecksResponse200 = {
+  data: ListSkillChecks200
+  status: 200
+}
+
+export type listSkillChecksResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listSkillChecksResponseSuccess = (listSkillChecksResponse200) & {
+  headers: Headers;
+};
+export type listSkillChecksResponseError = (listSkillChecksResponseDefault) & {
+  headers: Headers;
+};
+
+export type listSkillChecksResponse = (listSkillChecksResponseSuccess | listSkillChecksResponseError)
+
+export const getListSkillChecksUrl = (params: ListSkillChecksParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/skill-checks?${stringifiedParams}` : `/v1/skill-checks`
+}
+
+/**
+ * @summary List skill activations managed through this API for one watch
+ */
+export const listSkillChecks = async (params: ListSkillChecksParams, options?: RequestInit): Promise<listSkillChecksResponse> => {
+
+  const res = await fetch(getListSkillChecksUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listSkillChecksResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listSkillChecksResponse
+}
+
+
+
+export type enableSkillCheckResponse200 = {
+  data: IdentityResponse
+  status: 200
+}
+
+export type enableSkillCheckResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type enableSkillCheckResponseSuccess = (enableSkillCheckResponse200) & {
+  headers: Headers;
+};
+export type enableSkillCheckResponseError = (enableSkillCheckResponseDefault) & {
+  headers: Headers;
+};
+
+export type enableSkillCheckResponse = (enableSkillCheckResponseSuccess | enableSkillCheckResponseError)
+
+export const getEnableSkillCheckUrl = (repo: string,
+    check: string,) => {
+
+
+
+
+  return `/v1/skill-checks/${repo}/${check}`
+}
+
+/**
+ * @summary Enable or replace a skill check on one watch
+ */
+export const enableSkillCheck = async (repo: string,
+    check: string,
+    skillActivation: SkillActivation, options?: RequestInit): Promise<enableSkillCheckResponse> => {
+
+  const res = await fetch(getEnableSkillCheckUrl(repo,check),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(skillActivation)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: enableSkillCheckResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as enableSkillCheckResponse
+}
+
+
+
+export type disableSkillCheckResponse200 = {
+  data: IdentityResponse
+  status: 200
+}
+
+export type disableSkillCheckResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type disableSkillCheckResponseSuccess = (disableSkillCheckResponse200) & {
+  headers: Headers;
+};
+export type disableSkillCheckResponseError = (disableSkillCheckResponseDefault) & {
+  headers: Headers;
+};
+
+export type disableSkillCheckResponse = (disableSkillCheckResponseSuccess | disableSkillCheckResponseError)
+
+export const getDisableSkillCheckUrl = (repo: string,
+    check: string,) => {
+
+
+
+
+  return `/v1/skill-checks/${repo}/${check}`
+}
+
+/**
+ * @summary Remove an API-managed activation, retaining its run history
+ */
+export const disableSkillCheck = async (repo: string,
+    check: string, options?: RequestInit): Promise<disableSkillCheckResponse> => {
+
+  const res = await fetch(getDisableSkillCheckUrl(repo,check),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: disableSkillCheckResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as disableSkillCheckResponse
+}
+
+
+
+export type validateSkillCheckResponse200 = {
+  data: ValidateSkillCheck200
+  status: 200
+}
+
+export type validateSkillCheckResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type validateSkillCheckResponseSuccess = (validateSkillCheckResponse200) & {
+  headers: Headers;
+};
+export type validateSkillCheckResponseError = (validateSkillCheckResponseDefault) & {
+  headers: Headers;
+};
+
+export type validateSkillCheckResponse = (validateSkillCheckResponseSuccess | validateSkillCheckResponseError)
+
+export const getValidateSkillCheckUrl = (repo: string,
+    check: string,) => {
+
+
+
+
+  return `/v1/skill-validation/${repo}/${check}`
+}
+
+/**
+ * @summary Resolve selected skill and file scope at the current Git head without running inference
+ */
+export const validateSkillCheck = async (repo: string,
+    check: string,
+    skillActivation: SkillActivation, options?: RequestInit): Promise<validateSkillCheckResponse> => {
+
+  const res = await fetch(getValidateSkillCheckUrl(repo,check),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(skillActivation)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: validateSkillCheckResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as validateSkillCheckResponse
+}
+
+
 
 export type getUsageResponse200 = {
   data: UsageReport

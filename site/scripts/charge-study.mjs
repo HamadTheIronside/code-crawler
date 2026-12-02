@@ -80,11 +80,6 @@ const generated = {
   'site/public/charge-comparison.svg': svg,
   'site/src/data/charge-study.json': JSON.stringify({ scorerVersion, samples, caption }, null, 2) + '\n',
 };
-const readme = read('README.md');
-const start = '<!-- charge-study -->';
-const end = '<!-- /charge-study -->';
-assert.ok(readme.includes(start) && readme.includes(end));
-generated['README.md'] = readme.replace(new RegExp(`${start}[^]*?${end}`), `${start}\n${caption}\n${end}`);
 for (const [path, content] of Object.entries(generated)) {
   if (process.argv.includes('--check')) assert.equal(read(path), content, `${path} is out of sync`);
   else writeFileSync(file(path), content);

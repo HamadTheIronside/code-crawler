@@ -56,14 +56,9 @@
 .product-shot { align-self: start; min-width: 0; }
 .product-shot img { width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: .375rem; }
 .product-shot figcaption { margin-top: var(--control); color: var(--muted); font-size: .875rem; }
-.study { align-items: center; }
 .benchmark-section { display: grid; min-width: 0; gap: var(--panel); padding-block: var(--chapter); }
 .benchmark-section .guide-heading { max-width: 27ch; }
 .benchmark-section p { max-width: 65ch; }
-.benchmark-section + .study { border-top: 1px solid var(--hairline); }
-.study figure { background: var(--paper); border: 1px solid var(--hairline); border-radius: .75rem; }
-.study img { display: block; width: 100%; max-width: 29rem; height: auto; margin: auto; }
-.study figcaption { padding: var(--control) var(--panel); border-top: 1px solid var(--hairline); font-size: .9375rem; }
 .footer { font-size: .875rem; color: var(--muted); }
 .footer nav { @apply flex flex-wrap; gap: var(--panel); }
 @media (min-width: 51rem) {

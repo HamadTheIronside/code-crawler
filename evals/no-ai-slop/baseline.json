@@ -1,0 +1,4226 @@
+{
+  "chronology": "Retrospective replay after PR #1 was implemented",
+  "freeze": "d6a5f929759aab87335f7b1097b6c6f6379bf5bde33ee66b9adf2c12293d0bf2",
+  "attestation": {
+    "authType": "oauth",
+    "overrideApiKeys": false,
+    "profiles": [
+      {
+        "id": "gpt-6.2-astra-low",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-astra",
+        "selectedThinkingLevel": "low",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-astra-medium",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-astra",
+        "selectedThinkingLevel": "medium",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-astra-high",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-astra",
+        "selectedThinkingLevel": "high",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-astra-xhigh",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-astra",
+        "selectedThinkingLevel": "xhigh",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-astra-max",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-astra",
+        "selectedThinkingLevel": "max",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-none",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "off",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-low",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "low",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-medium",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "medium",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-high",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "high",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-xhigh",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "xhigh",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.1-terra-max",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.1-terra",
+        "selectedThinkingLevel": "max",
+        "supportedThinkingLevels": [
+          "off",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-sol-low",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-sol",
+        "selectedThinkingLevel": "low",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-sol-medium",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-sol",
+        "selectedThinkingLevel": "medium",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-sol-high",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-sol",
+        "selectedThinkingLevel": "high",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-sol-xhigh",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-sol",
+        "selectedThinkingLevel": "xhigh",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      },
+      {
+        "id": "gpt-6.2-sol-max",
+        "api": "openai-codex-responses",
+        "baseUrl": "https://chatgpt.com/backend-api",
+        "configuredProvider": "openai-codex",
+        "configuredModel": "gpt-6.2-sol",
+        "selectedThinkingLevel": "max",
+        "supportedThinkingLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ]
+      }
+    ]
+  },
+  "cells": [
+    {
+      "key": "base/gpt-6.2-astra-low/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "8a30165b8ebbbfb18ca9432f8f4ed9e77a9825e8d7079fa1e3582e06c1daa6bf",
+      "runId": "16be57b1-f61d-4e5e-b19f-aa3e65c9be91",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.566268000000036
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "6058c3632e6c8d72a0b84f901d21592862058209937d63ee8e5eea383bb79328",
+      "runId": "2ca4d26b-36ba-4568-9b44-c391117303f8",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.457576000000699
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "7227e9d9a625a416f14e5bb6d7c109d080fc43a1cb1839c841e0cc9a7abc7ac0",
+      "runId": "b321adcf-9bfb-4a87-a0e1-de579d430cf6",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.275487999999314
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "ee188b0813b3100e473d241b35cd310bb3a0a0e866b4ac431f3e371a5aa2491b",
+      "runId": "b93e30e8-0550-4320-a7e9-657d3e91f8cc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.703687000001082
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "646c84b2a2c79f0c58b7baf94ea7a243ba214689ea03bd6fa111a2fb17ab7cac",
+      "runId": "a34f4fff-a899-4d3d-a42f-05db068432bf",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.590616999999838
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "122a8b338b69154d41f6a05b0a7d74b7f8f43f2feebcaff8c75e18bb937a7f33",
+      "runId": "2d834693-493d-415e-9035-11aa0c7f43ca",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.503968000000896
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "d9d3ec3f7626d5cc2573c0bbc2141e8e1e43bd9256010e17dbbc6be7791c1fa9",
+      "runId": "72450002-06c1-416c-ac79-3b102cb2fd04",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.397138000000268
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "0f16798db6468a54d06bc84cad574ea35ac5de0357e77483ee958e868dac0445",
+      "runId": "ffc528a9-7ee5-43e7-869f-c1c17bc8e03b",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.809393999999884
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "b282e8a2f844d91b0889d9061b4043dcd36068f942407b862fd0a883ff5bdf4a",
+      "runId": "28aba157-20b3-47f7-bbc6-10072aab3b34",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.691114999997808
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "4459ba99cb7981783d591e7c144a61b940b86b24ba4b5d6980b108f113875249",
+      "runId": "8b1bdfa7-db71-4d48-8775-3b641e71e34b",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.909912000002805
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "3ebac1c306f89ae9d5ce5a2c9f350353e97d29897aafd6e7a183a49c42daa569",
+      "runId": "8eea610d-744c-4aff-a179-14c24747e112",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.527137000004586
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "b60de576ca1aa2069b3d8bea93d27ea10394b05adc4702370304c5319db2f316",
+      "runId": "e8bbd11f-9309-4b55-a5a6-a49a2c54fe3b",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.579078999995545
+    },
+    {
+      "key": "base/gpt-6.2-astra-low/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "93841268ad1e250a9083645281f0e0819ec91ada5a6bbd3ecd650a52d1971008",
+      "runId": "f1dceed4-bc01-4f3a-92b3-a1ad460a86fa",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.69514799999888
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "49a12c62e1ef782fb06cd3760358377d91054ed79af0cc4b8f5a37bf05ed39e6",
+      "runId": "cc091228-8451-4285-b301-923858ad7922",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 5.733412999999928
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "e942ddc9fd135d7560b473fa495d67191dd134bc353effe29ee593b7fa59858b",
+      "runId": "b4cb61df-dc1b-45e2-931c-147d5acd282a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.070187999999689
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "c04e1787ca69adef903b667a887c525e6e20548571bd24f93fafe92b834194a0",
+      "runId": "0206e235-00a8-4def-8387-8800017c18d7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.75677099999848
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "202d969b7026b80ba6c41934e0e66f6489f713964c29558b0310ebece10994ea",
+      "runId": "cca55b92-9094-48d5-a5c5-117c3f1b9925",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.627140000000509
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "7602e0528972ac45e98d7d5cdfc4f39cab46c572c86f334e12ffafae5bfcf46a",
+      "runId": "6347ebc9-72d8-47fb-adf0-b2c8dd8cfd46",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 27.961036000000604
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "964d99d163f1a8f2dcd29c291a9027a774ca9d3dca3dfbf47bc05f389096bff5",
+      "runId": "da63fbbf-0100-43fc-bc49-22d39870341e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.116072000000713
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "6c732addc4be0c23dc6ab55c8c4e6424a2d95c2a80b3abfe0299c4fe3c2f3cc3",
+      "runId": "bde8b16c-c22c-4e4a-bdb0-137bcc05bf67",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.014612999999372
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "a1a3f38eae5c1b6004500b4b6ca4941487a0cccede44c668d1d1b8e8c1eb707e",
+      "runId": "79ec380c-7b62-4bcc-90a4-243a9549841e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.607567999999446
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "4186641796512063f3751617fbe82fefec15acbf7ba87fab1709a7b63e900b84",
+      "runId": "656552d0-e1e1-4c90-8a32-d134488c5905",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 19.29463399999804
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "e32128c9c93bb73b6382f7e771b378aeeffce78ca354929e9a85f778463a9b4c",
+      "runId": "a4dd1b97-b134-4cf4-b502-ce11ea1d7792",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.206016999996791
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "f869d8bd2bbfdf0e4dca819f97a51bc1fb8843bd7996998d53da8a6d355ddaa4",
+      "runId": "45fe5182-2b54-40a9-898b-f3d2b082efe4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.87507299999561
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "680d821c3dadc579a5cab6fa4491dbfa7f994707770096533f7a2e2116a8587f",
+      "runId": "74f81eab-9849-4aed-be37-551ce5303502",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.137703000000329
+    },
+    {
+      "key": "base/gpt-6.2-astra-medium/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "343a4addedc44b26a83b58a8bfe25b47e15c99d08c7125f7a8897f8b509f7c98",
+      "runId": "1fd3a2d6-3949-4535-884a-843d00f1e1f7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 15.511156000000483
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "4db14e87f322790ba63c62dc3f5b7c38584e4579c67a072b7f78f46edbb5e99d",
+      "runId": "a79fe4a9-1bf7-482c-9361-6bd25d38d0be",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.933342000000039
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "92842bedda5dd5d535b969bd885731720e1d7db713aa5aa2425f665c218b5282",
+      "runId": "55fca918-80f8-4e20-bd32-99391b00ea44",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.597936000000118
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "fde2751f700163adf5f6a99ecc7f82635409a2e80fb44d1cd35ab0935a93da45",
+      "runId": "4282f9b3-cfc4-47f2-bedb-dd09c066ef8d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.768906999999672
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "ee464246fb5f2a28bf8b6f9b9a48cf66b9d475ae66cfb12da2e4c20bfeb9d5f8",
+      "runId": "3a7de6d4-8e6b-49a2-a12a-b74b96fca5c7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.615148000000772
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "7b59288e823046d421921317cc19476151b313d6413f362c3e393672d11d3f21",
+      "runId": "9e5162bc-0fcd-4bbd-9a11-d55b90d23e41",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.508757999999943
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "87f10b07113afbbb3e8ec95bf7c6729022c768311e9eb90eb994455096783a70",
+      "runId": "83b65dca-dd83-4c93-8836-a056357477ee",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.2765440000002855
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "a8ee1c617c1b49d6291dc66f48d05892c0a529c11e64b7518463ee00bb7c9ded",
+      "runId": "fc63e55b-6a23-4e47-a89f-1f6eb165aeed",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.570858999999473
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "791a4c5fe7e2e93a83b44ea6af08ed28d27c71a09ad1dab19ed181e663a0df29",
+      "runId": "dfd57061-fc15-430a-9530-f608f343813e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.013803000001644
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "ee9cece7a0a66ede4e88ef451aa9863e3190bb16e72ec6b9f94c7fdc4e426ef4",
+      "runId": "ac907c82-175a-45fe-9f25-1fbbca45e27f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 25.484692999998515
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "cb4c95fdf7163ef0d82a526a142de72ab90010af6f6c44d16f0c0168a9dad672",
+      "runId": "fed784ff-0e5d-4482-82d3-c02e0c92cefe",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.4895980000001146
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "7148b0530a30db83cf62b4ac3f2d5825958ab16fc5634e66b5041a1715c25b30",
+      "runId": "d92560a1-5bd7-4a45-acda-00f3156eb5c3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.779679999999644
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "1265a30971f63ad4cd290c90d9aa6309dd5b85002d420842d71978fe01d502a6",
+      "runId": "2f084813-6483-48fc-87ab-75720db6b903",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.213123999994423
+    },
+    {
+      "key": "base/gpt-6.2-astra-high/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "fefcc6c61e43fbce4b8b294eb50c586d2b8789bbff8da22b61189b203eeef489",
+      "runId": "05c5aeb8-436c-4806-bbfa-5827c529d275",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.944636000000173
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "2c3101e4b9a9b5c6ec14ee2060f15cc823ed807a308415a7bad38f362de5511a",
+      "runId": "36b5c825-ee9d-4528-90b3-964baae05efc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.011527000000115
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "b777e24e2cfafdd938a61d1c4f89b85f8beb1494b754d391ab19038b7efa0432",
+      "runId": "b43f13c7-92a3-4870-ad90-8a1aadacde16",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.238941000000523
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "46ed38ed95af7387942daf6ea59633e2ad5040a15025ef6d507556c627694429",
+      "runId": "f01a7272-665a-4f78-bcfb-e72a77bc565e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.791322000000946
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "baf95f5c2e1c04b6b49612be1ab66485eae2939682ad7d14e11e4af665baa656",
+      "runId": "28e2b012-b140-44f2-aa82-cc2affebc84f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.301665999999386
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "a02eedfbd1f914faefaaf9ca39c9f370f31f92e7132dda1f18a0484635afb562",
+      "runId": "04f37dd5-4540-4681-b5cc-717a5fa38472",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 19.547348000000056
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "c4b72ef6c4b0b567ef80453ca1dfd8422473e6facb3ae03e05c3968b62b7702b",
+      "runId": "5f536ab6-45a5-4899-8278-b89e4dbc5bb9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 15.09653100000287
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "c47ceb85002343d08ab2782575afa11683c0e6b2b79148604da5e59500c846ef",
+      "runId": "9e42f72f-e2e8-4b2c-9120-734dd5141f4a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.856636000000435
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "4851d7d36dc932bbfc3157200939cc56be3b6e1d8795753a669a99ae91bcbe3b",
+      "runId": "de246944-02dd-4620-aa49-605e58d84c4e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.103971000000456
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "d76b851074c718b7550bacb702a3add3d1750678e4ec30e7669c49df6b430e5a",
+      "runId": "bc6afbfa-9b93-4fa4-aab3-411f09b2caf0",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.001047000001563
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "27f76515794365c9b0ef33c1dbb6a6b31dfdb8fbdf2502ec18478fc1f1d5f377",
+      "runId": "5428189b-0555-4319-8d95-a07c1cda991a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.827567000000272
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "cdbcb4e87dfbfd5b45411bb2f2a9f6d260f60e1d71d667794eb5841dcbb3b574",
+      "runId": "108f3736-f5a4-4458-8cd8-6ab42bfa8112",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.850186999996367
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "7905a8305624ab0eb2d788303f7755514095196f78df829dfc2cc8903d7f307f",
+      "runId": "7e9036f8-4ded-4e81-9cd8-5b760e778671",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.76909799999703
+    },
+    {
+      "key": "base/gpt-6.2-astra-xhigh/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "90f22217b171e7e38fcdb87d809fe9e28a370618c665948f3debd5cb9c912265",
+      "runId": "b8c030eb-c2cb-4975-a8fc-de3802492de5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.203584000002593
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "928427bdd136db9227331b5a62d645eda34e8857d26210c8447980c3fba778ac",
+      "runId": "4faa2765-d599-4a63-bb8d-30423680ba47",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.552304000000277
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "0a083c24def97e321b807414a5d97414fdc1d5124707b3d48e8feb424299f84b",
+      "runId": "2dfbf0da-15b6-4323-a45a-b6c8d9a375c5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.412210999999843
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "1569ddeb05de54f9b895a3864b7a15e3f39f5ac954fd046d7b2a50a037383e37",
+      "runId": "b78efc4e-96fb-4fa4-a0dd-84595696bc8a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.232419999998456
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "997b79b8f5a50cc5b48e7c6f1dcaf1da472827870e5bbabab039fe833de45011",
+      "runId": "61b8887b-baed-41df-9501-465da2534723",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.6883080000006885
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "ef2bfad8f61b2879f143f50a623b51391b3298fdcb559a5469ad14e8aae33c61",
+      "runId": "111854bb-a0e3-4d0e-ab37-d99114f62bfe",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.660510999998223
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "9a323ebb8c3e094e2ff48d9811af772cf396daea8c548c4b7e2546d2b2127b3f",
+      "runId": "ffa1dcf5-4029-4f05-9a26-85dcd17d62a3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.15362499999901
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "58d25c2e730458555e9cce3a4c755c7728de01193c2d89a24c18066f21853ee1",
+      "runId": "f2c0294e-04bb-4eb6-8847-26aa072249e4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.186718000000837
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "2f9e524152eae3cb638e5b28315a4ca2195a80742bc4df90212b7d8b7065ef8a",
+      "runId": "9ba27b8b-4de4-481b-a3e2-c57468db2278",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 28.92289200000232
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "86b1fc41835e75e8a1279de04e2ffcf12ed38287fce6a75de36bbb71fadef8be",
+      "runId": "1ee4ac8c-82fa-4874-b01d-8fecbdb4565c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.751507000000856
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "4032f908418c1371d82a92217b34514c61da10bd227e410c753189706aee25f9",
+      "runId": "323e3578-ba6b-4100-9635-2f2c1ba26e04",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.112304999995104
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "a75cb25c0e0a218591bc7f352ef0b326d69161d7cc8996570c862322526f5a80",
+      "runId": "7ed80331-7702-45f9-a42f-5a6da741091c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.520836999996391
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "0d49aa77a3c2bbe8cb32386446110eaaf26e15e0b1ac0e7ccffdad4cfa549f94",
+      "runId": "62c29baa-80f1-4b46-868e-ac9957afa5e8",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.243678999999247
+    },
+    {
+      "key": "base/gpt-6.2-astra-max/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "46028f1ad8d5e71141bacc917b9fa41d747ce137ab3119b88e26a5b814325e9c",
+      "runId": "78c22bbb-5725-4142-b9bd-ef268dcecbc5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 15.20223999999871
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "4f57ca7c2e43cb2d1fd47a096dae71f42104024ffb2e9714c6acba04cf869c8d",
+      "runId": "407d017d-f99d-46fb-bcec-fa785a44a440",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.652317999999923
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "475dd6b0fb757a89591e8bb7e6f40b128b119e1de7f98d95f5b432913c16f6a2",
+      "runId": "17941cee-7d20-4d98-823b-2c3d16e9a3cc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.295939999999973
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "072fed5a5b3d111c912f83b92fe2ab73e19b665e44547145fbcad5df0655b9e2",
+      "runId": "3f106c08-cee7-4001-bdca-db577fef8740",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.8735409999990225
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "8acdee843b0ed46dc2b867912844b2a9fea9d513664cec0bca7b14bc3ea5b89a",
+      "runId": "c79b7684-c8e2-4f59-9d1d-94e6591adb2c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.193820000000414
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "b7ac490a33fc39872a65cd3ccbba26c7b9f564bcc154432946705057e2b156c9",
+      "runId": "5be577a2-c0c4-4f83-902c-974e5b3a1590",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.938522000000376
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "a76426d9a7b5e65365389348897b3f7d8b3d3cd92cf6dcc6010c34d87b2416b1",
+      "runId": "52c137a6-0eba-440b-b01a-3d2f89b2ddd6",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.122036999997363
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "dca2515ec1c3a6ca50a4f029e8a94957a22d2ad443778a359a8c922ac01cea38",
+      "runId": "206ff10d-282c-4859-b1c2-3635952cb4d9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.719547000000603
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "3d5cf2f7efba6b57cd51762af3a679bea4435592f7550739dfc10eddf33a6aec",
+      "runId": "f93a0bbc-8ae0-401a-b895-c86f36142220",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.064060000000609
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "5eaf8bcbdfaa05d2fb6b9474c702d6e10cb211d7925a9e4fddd196d72335dacf",
+      "runId": "6071174e-47a9-43b7-a9eb-15cc1088f59c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.238840999998502
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "7b7e23ffd2f24b8a2c313fee7fde47128f799213f985862d3b3e2243cc1e8b29",
+      "runId": "d9c0316c-d588-42cc-b876-1e2c1e74b1eb",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.355977999999595
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "4676bf0f00ece02a1f5eb0c0576215acf36d2fa5bef50c731c5e7fdc422b0ebb",
+      "runId": "56d96e68-e319-4fc1-86e9-b9616a01f27a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.771013999998104
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "48133eee738ac72fdb49f32e24172699d89d9cd1c749ecfdd3d0a313c45002a2",
+      "runId": "48bda179-d961-477f-8e9d-b597d849dab4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.17936099999497
+    },
+    {
+      "key": "base/gpt-6.1-terra-none/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "097c49ade7e45debe4bb019513774edd2e3d06a7ad09ba06f41daec07a8f595d",
+      "runId": "fc90df76-862f-45f3-85e5-914f08d559f8",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.84220899999491
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "47bd5414105c4b75d7d8f82bb72fa98b63977a09cd394b75a5d9ce6969f3b2c3",
+      "runId": "cf329470-cad7-4ce6-bc27-1453687222f1",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.726064000000406
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "e80928ee1baebb87a045c1ab473b87c50b719314ba05ecb010e58bef84ac21f0",
+      "runId": "8b981c42-7cde-4aca-a62d-c63b38c52e19",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.037325000000237
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "8d3708ffaa18258d35544d5c8596dc6ef917cd482bf34cb041f1dccb2c95c821",
+      "runId": "20e48c0c-2c25-42ed-9962-839808332b61",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.2630800000006275
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "7401b797a12d3912be1db49d41401e10337ce8abed1c6f32c37820478c9c8242",
+      "runId": "0dbdac26-5530-42df-bb37-9172b7d14640",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.346439000000828
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "93ce2b1133c658f32f7124008bc646909eebc03aa7bb8bc0b21799ad158d30ac",
+      "runId": "7f92af0e-6619-4200-841e-a8bfb288c00f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.44619799999964
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "e00f31cc8c421834ba445295a903c2602a1e5072b29787255ca279ff075dd694",
+      "runId": "d5133f27-004b-4424-9aa0-df99ff5f2322",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.10960200000045
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "ae5f8a38b16a1c2ad6481551f3259588cc1b049443e04298cc3a324dc6322645",
+      "runId": "3b14f7fb-2be6-48d3-a43d-65b3a5623614",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.868980000002921
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "d1cb70c0d4ed884394816bea4507f348783ca9808bebedf0761b696edb442c3e",
+      "runId": "d1f069be-fd2b-422e-a6f6-b1a6a5ff2f15",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 19.203150000001187
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "80756e45d2d352cc07bdd7c89172298dd7478df09e259554e887041dc5052ff2",
+      "runId": "f63f9637-a493-4129-95ce-623d002c5145",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.972440999998071
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "98b3df012dad5ba36b2355f5c5995f26f018842d5052170fe0ee3151ea95f80a",
+      "runId": "d8348e11-9e92-405c-9b33-13a3ce5cc70d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.199881999993522
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "9d546bc86d100a6978185bed488b76c5eadfef4b2ae576ea84e695cd6f978e03",
+      "runId": "cf55dcdc-9609-4b8a-b75a-70a159f83352",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.8720159999938915
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "5b5114546b559b9a19c7f5fcb7249a220a6634f61f26db27ed68c1a5c9a95c26",
+      "runId": "68954d96-87d5-40ea-acf2-0d1d5109b1f5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.1388089999964
+    },
+    {
+      "key": "base/gpt-6.1-terra-low/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "a7e7113e1086551e4855496de9407e37806fcb953253320ba3341ff5863537dc",
+      "runId": "84db08a3-df38-480f-8273-6693e51466c1",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.167413000002853
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "03cf243bd033be736e9b2078497c841652f2eb3fce09e393bffa627824f113cd",
+      "runId": "95ecd6ff-c212-408c-8e29-3cd977f74008",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.162499000000025
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "2a1d947a6535239fd972c3e0f5243a7828996c231804c2d04d0c68b7cb25ec7b",
+      "runId": "23583958-8fd0-4ead-a2f2-29ec2f2bf794",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.773511999999755
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "798f08cc6ecc2645ca79cec8c5b6c3ba6443400bab265a50e4df7fc910603222",
+      "runId": "8a518d54-2f1a-4c8d-8974-5784726be652",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.4714810000004945
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "a871158917466dcf2f25e2a78551f4fd475668f11a9e2bd5033d8351f4af7f2a",
+      "runId": "8e7d0ade-b732-4e76-b5a7-9ea06311761a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.519553999998607
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "efabda546a9603a054e62964dbfb05845d337f41738e2103fa666a78ca97bb6a",
+      "runId": "e7aa6363-1a72-4c33-8cab-65075bba21b7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.655750000001717
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "c4e2c4a86a1d0209341361dc3fc05d4242a4fce55e6f59b48445b1d627a4dd7b",
+      "runId": "6a207b4e-8bb5-4cf2-8d47-e975e7c745d5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.344794000000547
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "1d75f1fec7adca7fd22399448cf7bcab6642e18c506569ea27892fd34b3169fa",
+      "runId": "33b2a4bc-6f60-4563-8b44-9878d0ae26b3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.276577000000543
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "5a36b2cc9393fc30a4d6655406451799c4488ddeb5f61e4da4a4785e4fd58ed5",
+      "runId": "97ef0b98-2e8c-4a21-a866-34dd9adbc6b5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.012765999999829
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "4cf97da5bbf6511670ef5f92e5aa6a10561044ae4c1d570ffbf8cd5c19cb03f1",
+      "runId": "c0995772-3db9-48f3-a223-4e760f20d36d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.529829999999492
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "54bada1e89c018d941d0330d2aa40e0da4876d1ec46a507debb519a9e140ed58",
+      "runId": "0353f56d-1a30-4303-95ac-4dd4b3a41c9f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 20.78710900000442
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "39d09b3805e5535aa469e4907a54e3235054eb2dbfc82c1791179b91c2f40a7a",
+      "runId": "02aadfe0-8bce-46c2-97f4-579754e0d2d0",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.29324899999483
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "5ca2eadb2f1b5ff001eaff6aa5d61551a42f1ec5f1e5d9406f6821a8d857341f",
+      "runId": "e6c1fff4-0b77-40ca-b38d-04f2a3e999a7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.276298000004317
+    },
+    {
+      "key": "base/gpt-6.1-terra-medium/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "671a60294ec1c2fdeb43d1e08bae9d08ad66b7fd8de6c4b731608d580f66b8e6",
+      "runId": "dff58bdd-184c-44e5-a9de-8280df956a23",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.183140000001004
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "3cf171b1330d325e9a53ba4f1183473200263d99eb6e02e9ee36915eb66f27d6",
+      "runId": "1f160f67-b377-4d60-8f01-6e1b378adfae",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.128459999999905
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "a2b6bd69892fee45f2509bd07223d6830f8462d16a062d727942112ef0622118",
+      "runId": "d3695393-cf35-48e9-9e24-2e33bf53f3bb",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.41975899999943
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "5809f06a6b3c8e9bd03aed056f188b34b3c4d3c440e2c68814cbcadcce6f6f5e",
+      "runId": "14d3ff48-20c4-4f26-96b3-fc44f0d72b63",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.040600000000268
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "6f084747fe22a3d42145bc5ad1e09840772e7ec1effb2a8a9ce8c8b64cd4db94",
+      "runId": "858e8188-1673-4c61-ae82-da6920ef5694",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.965017000000444
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "ebac490cd78d741bcd1f8dc1076893b0c9d6214a929548c0209c2fec73022d17",
+      "runId": "4d7098c8-ce6e-4449-a42e-2f8fa5735da9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 17.814056999999593
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "ac0290c0b24e8c472f8e86ef9d17be90b35e8233621ab1688b06556a68ab639a",
+      "runId": "6ee3a2cb-7f80-4702-99dc-ebdc48418950",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.118774000002304
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "97c54e96eb626214d2fe6dfc7b70895d30b8a597489f473d8ce40e668607ef3b",
+      "runId": "2d716776-f3b8-4ae3-94f2-6266d1054a5b",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.718904999997903
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "39b734a356bb37613b688f125887abddc412197af5bb480b2c16fbc2d6852998",
+      "runId": "ea53e96c-14f7-446a-bf86-e806d35194a0",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.50048600000082
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "44957dea00b7424ba91c5d67badfc8ad056a47796ecf190906295a72055a34b4",
+      "runId": "ad0e09e8-e551-4b40-bfb4-5c916c3fcebc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.352359999997134
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "439f9470c8cfcf8850fef241a0dfea24f9c6f11d7cc5e3c8b3c28dc6a08d221c",
+      "runId": "e4673d12-0ebb-4b65-a848-d4c129513a51",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.43275800000265
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "bd51fa05d9a8eaa4bf61de34d315049c0c9efcc2e65925cf51884900ce472dd8",
+      "runId": "66f8fe75-3421-4385-8d50-04ff19ef3d8c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.13078499999392
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "1a279546eeefb3417a82f99af0919f51ea7b5dfd42f49c214654e1ff0cd1521a",
+      "runId": "5927b1f0-a1fb-47a8-9c87-ed048f568314",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.524332000000868
+    },
+    {
+      "key": "base/gpt-6.1-terra-high/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "2b6c1ee847d9d0a1fd76a5eaed90056761771feda1f48b50b1116ff9eb9d23af",
+      "runId": "275c06b1-34e6-4619-9283-12e88bd8d0aa",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 31.190574000000197
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "0ac527d5113e39e7aea5bf8f02d27bea1116e3f9ee1d16b8ca5a060185bdd2ed",
+      "runId": "01dc9897-730e-45e2-8507-9b2dbe3ff10c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.032013000000006
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "c3ca04a2a22c5aeec1efe79f16085d3dbde51ced05623f6ebe6e7f7f112958fb",
+      "runId": "77d13678-a839-4bbb-8b6e-5eb5e070a019",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 14.396263999999974
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "bf7d9a726bea86b63939efda05e81bba804e68de3a71fbceafb27be448359da8",
+      "runId": "63970cc0-d3d7-478d-a6ef-533cb0544984",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.107920999998896
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "a95fcae5c67ff11726706239645b5a5731ef874a6cfff0513fe114313fba9a33",
+      "runId": "7c15afd2-dec6-4d3e-b390-db09abaad0ae",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.158512999998493
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "8a5cbd80d4292fa04ad015f496ef4449a72f56bedd23593d366e687336f260fd",
+      "runId": "cf092001-acf2-4be9-b899-99e0b835abee",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.220438000000286
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "bf02df192369f222a921d442cb4898dec967dd4e07ad595e159db549b5d0c129",
+      "runId": "1ba8754c-0ce9-4e24-b16f-d4d8245c1456",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.871968999999808
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "df58e08945c856699ac1009160f5c2830773d3358a378412f5e7897bec4eb989",
+      "runId": "7a0d6c14-932f-465a-83b6-0cf18463822f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.931307999999262
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "fa6cf134bd799f5053a2bc044d2a3cdf81c9364d91fb5108ace8a32b109ca3a4",
+      "runId": "9637de30-1eb7-4d01-9c6e-2afdae2c2eac",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 29.169569000001502
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "b831ddd74514ffc54501847d5b07e39b4fc59a2a4688792775ad11a35e7e82bb",
+      "runId": "d6bb960d-5160-4d3a-9444-789bea7592e0",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.7765589999980875
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "dea0aace7689f5608e15a33ece32321c9ec50dac725f88660ca1d5d142c5ec26",
+      "runId": "f0cd4125-ea83-41fe-a129-e7da1dddbf49",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.818261000000348
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "4b149ac552156d4bccf971d808ac43210455eb84aa70f66c7d23bee334a0213f",
+      "runId": "1c3b92cd-1ccc-4885-8dc8-742d3358728d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.464741999996477
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "d64defeaa0bf07ae19f102fd1fbcd1e87b987f5f3634707afc569c6b7a918de8",
+      "runId": "706b3403-f807-41ea-8618-60ed8fb02be3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.386725000003935
+    },
+    {
+      "key": "base/gpt-6.1-terra-xhigh/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "310f36dcaedd0c427cc8df56795be058f2e9522106572de921927b7aac7802e1",
+      "runId": "61c964d8-d94b-42c1-8630-0ffb27668d15",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.549505999995745
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "6e2b877566ae006c6b77cf3efd76aadb145f23bae5e9ef5c5c596fbd1d19c26d",
+      "runId": "40f280f3-2822-4ee8-90bc-b887dda8ded3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.302845000000161
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "825478a658a944f23c38a31e70e1c93cda3eb8d8cba91e07dc6111f3c8f85e05",
+      "runId": "eb7730dd-68de-4900-aaf4-0a181329a5e7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.10635000000002
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "312680177538ea5c572876619d181c6634fe81f3e6b4171ae2d52d5c942f54fb",
+      "runId": "bafcd249-6e2e-4a3f-a1f0-9378ca6018ab",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.593966000000364
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "fb041d731617cf678b11281ac49cf564cff21baa78bfda54b273ca3f05455a68",
+      "runId": "2b5e6426-68c2-4550-9484-5766c274182c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.614956000001257
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "0017b37f065c5c85968173a9a7194d10734823c82ffba8480f740a978b1758c4",
+      "runId": "98d6958b-7fc1-401f-8298-4a1302048f2c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 26.01350199999797
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "d838efb76f1ed69847eb09a225513366a2f848bfa051817b57599cf0d1d12059",
+      "runId": "3f2a01b0-2421-4295-a54d-006138cbf9e3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.938938000002963
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "8979145fa7b5ee3db7ec39e424698931bc5cbcc104fbc541234d3642a5b5fb60",
+      "runId": "7659c9da-ab5f-4954-a028-699ce56910fb",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.602584000000206
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "afc99dc0c16e200b73af11b39bd02ee63d94c1bf183b1cb03d3ad140ef07fcd2",
+      "runId": "655874d3-b47d-4c33-b660-0068514dc211",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.159988999999769
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "7f1d9c61fdd278385cdcdb6251e4310d9f20747089b35dad23d62488df639aac",
+      "runId": "938f797e-c742-46d0-b363-b3a9be7b575f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.133809999999357
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "948da89011443edba46a3256d8539487b55657b059ca261f1bbfb60b7781fdea",
+      "runId": "97282150-7256-40f9-b9b1-033b38f653cc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.647384999996575
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "3754d7662ba05ebb76c847ce2440e4c4b2074074e3f6f6b107575ddf3e1230f8",
+      "runId": "ce86cf58-eb96-4a28-94ca-b9315f791fef",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.66342099999747
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "ae1e6601f07e1e20c554d7d3cfb2dc92962c7743a998b5d205aa907051e21d69",
+      "runId": "8a4f897f-d11d-4cf2-9e52-22a824d13b39",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.468722999998135
+    },
+    {
+      "key": "base/gpt-6.1-terra-max/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "35b799e66d6511852ac55b9634b4dd0485cd7be45755852a88e16902eedebfeb",
+      "runId": "a5bf1fef-02f9-4773-a541-f5ec2e801a39",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 19.0987679999962
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "5a0588946b9c2dbaccfec90cec28be6ada2a51eb3185cfa681fcb3dc8ff1d62d",
+      "runId": "ea311b0e-b285-4da4-8d79-8381c249b40f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.6557590000002165
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "486051aaf663b0c26860f9260bd5713589656e7086776ff36e10ffde8d76a93c",
+      "runId": "54b336fd-8172-4757-bf64-2cae3a847ce9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.614133000000038
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "c5b1e02290fddb63ef41b7cb81678e5c9dce37e1bb06496fec229559623bb3d4",
+      "runId": "2cdf6700-a493-48e0-97ac-327a98747d2e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.864407000000938
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "f6ba6dc2afa796a6e917dbf120e55eb8bc8530a91797036208a1a6357d05d8d4",
+      "runId": "0913e72f-60de-43f8-8e79-0600df322720",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.836263999999574
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "3e610f1dd5d7f3058253ddb97dc35071191b6af23aba14de8bdf06588b8be78d",
+      "runId": "df287c7c-b663-41ff-abb4-a4b739485447",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.305015999998432
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "36ec7f554eb4f4af7f1fa95b2dbbd4bb2f8c543b3f70f7dd9a8917de181e51a0",
+      "runId": "f56a6f71-6907-4cc6-93ad-9f0ae2325f1f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.976203000001988
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "1cc09f4723f4844b61f803978e65380d3ef3340134851eaaa6f765e332fe9796",
+      "runId": "b781ef10-85a1-47bc-ac37-9c9d39881aed",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.433146999999735
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "7c821104a91f817a773db4e79fe86846e40c2eb1d3673c7724a5782c2754d7c8",
+      "runId": "fbb96d1d-d044-46de-ac6a-7ec4b0a62e46",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 20.105571999996755
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "685b9fc3d72a6cf8ea491098e9a694d611edc78fc4dbce2a4cd2e08719972fcf",
+      "runId": "3dd31c95-127d-42eb-89e3-5b5bd20f478a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 13.962100999997347
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "39e07f242c0ce4ece6c2a3d8963f301909a5b7f9b914f3b4403f6c9c4d7c74cb",
+      "runId": "2f40c832-b317-4562-8b7d-2ade58e9700a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.831087999998999
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "3e74b9532af73b5cc000230cdb3d56114e7d700ccb98c5812a3d5f6286919a84",
+      "runId": "4f224b20-0183-4019-85b8-f390eeb42410",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.718278000000282
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "9d2d3474ae62d12b0ee35bfeff787d9e2a0f204931a6f3b00374461a97e93d66",
+      "runId": "494aff2b-fffb-4d58-a2bc-6591042332c9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.347713000002841
+    },
+    {
+      "key": "base/gpt-6.2-sol-low/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "dc7e24046d254899d5cbdc8c9f32c2f14d245688ec39b94eb34ba4085522a188",
+      "runId": "1e3f7fac-342f-4581-81ef-b04ec04c326a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.860350000002654
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "f64b0cb84f2bf861303ae6054826df3b5f5a071f8311196f335828e1c36ad81b",
+      "runId": "e59649c9-3843-470f-8747-785a9f82a6a4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.897110999999768
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "da7436ae02645574dc46e99873d6412c1331df9ea15ab86ada530e092ec130d2",
+      "runId": "7cdbd073-3af4-4ce2-97b9-a14ee8f3ba20",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.212671000000228
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "01e6f87f2fc85591a7dd6a6b79d902bc85e125646fe5463fcf40b282813aa42a",
+      "runId": "14419de8-e06c-4b43-9f8f-00e300242be9",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.08783399999993
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "119b5915a2364ac20cc200ead85b37e495856df9f0cec00c4fa4ab128c8845e0",
+      "runId": "a73cc6a6-c4e4-47c4-ab74-be0ab5e5efbb",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.424764000001232
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "10d4a13def15f95f000c429964c3c41c14518d47329e312c284244e3b324d065",
+      "runId": "802ce8c5-8c97-4a88-b835-da0f3684e660",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.611293000001751
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "a63ff09aaa467d1e296cedc3a1c0b58103ede3efd98ce4dbc7da5b41d4215914",
+      "runId": "771d2a82-dc08-4bf5-a83a-5ae3041300c5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 13.339936000000307
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "ef7b1ca7728281988fa18f544b6ddd5b4ddddfef110493201769fc8c3dd64203",
+      "runId": "c7db52d9-6ca7-40db-9531-5cd430cd6648",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 15.388237999999546
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "65c83a4e748c5597637f6d7129aa175422d5d626118a6c6d15e0aaab94c0b916",
+      "runId": "3506a0d8-8791-45b7-9168-d85690f6615a",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.224408000001858
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "04fdb1dfa0b9a50e9e05b6edc26915f5e2233aead4c8825f6a0008fdfa43833d",
+      "runId": "216e7e61-64da-4ca3-b678-2ac6f85ab212",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.8914480000021285
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "145730eec9278f4c00a45f30794ecbb374cc35ca8a5c9b070050cf6446caae85",
+      "runId": "bcd88db4-16dd-40ed-b76f-d4efeb9741df",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.875584000001254
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "5c25525cea7b17120a8ce45f18d3a3ebcbee95c3d07440a5220c9351c63fafe6",
+      "runId": "944baf66-72c8-41c0-8896-ce81ee4d70b6",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.935676000000967
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "bcc7ba63e42a46b5096962fcd85113416726a48aca08b048e065ccf0741b1799",
+      "runId": "e91f2fa4-15df-4d59-afd2-1a09f67b72b1",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.644806000003882
+    },
+    {
+      "key": "base/gpt-6.2-sol-medium/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "0559e78ab346cc78846b0fa9616a9f09b5960521481f872182c460e103b96a9a",
+      "runId": "003c5f71-8933-4eea-99ab-b326a4c91a3e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.11159200000111
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "75ee60185c481ee4d03606d51121e08369acd8ba1a809df83588770c68fd83ea",
+      "runId": "81d879b3-2aaa-41a9-bff0-8e1726405830",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.110779999999977
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "1b8c56860b2e0e8cacee6889d93b38d8cc92d93e63d20cd4aef5de448f17d989",
+      "runId": "091f8388-daae-447b-9495-8d040f2031b2",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.909893000000011
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "c0eadd1b2603491a169eddcb19a0e23c72bcf69d2c6a436b5dec065fe91d24bf",
+      "runId": "707a4fb2-6669-4047-bf22-a68f660ae7a1",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.338560000000143
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "fd0a62113d5e01061178536271a42c391dffc33ce3335397192889f5a6741c78",
+      "runId": "fcaadc7b-feb4-4913-920b-dadf40c3fc4f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.6625699999985954
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "2831eeb066326dec3aae25dcddc0fc17a6edd7753d9d04d0c60081a4d02a519d",
+      "runId": "3ea8a01e-d283-410d-b7a1-8ce30b4c640e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.839559000000008
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "f6f103c562f25f8aa454463b2a94fb805600c0f803216076ddc2f60eacd6fffa",
+      "runId": "9fa16e8f-dbfc-4410-b775-915bc4b69573",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.937930000000051
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "92c8da0991d952085396de9e3ddbe3ff69867a7fe7fe55cc9fd722aeed762f50",
+      "runId": "db0d6cd2-6a84-46f9-912d-e1c16d9afb2d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.822941000002174
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "6d6dc2cd2fbaec38114660fdfbea5fdb2f0228162d5c1f90fc7b619b0f1244a1",
+      "runId": "c2577d56-a131-4420-a08a-2d3db5e64df4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 18.634086000001844
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "6adcbfaba2f89b3078e1b087e527213feae2ed451e0f5c47edd4d8acbbda7ac8",
+      "runId": "1976c708-de11-4056-bc91-ae6b7b873d2c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.483848999996553
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "4d6fa7e78a50db53f8e6d3d646aeafdee3271106e325cd16d025779cbcfd3a33",
+      "runId": "04c97493-b64b-4c56-abfa-03104c6e70b4",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.481612999996287
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "dfe22dd08a727a66623eb965ff9731e14435629f2f62f99154ddfafaa090e6f3",
+      "runId": "89ceb604-c828-475c-8329-cff373b2e030",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.43840099999943
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "d0d984a97117bfcf7f822f85eb8dac6d6364affc327ac4a023f34695bf9cf96e",
+      "runId": "f32b80f2-dabe-488b-a405-4508ed686de5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.141743000000133
+    },
+    {
+      "key": "base/gpt-6.2-sol-high/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "ae8f0c5fccea4ab78ba004b03c707aa468946aa9bbd1de26468aef6c7753ec58",
+      "runId": "16c6e9ce-45bb-451b-83ba-fe0aa946b90c",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 13.030475000006845
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "665b89109cc9dd0a9a4f6c5366ad5502c2e798bb764354ccdcf69ef653f7cea3",
+      "runId": "08d50a5c-4f13-435f-b45e-7c0519c0f0bc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.447580000000016
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "a7bc8e012d02379b59b5891ccf0afb75d688184110b8134438dd4aa513436a1a",
+      "runId": "86ef4078-5a26-4998-9b40-3e2ec7f1a551",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.115329999999631
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "ac234a0b08f2737e88794e375a05165bb6bb50916d20b05b62983513aee2106f",
+      "runId": "d30b79b9-f9e9-4570-905f-320cd8a01d7f",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.93879299999935
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "56096c857c1985433915a833e70c1065c6d6dc4e8006bebfbb164e64ffebb179",
+      "runId": "14c1eb87-2218-4ca0-85d9-e6f6c04d68aa",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.063885999999911
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "59ba0c9ae40327328a9097633c1528c19f319291aaa33e072aa5c37ffb1c16b9",
+      "runId": "d4b510c5-9577-42fd-a2ca-ad09270b19cc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.847079999999551
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "6a36fec359d4fa533136ee929dfb9b3a15e97ecdd46ad581f0ff45f1b0d65ec1",
+      "runId": "c2304b2a-062b-48da-9001-2991cb7389c6",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 11.445520999997825
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "70f7be69f5b21e59c9ebbc29c0d6836e32c811a10f08ae5a36cc89846e62b275",
+      "runId": "a964d893-d1e9-437b-a9e7-1f16a5e03533",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.379376000000775
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "785d0e41485b2fb7901e88b133284b7e63f0c01a13aed9da717133f860eb8f38",
+      "runId": "519a283f-d011-46cc-85d4-7c5417e150c5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 25.37265699999989
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "57d539f3c9c226888b35c0f97d8584a027652a67bf916f9b986c4c4eddda2f7e",
+      "runId": "803223e0-b31d-452d-bf04-d024de1e7b17",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 10.467266999999993
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "27bc4d7c4de072b4bcd4f48077b48560b2049e746112a3499249dbc50128a0a9",
+      "runId": "001af3bf-bc90-4c2f-a60d-8d42abc9a1d7",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.067044999996142
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "603bbaaae2c67446fe3b75cc7b7a537bd91e508fefb0f7f0b0b4a3af58dd0ca7",
+      "runId": "146dcd48-4c71-4ccf-9e51-2049bfb2a270",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.016277000002447
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "ce2f22325e87a01bda85d1877506263745f9b9703e3fbe4a85869fabb80a281b",
+      "runId": "df7cc324-55ed-4a31-a86c-6f7e9f5c89f8",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.789994000006118
+    },
+    {
+      "key": "base/gpt-6.2-sol-xhigh/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "56307f04e745c3b97ede164bd62032ee5d583caadbcebc84e7e06ff7a9c0bacc",
+      "runId": "80379903-9593-4ff7-b94f-7aa142cc774d",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.440172000002349
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/gasket-a/1",
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "receipt": "b7b8d08f22b28c068b340871e0397989d340a989487a8ae39fa5e30693088879",
+      "runId": "a9c6f5f7-1780-422f-ab22-48c936bbac77",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.148016000000098
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/gasket-b/1",
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "receipt": "ddaa2f88159223a0cd847f5fdbaed7b4758814d99a9fcb74c0f702f4ec008e86",
+      "runId": "76330fb4-cf00-4239-b818-39b6051f4026",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.231886000000486
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/valve-a/1",
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "receipt": "21325cc621a24ab8205c1fef794a1ce2ebb4797c3e88ee2f664b95cad15306d3",
+      "runId": "0d66bffe-31e9-40bc-9ddc-318346858470",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.5344310000000405
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/valve-b/1",
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "receipt": "eed3dbf6adca00df7346a326375c7c0871051f456c9a7af23b23e9c9c57f9c55",
+      "runId": "89990e0f-96ff-4591-8e07-806abefe9228",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.707606999998461
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/mill-a/1",
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "receipt": "672e8cb4b91f232092822db43ee7ef9902ef014ddb1d135d025bf76fea26a4d8",
+      "runId": "31f6de72-0f1d-4183-b39d-feca8f712361",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.036596000001737
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/mill-b/1",
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "receipt": "254cf5c38a3838d86b410f2fc37a86736293672ed2bb7d8346e198871591893d",
+      "runId": "02fbc197-3992-4aea-9bc2-7d84dda21eae",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 13.456303999999363
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/log-a/1",
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "receipt": "8c7eaa50a405a3430751527b43377bbaf862926cc63d65d3b9c146637f066ed2",
+      "runId": "7db2e6ee-7a7b-4dff-bdc6-6a06a047c919",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 12.738732000001619
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/log-b/1",
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "receipt": "1bec3b60953968afb69b98ec01c200028f2a34af1201c024ab2ad1be4f63c7a0",
+      "runId": "0d3b1690-49a6-4dfd-93e2-5a164bbd34fc",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.712612999999692
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/coil-a/1",
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "receipt": "fda17928d84847204e0658e3ef6cb2f8415ac1a4079e3b1ed608d6c253c554ba",
+      "runId": "bb80702b-c0da-4e4e-b364-130b28de50c5",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 6.457070999997086
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/coil-b/1",
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "receipt": "4e43e0ee279d0e3d44dc44a370e920b0e9dc439e4497f9c5594356202268168d",
+      "runId": "cb2749ab-ec65-491f-9b3d-5432bbe1676b",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.65425200000027
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/tray-a/1",
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "receipt": "715c5251f30125aa3c76e37d589cb8791d4ed221125809dcd0570dadd0244509",
+      "runId": "63070e17-0e05-4f05-8314-5065d084f1d3",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 7.44399099999282
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/tray-b/1",
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "receipt": "195fbe3b3c488654c74fc52319a2dffe1333c3d404e55baffaba2f628d61b6e8",
+      "runId": "3bc41be5-2327-47e9-95da-73de1a74b00e",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 9.00196600000345
+    },
+    {
+      "key": "base/gpt-6.2-sol-max/tray-empty/1",
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "receipt": "4f9505b323b6febd81d5d211ddf6e1b4d62693f6c4e62406c5b8b97035b472fb",
+      "runId": "ad297b7e-4446-4295-93a3-9abe9a115a21",
+      "checkVersion": "unavailable:Configured check folder or module unavailable",
+      "workerStatus": "incomplete",
+      "installHttp": 404,
+      "diagnostics": [
+        "Configured check folder or module unavailable"
+      ],
+      "savedAttempts": 1,
+      "investigations": 0,
+      "observedRoute": null,
+      "quality": null,
+      "status": "skill-unavailable",
+      "tokens": null,
+      "elapsedMs": 8.161375000003318
+    }
+  ]
+}

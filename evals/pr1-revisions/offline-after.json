@@ -1,0 +1,17 @@
+{
+  "build": "1ab9c747821bde33b8d8bcbe4eb64b77749bc8d5",
+  "casesAndScorer": "afa2ba3ff4280fe5b73064a27c3780b95fea9a8d",
+  "firstPassingImplementation": "7d6c80a34b5328115b457908f809e5c7b427e19d",
+  "command": "PI_OFFLINE=1 node --test tests/offline-skill-settings.test.ts",
+  "settings": "Linux x64, Node 24.22.2, Git 2.43.0; disposable local Git upstream + isolated scripted Pi loopback",
+  "profileApplicability": "Shared for all 16 selections in ../no-ai-slop/freeze.json; no Codex model/effort requested or observed",
+  "tokenUsage": null,
+  "cases": [
+    {"case":"disable","pass":true,"ms":7954.127489,"firstGreenMs":1629.362255,"actual":"Unavailable receipt, no active review or further skill requests; old receipt intact across restart."},
+    {"case":"narrow","pass":true,"ms":8888.764556,"firstGreenMs":980.960174,"actual":"Only docs/setup.md listed and read at the retained revision; prior observation unchanged."},
+    {"case":"repin","pass":true,"ms":8311.095289,"firstGreenMs":2202.197561,"actual":"Restored a7ea82b3a1bacbe56c04e9965b79d869cc47b20a, reused original run with one attempt and no further calls."},
+    {"case":"restart","pass":true,"ms":9371.764056,"firstGreenMs":1130.0938,"actual":"Cold request reused the persisted narrowed check and old run."},
+    {"case":"online","pass":true,"ms":7133.099149,"firstGreenMs":1393.515747,"actual":"Advanced HEAD, no diagnostic, old receipt intact."},
+    {"case":"no-head","pass":true,"ms":5941.335906,"firstGreenMs":925.538082,"actual":"Still no HEAD or current job; activation rejected."}
+  ]
+}

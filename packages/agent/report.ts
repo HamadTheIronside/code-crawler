@@ -1,5 +1,6 @@
 import { arr, compile, int, num, obj, opt, str, type Static } from "@earendil-works/pi-schema";
 import type { Inspection, Snapshot } from "../plugin-api/index.ts";
+import { skillFactKey, skillPassage } from "./skill-identity.ts";
 
 const text = str({ minLength: 1 });
 const evidence = arr(obj({
@@ -46,30 +47,34 @@ export function sourceLines(text: string) {
   return text === "" ? [] : text.replace(/\n$/, "").split("\n");
 }
 
-export function inspection(value: unknown, snapshot: Snapshot, examined: Set<string>): Inspection {
+function groundedSpans(spans: Static<typeof evidence>, snapshot: Snapshot, requireRead: (path: string) => void) {
+  return spans.map(c => {
+    requireRead(c.path);
+    const lines = sourceLines(snapshot.read(c.path));
+    if (c.end < c.start || c.end > lines.length)
+      throw new Error(`Invalid range ${c.start}-${c.end} in ${c.path} (${lines.length} lines)`);
+    return { ...c, revision: snapshot.revision, excerpt: lines.slice(c.start - 1, c.end).join("\n") };
+  });
+}
+
+export function inspection(value: unknown, snapshot: Snapshot, examined: Set<string>, check = "pi-review"): Inspection {
   const report = strictReport(value);
   function requireRead(path: string) {
     if (!examined.has(path)) throw new Error(`Read ${path} with read_source before submitting it as evidence`);
-  }
-  function ground(spans: Static<typeof evidence>) {
-    return spans.map(c => {
-      requireRead(c.path);
-      const lines = sourceLines(snapshot.read(c.path));
-      if (c.end < c.start || c.end > lines.length)
-        throw new Error(`Invalid range ${c.start}-${c.end} in ${c.path} (${lines.length} lines)`);
-      return { ...c, revision: snapshot.revision, excerpt: lines.slice(c.start - 1, c.end).join("\n") };
-    });
   }
   if (!examined.size) throw new Error("Read committed source before submitting a review, even with no findings");
   const keys = new Set<string>();
   const findings = report.findings.map(f => {
     requireRead(f.claim.subject.path);
-    if (keys.has(f.key)) throw new Error(`Duplicate finding key: ${f.key}`);
-    keys.add(f.key);
-    return { ...f, key: `pi-review:${f.key}`, evidence: ground(f.evidence) };
+    const evidence = groundedSpans(f.evidence, snapshot, requireRead);
+    const key = check === "pi-review" ? `${check}:${f.key}`
+      : skillFactKey(check, skillPassage(snapshot, f.claim, evidence), f.claim, evidence);
+    if (keys.has(key)) throw new Error(`Duplicate finding: ${f.key}`);
+    keys.add(key);
+    return { ...f, key, evidence };
   });
   const interpretations = report.interpretations?.map(i => ({
-    ...i, basis: "pi" as const, status: "Verified" as const, evidence: ground(i.evidence),
+    ...i, basis: "pi" as const, status: "Verified" as const, evidence: groundedSpans(i.evidence, snapshot, requireRead),
   }));
   return { status: "completed", findings, interpretations, diagnostics: report.diagnostics,
     examined: [...examined].map(path => ({ path, detail: "Read committed source" })) };

@@ -24,7 +24,7 @@ export function usageReader(db: DatabaseSync, state: string) {
   const receipts = db.prepare(`SELECT json_object('id',id,'repo',repo,
     'revision',record->'$.revision','check',record->'$.check','checkVersion',record->'$.checkVersion',
     'status',record->'$.status','executionFailed',record->'$.executionFailed','startedAt',record->'$.startedAt',
-    'elapsedMs',record->'$.elapsedMs','agent',record->'$.agent') AS summary
+    'elapsedMs',record->'$.elapsedMs','agent',record->'$.agent','skill',record->'$.skill') AS summary
     FROM runs WHERE repo=? ORDER BY rowid`);
   return (repo: string, from: string | null, to: string | null): UsageReport => {
     const report: UsageReport = { repo, from, to, undated: 0, datedBySubmission: 0, investigations: 0,
@@ -35,8 +35,8 @@ export function usageReader(db: DatabaseSync, state: string) {
     const providerCost = metric();
     for (const row of receipts.iterate(repo)) {
       const run: Receipt = JSON.parse(String(row.summary));
-      const pi = run.check === "pi-review";
-      const investigation = JSON.stringify([run.revision, run.checkVersion]);
+      const pi = run.check === "pi-review" || !!run.skill;
+      const investigation = JSON.stringify([run.check, run.revision, run.checkVersion]);
       let start = run.startedAt;
       let bySubmission = false;
       if (pi) {

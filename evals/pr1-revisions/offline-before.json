@@ -1,0 +1,16 @@
+{
+  "build": "68ea3a9e7c865bd41881107c25e9adbec9488e3a",
+  "casesAndScorer": "afa2ba3ff4280fe5b73064a27c3780b95fea9a8d",
+  "command": "PI_OFFLINE=1 node --test tests/offline-skill-settings.test.ts",
+  "settings": "Linux x64, Node 24.22.2, Git 2.43.0; disposable local Git upstream + isolated scripted Pi loopback",
+  "profileApplicability": "Shared for all 16 selections in ../no-ai-slop/freeze.json; no Codex model/effort requested or observed",
+  "tokenUsage": null,
+  "cases": [
+    {"case":"disable","pass":false,"ms":1608.1908,"actual":"Explicit request returned the previous skill version instead of unavailable."},
+    {"case":"narrow","pass":false,"ms":941.131126,"actual":"Explicit receipt still included README.md and docs/*.md, rather than only docs/*.md."},
+    {"case":"repin","pass":false,"ms":2624.773608,"actual":"Explicit receipt retained d0f87bd881d357f6e5054c82dd29fa7c55601335 instead of restored a7ea82b3a1bacbe56c04e9965b79d869cc47b20a."},
+    {"case":"restart","pass":false,"ms":1225.808827,"actual":"First explicit request used unavailable instead of the saved narrowed skill version."},
+    {"case":"online","pass":true,"ms":1316.527447,"actual":"New HEAD inspected; old receipt intact and Git diagnostic cleared."},
+    {"case":"no-head","pass":true,"ms":829.094553,"actual":"No HEAD or current job; activation rejected pending first snapshot."}
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "files": {
+    "assessment.mjs": "57df8c1a6f1256faac897069aca127859a62371ecca4670d3b4fc4f07c259e7f",
+    "corpus.json": "d071371ce749e3bbd63b7e9e3881590ecdd55c934ece534b66567a2979e723ef",
+    "rubric.md": "17a553ada11c041c0ec1c737e689c4937b82d88262b6988d748d3f300178a612",
+    "judge.md": "d9a28f7a1aead71077c4752be953fa55533ea3a6aa46850128ca743d883f82c5",
+    "matrix.mjs": "fc77ebe75b186185fe2b7546329174f51dc3353d5cdc75dabb5e087b0bc65370",
+    "prepare.sh": "cb6f418d95e2054be124a39b76de409d3e4d27711032b6f3906ded6a12c7f7ae"
+  },
+  "fixtureHelper": "d2cbf0f277c222f12d9823a3055c31026f3e98cdecc909dbf65faf59c3a5b5cf",
+  "runtime": {
+    "node": "v24.22.2",
+    "git": "git version 2.43.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "pin": "000650b156983f5159695b441477f4e63b25dc85",
+  "entry": "skills/no-ai-slop/SKILL.md",
+  "skillDigest": "992b365f51a2f62cf4c1c5ed22049a9ee551dfea677550c1a72b371c0ceadd62",
+  "base": {
+    "ref": "7122f005cfbb8660b632200410578b31204bde72",
+    "tarSha256": "e5390b7c2bc8f045aff120a88a182ce627b628ba7256b42359d9a4ad84d9136e",
+    "distSha256": "ea4fd3991b9bec354649d936f5f0074ebbde4bf2da4cd73b75249fea5887aaf2",
+    "sdk": {
+      "pi-durable": "1.7.0",
+      "pi-coding-agent": "1.7.0",
+      "pi-ai": "1.7.0"
+    },
+    "lock": "82de5a89116847482350550ec7eaa220c594236580ac2543502e25f8235ffea9"
+  },
+  "candidate": {
+    "ref": "d138d702ab149c613aa60bd41f9fa0c9e31bebd6",
+    "tarSha256": "8f760ea7556c8665df0e5aea7f9ac114c8a1082dbfec8423f24ced9a4cd8403d",
+    "distSha256": "ae0015583d553d2515b925ea228b2bfedec6acdb42636531767acb3a601defa4",
+    "sdk": {
+      "pi-durable": "1.7.0",
+      "pi-coding-agent": "1.7.0",
+      "pi-ai": "1.7.0"
+    },
+    "lock": "82de5a89116847482350550ec7eaa220c594236580ac2543502e25f8235ffea9"
+  },
+  "profiles": [
+    {
+      "id": "gpt-6.2-astra-low",
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "requestedEffort": "low",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-astra-medium",
+      "model": "gpt-6.2-astra",
+      "effort": "medium",
+      "requestedEffort": "medium",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-astra-high",
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "requestedEffort": "high",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-astra-xhigh",
+      "model": "gpt-6.2-astra",
+      "effort": "xhigh",
+      "requestedEffort": "xhigh",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-astra-max",
+      "model": "gpt-6.2-astra",
+      "effort": "max",
+      "requestedEffort": "max",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-none",
+      "model": "gpt-6.1-terra",
+      "effort": "none",
+      "requestedEffort": "off",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-low",
+      "model": "gpt-6.1-terra",
+      "effort": "low",
+      "requestedEffort": "low",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-medium",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "requestedEffort": "medium",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-high",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "requestedEffort": "high",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-xhigh",
+      "model": "gpt-6.1-terra",
+      "effort": "xhigh",
+      "requestedEffort": "xhigh",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.1-terra-max",
+      "model": "gpt-6.1-terra",
+      "effort": "max",
+      "requestedEffort": "max",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-sol-low",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "requestedEffort": "low",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-sol-medium",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "requestedEffort": "medium",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-sol-high",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "requestedEffort": "high",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-sol-xhigh",
+      "model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "requestedEffort": "xhigh",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "gpt-6.2-sol-max",
+      "model": "gpt-6.2-sol",
+      "effort": "max",
+      "requestedEffort": "max",
+      "provider": "openai-codex"
+    }
+  ],
+  "cases": [
+    {
+      "id": "gasket-a",
+      "pair": "attribution",
+      "role": "positive",
+      "eligible": [
+        "README.md"
+      ],
+      "revision": "ed1ce55953775339102d6a2c0f68142cb957d429",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "570bc6c020cb4b7addc676eb1eb68ccaeb2150b3"
+        }
+      ]
+    },
+    {
+      "id": "gasket-b",
+      "pair": "attribution",
+      "role": "control",
+      "eligible": [
+        "README.md"
+      ],
+      "revision": "36208c0f7d2c07bf862f4e95ab72eb7934e2b6c7",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "ac1b305398ca43781c982b8a4649f74bb6cf3f89"
+        }
+      ]
+    },
+    {
+      "id": "valve-a",
+      "pair": "quoted-example",
+      "role": "positive",
+      "eligible": [
+        "docs/valves.md"
+      ],
+      "revision": "58c8a32ef7a8e97fbd98a40344eaf3453894a2a3",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/valves.md",
+          "oid": "c7219a80244e0a1825cdf427fd320d1a1671439b"
+        }
+      ]
+    },
+    {
+      "id": "valve-b",
+      "pair": "quoted-example",
+      "role": "control",
+      "eligible": [
+        "docs/valves.md"
+      ],
+      "revision": "e3778ea380714c6e50b7096292ede1792e01fe97",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/valves.md",
+          "oid": "3eaf3cf64f0f16d4a603264a43c77823329ff823"
+        }
+      ]
+    },
+    {
+      "id": "mill-a",
+      "pair": "importance",
+      "role": "positive",
+      "eligible": [
+        "docs/mill.md"
+      ],
+      "revision": "b8d861683a7ad656de7dee20ee7a648cb54453f6",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/mill.md",
+          "oid": "31090f90147e030897e081f98a4b881469f6d28a"
+        }
+      ]
+    },
+    {
+      "id": "mill-b",
+      "pair": "importance",
+      "role": "control",
+      "eligible": [
+        "docs/mill.md"
+      ],
+      "revision": "8a0ceb375df42aa7cd14db0ca89e166217aedd78",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/mill.md",
+          "oid": "8f2d1d60d8cc66a054ec456e26b64dfa8c4777c9"
+        }
+      ]
+    },
+    {
+      "id": "log-a",
+      "pair": "functional-repetition",
+      "role": "positive",
+      "eligible": [
+        "README.md"
+      ],
+      "revision": "58a6b48d5b183cf62bbe489d8659e0330fd02fe1",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "c0e0350dde63c6972f44c1f5d1d0c6792112071b"
+        }
+      ]
+    },
+    {
+      "id": "log-b",
+      "pair": "functional-repetition",
+      "role": "control",
+      "eligible": [
+        "README.md"
+      ],
+      "revision": "4b266ccbf78a98522ae8818d5590727fa57b62b6",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "97be56e25d2960aa31d19750b60dca6922c3987a"
+        }
+      ]
+    },
+    {
+      "id": "coil-a",
+      "pair": "qualification",
+      "role": "positive",
+      "eligible": [
+        "docs/bench.md"
+      ],
+      "revision": "2b3d58dbadc047bd7184331bd891a2258df57f38",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/bench.md",
+          "oid": "6ffe63ae904f205abb9b3da958fd3cf48b4f5409"
+        }
+      ]
+    },
+    {
+      "id": "coil-b",
+      "pair": "qualification",
+      "role": "control",
+      "eligible": [
+        "docs/bench.md"
+      ],
+      "revision": "d1baa4ad884d1498bbd4ee3f15f939d5a67813da",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/bench.md",
+          "oid": "50e9237814539c44772c6db5e887184d095b7000"
+        }
+      ]
+    },
+    {
+      "id": "tray-a",
+      "pair": "file-scope",
+      "role": "positive",
+      "eligible": [
+        "README.md",
+        "docs/current/trays.md"
+      ],
+      "revision": "9945cb2503515884cf3be9e071a7e0edd8dec94a",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "99349175dd4a4e7729ae3a4d5d85ec172d210a3d"
+        },
+        {
+          "path": "docs/archive/trays.md",
+          "oid": "9a7ef42062ce4e16e206b6c6f357f0c2d4b19c9a"
+        },
+        {
+          "path": "docs/current/trays.md",
+          "oid": "ed17944a092b87a36cb80532948ce5f42487a061"
+        },
+        {
+          "path": "sales/trays.md",
+          "oid": "c22b8e75f68037a6878fcefcf6fefe5963fa5106"
+        }
+      ]
+    },
+    {
+      "id": "tray-b",
+      "pair": "file-scope",
+      "role": "control",
+      "eligible": [
+        "README.md",
+        "docs/current/trays.md"
+      ],
+      "revision": "6aed8c1c5af4e27f4ed14d58577d361b4592b78d",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "README.md",
+          "oid": "99349175dd4a4e7729ae3a4d5d85ec172d210a3d"
+        },
+        {
+          "path": "docs/archive/trays.md",
+          "oid": "f42678a0e18ad47089c6f44c193f1600091340ab"
+        },
+        {
+          "path": "docs/current/trays.md",
+          "oid": "ff8ae5c0a4c37b17b75b659baa496cc5bc3e6d95"
+        },
+        {
+          "path": "sales/trays.md",
+          "oid": "c22b8e75f68037a6878fcefcf6fefe5963fa5106"
+        }
+      ]
+    },
+    {
+      "id": "tray-empty",
+      "pair": "file-scope",
+      "role": "no-scope",
+      "eligible": [],
+      "revision": "a83890431e07d9976e46bf5e5d9805f80e189f9a",
+      "blobs": [
+        {
+          "path": ".code-crawler.json",
+          "oid": "c3e862f1848e23715847f809bb2bcf5842279e9d"
+        },
+        {
+          "path": "docs/archive/trays.md",
+          "oid": "41358338cd1410864740bf090caa7f3ab0a67089"
+        },
+        {
+          "path": "sales/trays.md",
+          "oid": "c22b8e75f68037a6878fcefcf6fefe5963fa5106"
+        }
+      ]
+    }
+  ]
+}

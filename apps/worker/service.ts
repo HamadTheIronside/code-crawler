@@ -13,6 +13,7 @@ import { editTag, listIssues } from "../../packages/core/issues.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { serveWeb } from "./web.ts";
+import { skillRequest } from "./skills.ts";
 
 class RequestError extends Error {
   status: number;
@@ -32,6 +33,7 @@ async function body(req: IncomingMessage) {
 
 export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
   const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
+  const reserved = new Set([...configured.map(c => c.id), "pi-review", "package-releases", "repo-config", "operator-config"]);
   const db = openStore(database);
   const usage = usageReader(db, dirname(database));
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
@@ -48,6 +50,10 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
       const url = new URL(req.url!, `http://${host}`);
+      if (/^\/v1\/(?:skills|skill-checks|skill-validation)(?:\/|$)/.test(url.pathname)) {
+        try { return send(200, await skillRequest(db, dirname(database), monitor, reserved, url, req.method!, () => body(req), closing.signal)); }
+        catch (e) { throw e instanceof RequestError ? e : new RequestError(400, (e as Error).message); }
+      }
       if (req.method === "GET" && !url.pathname.startsWith("/v1/") && await serveWeb(url.pathname, res)) return;
       if (req.method === "GET" && url.pathname === "/v1/usage") {
         const query = url.searchParams;
@@ -151,6 +157,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
+        await monitor.readyForInspection(repo);
         let revision = "";
         try {
           const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);

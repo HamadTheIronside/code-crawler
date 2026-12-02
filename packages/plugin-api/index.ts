@@ -1,5 +1,5 @@
 import type { CheckRun, Finding } from "../protocol/client.ts";
-import type { Interpretation, Relationship } from "../protocol/client.ts";
+import type { Interpretation, Relationship, SkillReceipt } from "../protocol/client.ts";
 export type { CheckRun, Citation, Finding } from "../protocol/client.ts";
 
 export interface Snapshot {
@@ -8,7 +8,7 @@ export interface Snapshot {
   read(path: string): string;
 }
 
-export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics" | "agent" | "executionFailed"> {
+export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics" | "agent" | "executionFailed" | "eligibleFiles"> {
   findings: Finding[];
   interpretations?: Interpretation[];
   tests?: ReturnTest[];
@@ -22,6 +22,8 @@ export interface Check {
   id: string;
   version: string;
   model?: string;
+  skill?: SkillReceipt;
+  runtime?: "pi";
   triggers: readonly string[];
   inspect(snapshot: Snapshot, input?: { repo: string; retryOf?: string; relationships?: () => Relationship[] }): Inspection | Promise<Inspection>;
 }

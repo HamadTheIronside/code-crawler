@@ -10,6 +10,7 @@ import { firefox } from "playwright";
 import { parse } from "yaml";
 import { startWorker } from "../apps/worker/service.ts";
 import { prepareFixture } from "../evals/fixture.ts";
+import { git } from "../packages/git/snapshot.ts";
 import type { Check } from "../packages/plugin-api/index.ts";
 import type * as WorkerClient from "../packages/protocol/client.ts";
 import { activateStartup } from "./native-startup.ts";
@@ -162,6 +163,60 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       const realIssues = await (await fetch(started[0].url + "/v1/issues?repo=" + installedWatches[0].repo)).json();
       assert.ok(realIssues.some((i: { finding: { claim: { kind: string }; evidence: {revision: string}[] } }) =>
         i.finding.claim.kind === "stale-comment" && i.finding.evidence.every(c => c.revision === fixture.revision)));
+      const skill = prepareFixture("evals/skills/acronym");
+      try {
+        const { stdout } = await installed(["install-skill", "--id", "glossary", "--source", skill.directory,
+          "--ref", "HEAD", "--entry", "SKILL.md"], env);
+        assert.equal(JSON.parse(stdout).pin, skill.revision);
+        const params = ["--repo", installedWatches[0].repo, "--check", "manual-docs", "--skill", "installed:glossary",
+          "--task", "Find unexplained acronyms.", "--include", '["manuals/**/*.md"]'];
+        const preview = JSON.parse((await installed(["validate-skill-check", ...params], env)).stdout);
+        assert.deepEqual([preview.revision, preview.eligibleFiles], [fixture.revision, 0]);
+        await installed(["enable-skill-check", ...params], env);
+        await installedPage.getByRole("button", { name: "Settings", exact: true }).click();
+        await installedPage.getByRole("button", { name: "manual-docs · completed", exact: true }).click();
+        await installedPage.getByText("installed:glossary · 0 of 0 scoped files read", { exact: true }).waitFor();
+        const catalog = async () => JSON.parse((await installed(["list-installed-skills"], env)).stdout)[0];
+        const original = await catalog();
+        await installedPage.getByText(original.digest, { exact: true }).waitFor();
+        await installedPage.getByText(skill.revision, { exact: true }).waitFor();
+        writeFileSync(join(skill.directory, "SKILL.md"), "# Glossary\nCheck first uses in instructions.\n");
+        git(skill.directory, ["add", "SKILL.md"]);
+        git(skill.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Revise instructions"]);
+        const updatedPin = git(skill.directory, ["rev-parse", "HEAD"]).trim();
+        await installedPage.getByText("Install or update a Git skill", { exact: true }).click();
+        await installedPage.getByRole("button", { name: "Update glossary" }).click();
+        await installedPage.getByRole("button", { name: "Apply selected pin" }).click();
+        await installedPage.getByText(`glossary installed at ${updatedPin.slice(0, 9)}.`, { exact: true }).waitFor();
+        assert.equal((await catalog()).pin, updatedPin);
+        await installedPage.getByRole("button", { name: `Restore ${skill.revision.slice(0, 9)}` }).click();
+        await installedPage.getByRole("button", { name: "Apply selected pin" }).click();
+        await installedPage.getByText(`glossary installed at ${skill.revision.slice(0, 9)}.`, { exact: true }).waitFor();
+        assert.equal((await catalog()).pin, skill.revision);
+        await installedPage.getByText("Manage checks for this watch", { exact: true }).click();
+        await installedPage.getByRole("button", { name: "Edit manual-docs" }).click();
+        assert.equal(await installedPage.getByLabel("Include paths (one glob per line)", { exact: true }).inputValue(), "manuals/**/*.md");
+        await installedPage.getByRole("button", { name: "Preview scope" }).click();
+        await installedPage.getByText(/0 matching files at .*No model was run/).waitFor();
+        const browserCheck = "browser-docs";
+        const saved = async () => JSON.parse((await installed(["list-skill-checks", "--repo", installedWatches[0].repo], env)).stdout);
+        await installedPage.getByLabel("Check ID", { exact: true }).fill(browserCheck);
+        await installedPage.getByLabel("Exclude paths (optional, one glob per line)", { exact: true }).fill("manuals/archive/**");
+        await installedPage.getByRole("button", { name: "Enable check", exact: true }).click();
+        await installedPage.getByText("browser-docs enabled on this watch.", { exact: true }).waitFor();
+        assert.deepEqual((await saved())[browserCheck], { skill: "installed:glossary", task: "Find unexplained acronyms.",
+          include: ["manuals/**/*.md"], exclude: ["manuals/archive/**"] });
+        await installedPage.getByRole("button", { name: "Edit browser-docs" }).click();
+        await installedPage.getByLabel("Review task", { exact: true }).fill("Check first uses in the manual.");
+        await installedPage.getByRole("button", { name: "Save check", exact: true }).click();
+        await installedPage.getByText("browser-docs enabled on this watch.", { exact: true }).waitFor();
+        assert.equal((await saved())[browserCheck].task, "Check first uses in the manual.");
+        await installedPage.getByRole("button", { name: "Disable browser-docs" }).click();
+        await installedPage.getByText("browser-docs disabled. Saved findings remain available.", { exact: true }).waitFor();
+        assert.ok(!Object.hasOwn(await saved(), browserCheck));
+        await installedPage.setViewportSize({ width: 360, height: 800 });
+        assert.ok(await installedPage.evaluate(() => window.document.documentElement.scrollWidth <= innerWidth));
+      } finally { skill.close(); }
       await installedPage.close();
       t.diagnostic("Installed web page and revision-grounded issue verified");
     } finally { await lifecycle("stop"); }
@@ -194,6 +249,8 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       assert.notEqual(restarted.pid, started[0].pid);
       const [watch] = await (await fetch(restarted.url + "/v1/watches")).json();
       assert.equal(watch.head, fixture.revision);
+      const restored = JSON.parse((await installed(["list-skill-checks", "--repo", watch.repo], env)).stdout);
+      assert.equal(restored["manual-docs"].skill, "installed:glossary");
       console.log(JSON.stringify({ detachedPid: started[0].pid, secondStartPid: started[1].pid, restartedPid: restarted.pid,
         restoredRevision: watch.head }));
     } finally { await lifecycle("stop"); }
