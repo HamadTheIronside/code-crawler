@@ -15,6 +15,8 @@ const order = ['none','low','medium','high','xhigh','max'];
 const names = {'gpt-6.2-astra':'Astra', 'gpt-6.1-terra':'Terra', 'gpt-6.2-sol':'Sol'};
 const rows = order.flatMap(e => Object.keys(names).flatMap(model => profiles.filter(p => p.effort === e && p.model === model)));
 const reportCount = p => p.trials.reduce((n, t) => n + t.findings, 0);
+const quadrant = blocks.find(block => block.includes('\nquadrantChart\n')) ?? '';
+const bars = blocks.find(block => block.includes('\nxychart-beta horizontal\n'));
 
 test('frozen control: 413 accepted entries across 544 unique completed first inspections', () => {
   assert.equal(rows.length, 16);
@@ -26,22 +28,47 @@ test('frozen control: 413 accepted entries across 544 unique completed first ins
   assert.equal(rows.reduce((n, p) => n + reportCount(p), 0), 413);
 });
 
-test('one visible combined chart, with a single linear axis for accepted reports', () => {
+test('default-visible quadrant overview precedes the exact-value chart, with a key and honest scales', () => {
   const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
-  assert.equal([...visible.matchAll(/```mermaid\n/g)].length, 1);
-  assert.equal(blocks.length, 1);
-  assert.match(blocks[0], /xychart-beta horizontal\n/);
-  assert.match(blocks[0], /y-axis "Accepted reports" 0 --> 37\n/);
-  assert.match(blocks[0], /showDataLabel: true/);
-  assert.equal(blocks[0].match(/^\s+(bar|line) \[/gm).length, 1);
-  assert.equal(JSON.parse(blocks[0].match(/x-axis (\[.*\])/)[1]).length, rows.length);
-  assert.equal(JSON.parse(blocks[0].match(/bar (\[.*\])/)[1]).length, rows.length);
+  assert.deepEqual([...visible.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map(m => m[1]), [quadrant, bars]);
+  assert.equal(blocks.length, 2);
+  assert.match(visible, /### Quadrant plot\n/);
+  assert.match(visible, /0–75 seconds/);
+  assert.match(visible, /0–17 seeded bugs/);
+  assert.match(visible, /37\.5 seconds and 8\.5 bugs/);
+  for (const [prefix, model] of [['A','Astra 6.2'],['T','Terra 6.1'],['S','Sol 6.2']]) {
+    assert.ok(visible.includes(`${prefix} = ${model}`));
+  }
+  order.forEach((effort, i) => assert.ok(visible.includes(`${i} = ${effort}`)));
+  assert.ok(visible.includes('overlap') && visible.includes('#exact-values'));
+  assert.equal(quadrant.match(/: \[[^\]]+\] radius: \d+/g).length, rows.length);
+  const config = Object.fromEntries([...quadrant.matchAll(/^    (\w+): (\d+)$/gm)].map(([, key, n]) => [key, Number(n)]));
+  const plotWidth = config.chartWidth - 2*config.quadrantPadding - config.yAxisLabelFontSize - 2*config.yAxisLabelPadding;
+  const plotHeight = config.chartHeight - 2*config.quadrantPadding - config.xAxisLabelFontSize - 2*config.xAxisLabelPadding - config.titleFontSize - 2*config.titlePadding;
+  assert.ok(plotWidth > 0 && plotWidth === plotHeight, 'square normalized plotting area');
+});
+
+test('exact-value companion retains one linear axis for accepted reports', () => {
+  assert.match(bars, /y-axis "Accepted reports" 0 --> 37\n/);
+  assert.match(bars, /showDataLabel: true/);
+  assert.equal(bars.match(/^\s+(bar|line) \[/gm).length,1);
+  assert.equal(JSON.parse(bars.match(/x-axis (\[.*\])/)[1]).length, rows.length);
+  assert.equal(JSON.parse(bars.match(/bar (\[.*\])/)[1]).length, rows.length);
 });
 
 for (const [i, p] of rows.entries()) {
+  test(`quadrant: unshifted time and hits, area-scaled reports for ${p.model} ${p.effort}`, () => {
+    const id = names[p.model][0] + order.indexOf(p.effort);
+    const point = quadrant.match(new RegExp(`^    ${id}: \\[([\\d.]+), ([\\d.]+)\\] radius: (\\d+)$`, 'm'));
+    assert.ok(point, `missing ${id}`);
+    assert.ok(Math.abs(Number(point[1]) - p.summary.medianElapsedMs/75000) < 1e-12);
+    assert.ok(Math.abs(Number(point[2]) - p.summary.bugsDetected/17) < 1e-12);
+    assert.equal(Number(point[3]), Math.round(100*Math.sqrt(reportCount(p))));
+    assert.ok(Math.abs((Number(point[3])/100)**2 / reportCount(p) - 1) < 0.0025);
+  });
   test(`combined chart: ${p.model} ${p.effort} reports, detected fraction and median seconds`, () => {
-    const labels = JSON.parse(blocks[0].match(/x-axis (\[.*\])/)[1]);
-    const counts = JSON.parse(blocks[0].match(/bar (\[.*\])/)[1]);
+    const labels = JSON.parse(bars.match(/x-axis (\[.*\])/)[1]);
+    const counts = JSON.parse(bars.match(/bar (\[.*\])/)[1]);
     const s = p.summary;
     assert.equal(labels[i], `${p.effort} ${names[p.model]} · ${s.bugsDetected}/${s.bugsEvaluated} · ${Number((s.medianElapsedMs / 1000).toFixed(2))}s`);
     assert.equal(counts[i], reportCount(p));
