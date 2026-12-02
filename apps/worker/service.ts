@@ -33,12 +33,12 @@ async function body(req: IncomingMessage) {
 
 export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
   const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
+  const reserved = new Set([...configured.map(c => c.id), "pi-review", "package-releases", "repo-config", "operator-config"]);
   const db = openStore(database);
   const usage = usageReader(db, dirname(database));
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const instance = randomUUID();
   const closing = new AbortController();
-  const reserved = new Set([...configured.map(c => c.id), "pi-review", "package-releases", "repo-config", "operator-config"]);
   const cursor = () => `${instance}:${db.prepare("SELECT total_changes() AS n").get()!.n}`;
   const server = createServer(async (req, res) => {
     const send = (status: number, value: unknown) => {

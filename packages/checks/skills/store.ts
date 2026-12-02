@@ -42,6 +42,7 @@ export async function installSkill(db: DatabaseSync, state: string, request: Ski
     finally { await rm(temp, { recursive: true, force: true }); }
     skillText(text);
   }
+  signal.throwIfAborted();
   db.exec("BEGIN IMMEDIATE");
   try {
     if (db.prepare("SELECT pin FROM installed_skills WHERE id=?").get(id)?.pin !== previous?.pin)
