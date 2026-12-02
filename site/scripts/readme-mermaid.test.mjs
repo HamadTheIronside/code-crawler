@@ -54,6 +54,17 @@ test('exact-value companion retains one linear axis for accepted reports', () =>
   assert.equal(JSON.parse(bars.match(/bar (\[.*\])/)[1]).length, rows.length);
 });
 
+test('all setting captions fit the 17–20 px desktop size without rescaling the quadrant or its axes', () => {
+  const config = Object.fromEntries([...quadrant.matchAll(/^    (\w+): (\d+)$/gm)].map(([, key, n]) => [key, Number(n)]));
+  assert.equal(config.chartWidth, 49400);
+  assert.equal(config.titleFontSize, 1800);
+  assert.equal(config.xAxisLabelFontSize, 1500);
+  assert.equal(config.yAxisLabelFontSize, 1500);
+  // The live GitHub frame at the 1280 px baseline viewport is 838 CSS pixels wide.
+  const captionPx = 838 * config.pointLabelFontSize / config.chartWidth;
+  assert.ok(captionPx >= 17 && captionPx <= 20, `projected caption size: ${captionPx.toFixed(2)} px`);
+});
+
 for (const [i, p] of rows.entries()) {
   test(`quadrant: direct name, model color, coordinates and area for ${p.model} ${p.effort}`, () => {
     const version = p.model.split('-')[1];
