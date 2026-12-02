@@ -8,6 +8,8 @@ branches stay local.
 [Documentation](https://hamadtheironside.github.io/code-crawler/docs/) ·
 [Read the guides in this checkout](site/src/content/docs/docs/README.md)
 
+Contributing a feature? [Baseline all selected profiles first, then develop each slice with TDD.](AGENTS.md)
+
 ## Run locally
 
 From the checkout, with Git and Node 24.15+ (24.x) or 26+:
