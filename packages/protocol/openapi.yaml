@@ -238,6 +238,7 @@ paths:
         - { name: repo, in: query, required: true, schema: { type: string } }
         - { name: revision, in: query, required: true, schema: { type: string } }
         - { name: path, in: query, required: true, schema: { type: string } }
+        - { name: maxBytes, in: query, description: Optional text preview budget; larger blobs return 413 and binary blobs return 415., schema: { type: integer, minimum: 1 } }
       responses:
         '200':
           description: Committed text with common credential fields redacted
@@ -250,6 +251,21 @@ paths:
                   path: { type: string }
                   revision: { type: string }
                   text: { type: string }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/source-diff:
+    get:
+      operationId: getSourceDiff
+      summary: Compare a recorded file with the observed commit's first parent
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: revision, in: query, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Git metadata, redacted regular-file content and unified hunk coordinates. A detail explains any omitted comparison.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceDiff' }
         default: { $ref: '#/components/responses/Error' }
   /v1/memory:
     get:
@@ -338,6 +354,33 @@ components:
             properties:
               error: { type: string }
   schemas:
+    DiffFile:
+      type: object
+      required: [path,mode]
+      properties:
+        path: { type: string }
+        mode: { type: string }
+        text: { type: string, description: Redacted blob with original line coordinates }
+    SourceDiff:
+      type: object
+      required: [path,revision,baseRevision,status,hunks]
+      properties:
+        path: { type: string }
+        revision: { type: string }
+        baseRevision: { type: string, nullable: true }
+        status: { type: string, enum: [added,deleted,renamed,modified,unchanged,no-parent,base-unavailable] }
+        before: { $ref: '#/components/schemas/DiffFile' }
+        after: { $ref: '#/components/schemas/DiffFile' }
+        detail: { type: string }
+        hunks:
+          type: array
+          items:
+            type: object
+            required: [oldStart,newStart,operations]
+            properties:
+              oldStart: { type: integer, minimum: 0 }
+              newStart: { type: integer, minimum: 0 }
+              operations: { type: string, description: 'One Git marker per hunk line: space for context, + for addition, - for deletion. Text comes from the corresponding redacted side.' }
     Issue:
       type: object
       required: [id,repo,check,lastRun,lastSeen,status,correctedAt,resolutionEvidence,finding]

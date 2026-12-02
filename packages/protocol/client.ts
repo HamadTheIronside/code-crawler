@@ -5,6 +5,47 @@
  * Local worker protocol. All source references identify committed content.
  * OpenAPI spec version: 1.0.0
  */
+export interface DiffFile {
+  path: string;
+  mode: string;
+  /** Redacted blob with original line coordinates */
+  text?: string;
+}
+
+export type SourceDiffStatus = typeof SourceDiffStatus[keyof typeof SourceDiffStatus];
+
+
+export const SourceDiffStatus = {
+  added: 'added',
+  deleted: 'deleted',
+  renamed: 'renamed',
+  modified: 'modified',
+  unchanged: 'unchanged',
+  'no-parent': 'no-parent',
+  'base-unavailable': 'base-unavailable',
+} as const;
+
+export type SourceDiffHunksItem = {
+  /** @minimum 0 */
+  oldStart: number;
+  /** @minimum 0 */
+  newStart: number;
+  /** One Git marker per hunk line: space for context, + for addition, - for deletion. Text comes from the corresponding redacted side. */
+  operations: string;
+};
+
+export interface SourceDiff {
+  path: string;
+  revision: string;
+  /** @nullable */
+  baseRevision: string | null;
+  status: SourceDiffStatus;
+  before?: DiffFile;
+  after?: DiffFile;
+  detail?: string;
+  hunks: SourceDiffHunksItem[];
+}
+
 export type IssueStatus = typeof IssueStatus[keyof typeof IssueStatus];
 
 
@@ -354,12 +395,23 @@ export type GetSourceParams = {
   repo: string;
   revision: string;
   path: string;
+  /**
+   * Optional text preview budget; larger blobs return 413 and binary blobs return 415.
+   * @minimum 1
+   */
+  maxBytes?: number;
 };
 
 export type GetSource200 = {
   path: string;
   revision: string;
   text: string;
+};
+
+export type GetSourceDiffParams = {
+  repo: string;
+  revision: string;
+  path: string;
 };
 
 export type GetMemoryParams = {
@@ -1102,6 +1154,63 @@ export const getSource = async (params: GetSourceParams, options?: RequestInit):
 
   const data: getSourceResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getSourceResponse
+}
+
+
+
+export type getSourceDiffResponse200 = {
+  data: SourceDiff
+  status: 200
+}
+
+export type getSourceDiffResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getSourceDiffResponseSuccess = (getSourceDiffResponse200) & {
+  headers: Headers;
+};
+export type getSourceDiffResponseError = (getSourceDiffResponseDefault) & {
+  headers: Headers;
+};
+
+export type getSourceDiffResponse = (getSourceDiffResponseSuccess | getSourceDiffResponseError)
+
+export const getGetSourceDiffUrl = (params: GetSourceDiffParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/source-diff?${stringifiedParams}` : `/v1/source-diff`
+}
+
+/**
+ * @summary Compare a recorded file with the observed commit's first parent
+ */
+export const getSourceDiff = async (params: GetSourceDiffParams, options?: RequestInit): Promise<getSourceDiffResponse> => {
+
+  const res = await fetch(getGetSourceDiffUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getSourceDiffResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getSourceDiffResponse
 }
 
 
