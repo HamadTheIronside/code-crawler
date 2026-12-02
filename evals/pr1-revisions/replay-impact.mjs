@@ -33,6 +33,7 @@ const load = async dist => {
   return {piSkillCheck:(await module("packages/agent/inspect.js")).piSkillCheck,
     definition:(await module("packages/checks/skills/definition.js")).definition,
     snapshot:(await module("packages/git/snapshot.js")).snapshot,
+    openStore:(await module("packages/core/store.js")).openStore,
     startWorker:(await module("apps/worker/service.js")).startWorker,
     issues:await module("packages/core/issues.js")};
 };
@@ -51,7 +52,7 @@ async function recheck({raw,unit,state,calls,originalDir,expectedKey}) {
     assert.equal(fixture.revision,raw.revision);
     const retained = join(state,"repos",repo);
     cpSync(join(originalDir,"repos",repo),retained,{recursive:true});
-    const db = new DatabaseSync(file);
+    const db = after.openStore(file);
     let historicalIssue;
     try {
       db.prepare("UPDATE repositories SET directory=? WHERE id=?").run(retained,repo);
