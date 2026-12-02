@@ -1,14 +1,32 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import type { Check, CheckRun, Inspection } from "../plugin-api/index.ts";
+import type { Check, CheckRun, Finding, Inspection } from "../plugin-api/index.ts";
 import { snapshot } from "../git/snapshot.ts";
 import { redact, reportJson } from "./redact.ts";
 import type { MemoryMap } from "../memory/graph.ts";
 import { collectEvidence } from "../checks/tests/evidence.ts";
 import { recordIssues } from "./issues.ts";
+import { skillFactKey } from "../agent/skill-identity.ts";
 
 function reportKey(key: string) {
   return redact(key) === key ? key : `redacted:${createHash("sha256").update(key).digest("hex")}`;
+}
+
+// An older issue may own the passage-only key (and user tags). Reuse it for
+// the same recorded facts, never for a different issue that happens to cite it.
+function retainSkillKeys(db: DatabaseSync, repo: string, check: string, findings: Finding[], passages: Map<string, string>) {
+  const prior = db.prepare(`SELECT f.record FROM issues i JOIN findings f ON f.run=i.lastRun AND f.key=i.key
+    WHERE i.repo=? AND i.checkId=? AND i.key=?`);
+  for (const f of findings) {
+    const passage = passages.get(f.key);
+    if (passage === undefined) continue;
+    const legacy = `${check}:${passage}`;
+    const row = prior.get(repo, check, legacy);
+    if (!row) continue;
+    const previous: Finding = JSON.parse(String(row.record));
+    if (skillFactKey(check, passage, previous.claim) === f.key) f.key = legacy;
+    else if (f.key === legacy) f.key = skillFactKey(check, passage, f.claim, true);
+  }
 }
 
 export async function inspect(db: DatabaseSync, repo: string, directory: string, revision: string,
@@ -31,7 +49,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason],
       ...(implementation?.apiVersion === 1 ? { executionFailed: true } : {}) };
   }
-  const { findings, interpretations, tests, corrections, ...details } = inspection;
+  const { findings, skillPassages, interpretations, tests, corrections, ...details } = inspection;
   const elapsedMs = performance.now() - start;
   if (details.agent) details.agent.elapsedMs = elapsedMs;
   for (const test of tests ?? []) {
@@ -56,6 +74,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     }
     db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, reportJson(record));
     if (savedCorrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(savedCorrections));
+    if (implementation?.skill && skillPassages) retainSkillKeys(db, repo, check, savedFindings, skillPassages);
     const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
     for (const finding of savedFindings) insert.run(record.id, finding.key, reportJson(finding));
     recordIssues(db, record, savedFindings, savedCorrections, onlyKey);

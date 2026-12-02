@@ -1,6 +1,7 @@
 import { arr, compile, int, num, obj, opt, str, type Static } from "@earendil-works/pi-schema";
 import { createHash } from "node:crypto";
 import type { Inspection, Snapshot } from "../plugin-api/index.ts";
+import { skillFactKey } from "./skill-identity.ts";
 
 const text = str({ minLength: 1 });
 const evidence = arr(obj({
@@ -80,17 +81,24 @@ export function inspection(value: unknown, snapshot: Snapshot, examined: Set<str
   }
   if (!examined.size) throw new Error("Read committed source before submitting a review, even with no findings");
   const keys = new Set<string>();
+  const skillPassages = new Map<string, string>();
   const findings = report.findings.map(f => {
     requireRead(f.claim.subject.path);
     const evidence = groundedSpans(f.evidence, snapshot, requireRead);
-    const key = check === "pi-review" ? f.key : passageKey(snapshot, f.claim, evidence);
+    let key = `${check}:${f.key}`;
+    if (check !== "pi-review") {
+      const passage = passageKey(snapshot, f.claim, evidence);
+      key = skillFactKey(check, passage, f.claim);
+      skillPassages.set(key, passage);
+    }
     if (keys.has(key)) throw new Error(`Duplicate finding: ${f.key}`);
     keys.add(key);
-    return { ...f, key: `${check}:${key}`, evidence };
+    return { ...f, key, evidence };
   });
   const interpretations = report.interpretations?.map(i => ({
     ...i, basis: "pi" as const, status: "Verified" as const, evidence: groundedSpans(i.evidence, snapshot, requireRead),
   }));
   return { status: "completed", findings, interpretations, diagnostics: report.diagnostics,
+    ...(skillPassages.size ? { skillPassages } : {}),
     examined: [...examined].map(path => ({ path, detail: "Read committed source" })) };
 }
