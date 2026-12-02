@@ -71,6 +71,38 @@ test("wrong, swapped or missing quantitative facts do not match, even with corre
     assert.deepEqual(result.hits, []); assert.deepEqual(result.missed, [issue.id]);
   }
 });
+
+test("a qualified callee must resolve at the labeled access, even if a different module exports the same name", () => {
+  const subject = { path: "caller.ts", symbol: "use" };
+  const claim = { kind: "missing-return-property", subject, callee: "make", property: "cost" };
+  const access = "  return make().cost;";
+  const inputs = { "caller.ts": `import { make } from "./value.ts";\nexport function use() {\n${access}\n}`,
+    "value.ts": "export function make() { return {}; }", "other.ts": "export function make() { return {}; }" };
+  const issue = { id: "absent", claim, anchors: [{ role: "access", path: subject.path, text: access }] };
+  const check = (callee: string) => score({ ...label, issues: [issue] }, { ...obs, sources: inputs,
+    run: { ...obs.run, examined: [{ ...subject, detail: "Read" }] }, findings: [{ ...report(), claim: { ...claim, callee } }] });
+  assert.deepEqual(check("value.ts#make").hits, ["absent"]);
+  assert.deepEqual(check("other.ts#make").hits, []);
+});
+
+test("a span may cover adjacent labeled statements and the import that binds an anchored call", () => {
+  const subject = { path: "rule.ts", symbol: "level" };
+  const code = "const limit = 8;\nexport function level() {\n  return limit;\n}";
+  const test = 'import { level as reading } from "./rule.ts";\nassert.equal(reading(), 8);';
+  const anchors = [{ role: "definition", path: "rule.ts", text: "const limit = 8;" },
+    { role: "implementation", path: "rule.ts", text: "return limit;" },
+    { role: "intent", path: "rule.test.ts", text: "assert.equal(reading(), 8);" }];
+  const evidence = [{ path: "rule.ts", start: 1, end: 4, excerpt: code, revision, role: "rule" },
+    { path: "rule.test.ts", start: 1, end: 2, excerpt: test, revision, role: "independent test" }];
+  const f = { ...report(), claim: { kind: "bug", subject }, evidence };
+  const check = (inputs: Observation["sources"]) => score({ ...label, issues: [{ id: "rule", claim: f.claim, anchors }] }, {
+    ...obs, findings: [f], sources: inputs, run: { ...obs.run, examined: [{ ...subject, detail: "Read" }] } });
+  const inputs = { "rule.ts": code, "rule.test.ts": test };
+  assert.deepEqual(check(inputs).grounded, ["rule"]);
+  inputs["rule.test.ts"] = test.replace("./rule.ts", "./unrelated.ts");
+  evidence[1].excerpt = inputs["rule.test.ts"];
+  assert.deepEqual(check(inputs).grounded, []);
+});
 test("wrong revision, irrelevant genuine line, or missing side fails evidence independently", () => {
   for (const change of [(f: Finding) => f.evidence[0].revision = "old",
     (f: Finding) => Object.assign(f.evidence[0], { start: 3, end: 3, excerpt: sources["pricing.ts"].split("\n")[2] }),

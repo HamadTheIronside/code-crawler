@@ -46,6 +46,17 @@ test("controlled profile histories compare only matched cases and distinguish un
   assert.equal(delta.right?.tokens, 0);
   assert.equal(delta.left?.elapsedMs, 120);
   assert.equal(compare([low], [high], "builds")[0].status, "non-comparable");
+  const other = structuredClone(low);
+  other.profile!.provider = "another-endpoint";
+  other.profile!.model = "another-model";
+  other.run.agent!.turns[0].provider = other.profile!.provider;
+  other.run.agent!.turns[0].model = other.profile!.model;
+  other.model = "another-endpoint/another-model";
+  const [acrossModels] = compare([low], [other], "profiles");
+  assert.equal(acrossModels.status, "comparable");
+  assert.equal(acrossModels.right?.effectiveModel, other.model);
+  other.profile!.model = "not-actually-used";
+  assert.equal(compare([low], [other], "profiles")[0].status, "non-comparable");
   for (const change of [{ build: "other" }, { scorerVersion: "other" }, { revision: "other" }])
     assert.equal(compare([low], [{ ...high, ...change }], "profiles")[0].status, "non-comparable");
   high.run.agent!.turns[0].effort = "low"; // Both aliases resolved to the same native setting.
