@@ -13,6 +13,12 @@ import { snapshot } from "../git/snapshot.ts";
 import { restoreIssueState } from "./issues.ts";
 import { skillSettings } from "../checks/skills/store.ts";
 
+type AdvertisedHead = Awaited<ReturnType<typeof fetchHead>>;
+function headDiagnostic(error: unknown) {
+  return (error as NodeJS.ErrnoException).code === "ENOENT" ? "Git executable unavailable" :
+    "Could not fetch or prepare advertised Git head; check connectivity, credentials and branch";
+}
+
 export class Monitor {
   private db: DatabaseSync;
   private state: string;
@@ -21,6 +27,7 @@ export class Monitor {
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
+  private configuring = new Map<string, Promise<boolean>>();
   private configDirty = new Set<string>();
   private runningChecks = new Map<string, Promise<string>>();
   private releases?: ReleaseMonitor;
@@ -90,13 +97,20 @@ export class Monitor {
     this.releases?.settingsChanged();
     this.schedule();
   }
-  skillsChanged(repo?: string) {
+  async skillsChanged(repo?: string) {
     const watches = repo ? [{ repo }] : this.db.prepare("SELECT repo FROM watches").all();
-    for (const watch of watches) {
-      if (this.active.has(String(watch.repo))) this.configDirty.add(String(watch.repo));
-      this.db.prepare("UPDATE watches SET nextGit=0 WHERE repo=?").run(watch.repo);
-    }
+    await Promise.all(watches.map(async watch => {
+      const id = String(watch.repo);
+      await this.configure(id);
+      if (this.active.has(id)) this.configDirty.add(id);
+      this.db.prepare("UPDATE watches SET nextGit=0 WHERE repo=?").run(id);
+    }));
     this.schedule();
+  }
+  async readyForInspection(repo: string) {
+    // On startup an explicit request may arrive before the first Git poll.
+    if (!this.configuring.has(repo) && !this.byRepo.has(repo)) await this.configure(repo);
+    while (this.configuring.has(repo)) await this.configuring.get(repo);
   }
   private schedule() {
     clearTimeout(this.timer);
@@ -118,16 +132,20 @@ export class Monitor {
     this.active.set(repo, task);
     return task;
   }
-  private async reconcile(repo: string) {
-    const watch = this.db.prepare("SELECT source,directory,head FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
-    if (!watch) return;
-    const directory = String(watch.directory);
-    let diagnostic: string | null = null;
-    try {
-      const { revision, branch } = await fetchHead(directory, String(watch.source), this.abort.signal);
+  private configure(repo: string, advertised?: AdvertisedHead) {
+    // Serialize the short local configuration stage, never the fetch or the inspections.
+    // Read the retained head and managed settings inside the queue so a late edit
+    // cannot restore a previous checkout or overwrite a newer operator selection.
+    const previous = this.configuring.get(repo) ?? Promise.resolve(false);
+    const task = previous.catch(() => false).then(async () => {
+      this.abort.signal.throwIfAborted();
+      const watch = this.db.prepare("SELECT directory,head FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
+      const revision = advertised?.revision ?? watch?.head;
+      if (!watch || typeof revision !== "string" || !revision) return false;
+      const directory = String(watch.directory);
       const checks = [...this.checks, ...await privateChecks(this.state, snapshot(directory, revision), directory,
         new Set(this.checks.map(c => c.id)), this.abort.signal, repo, this.localOnly, skillSettings(this.db, repo))];
-      let indexRequired: boolean;
+      this.abort.signal.throwIfAborted();
       this.db.exec("BEGIN IMMEDIATE");
       try {
         const enqueue = this.db.prepare("INSERT OR IGNORE INTO jobs(repo,revision,checkId,version,status) VALUES (?,?,?,?,'pending')");
@@ -142,21 +160,39 @@ export class Monitor {
           if (previousChecks.get(check.id) !== check.version)
             this.db.prepare("UPDATE issues SET checked='' WHERE repo=? AND checkId=?").run(repo, check.id);
         }
-        indexRequired = prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
-        this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, branch, repo);
+        const indexRequired = !!advertised && prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
+        if (advertised) this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, advertised.branch, repo);
         if (watch.head !== revision || changedConfig) restoreIssueState(this.db, repo, revision);
         this.db.exec("COMMIT");
         this.byRepo.set(repo, checks);
+        return indexRequired;
       } catch (e) { this.db.exec("ROLLBACK"); throw e; }
-      if (watch.head !== revision) this.releases?.wake(repo);
-      if (indexRequired) await finishMemory(this.db, repo, directory, revision);
-    } catch (e) { diagnostic = (e as NodeJS.ErrnoException).code === "ENOENT" ? "Git executable unavailable" :
-      "Could not fetch or prepare advertised Git head; check connectivity, credentials and branch"; }
+    }).catch(error => {
+      this.byRepo.delete(repo);
+      throw error;
+    }).finally(() => { if (this.configuring.get(repo) === task) this.configuring.delete(repo); });
+    this.configuring.set(repo, task);
+    return task;
+  }
+  private async reconcile(repo: string) {
+    const watch = this.db.prepare("SELECT source,directory,head FROM watches JOIN repositories ON repo=id WHERE repo=?").get(repo);
+    if (!watch) return;
+    const directory = String(watch.directory);
+    let advertised: AdvertisedHead | undefined;
+    let diagnostic: string | null = null;
+    try { advertised = await fetchHead(directory, String(watch.source), this.abort.signal); }
+    catch (e) { diagnostic = headDiagnostic(e); }
+    try {
+      const indexRequired = await this.configure(repo, advertised);
+      if (advertised && watch.head !== advertised.revision) this.releases?.wake(repo);
+      if (advertised && indexRequired) await finishMemory(this.db, repo, directory, advertised.revision);
+    } catch (e) { diagnostic ??= headDiagnostic(e); }
     try {
       // Old queued jobs still read their own retained objects, even after a rewrite.
       const jobs = this.db.prepare("SELECT revision,checkId,version FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
       for (const job of jobs) {
         this.abort.signal.throwIfAborted();
+        while (this.configuring.has(repo)) await this.configuring.get(repo);
         const check = this.check(repo, String(job.checkId));
         if (!check || check.version !== job.version) continue;
         await this.runCheck(repo, directory, String(job.revision), check.id, false);
@@ -169,6 +205,7 @@ export class Monitor {
   async close() {
     clearTimeout(this.timer);
     this.abort.abort();
+    await Promise.allSettled(this.configuring.values());
     await Promise.allSettled(this.active.values());
     await Promise.allSettled(this.runningChecks.values());
     await this.releases?.close();

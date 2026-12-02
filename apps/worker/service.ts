@@ -157,6 +157,7 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
+        await monitor.readyForInspection(repo);
         let revision = "";
         try {
           const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);

@@ -16,7 +16,7 @@ export async function skillRequest(db: DatabaseSync, state: string, monitor: Mon
     if ([id, source, ref, entry].some(v => typeof v !== "string" || !v) || Object.keys(extra).length ||
         (previousPin !== undefined && typeof previousPin !== "string")) throw new Error("Expected id, source, ref, entry and optional previousPin");
     const pin = await installSkill(db, state, { id: String(id), source: String(source), ref: String(ref), entry: String(entry), previousPin }, signal);
-    if (previousPin !== pin.pin) monitor.skillsChanged();
+    if (previousPin !== pin.pin) await monitor.skillsChanged();
     return pin;
   }
   const route = /^\/v1\/(skill-checks|skill-validation)\/([^/]+)\/([^/]+)$/.exec(url.pathname);
@@ -32,7 +32,7 @@ export async function skillRequest(db: DatabaseSync, state: string, monitor: Mon
   if (resource === "skill-checks" && method === "DELETE") {
     if (!db.prepare("DELETE FROM skill_checks WHERE repo=? AND checkId=?").run(repo, id).changes)
       throw new Error("No API-managed skill check with this ID");
-    monitor.skillsChanged(repo);
+    await monitor.skillsChanged(repo);
     return { id };
   }
   if (method !== (resource === "skill-checks" ? "PUT" : "POST")) throw new Error("Unknown skill operation");
@@ -56,6 +56,6 @@ export async function skillRequest(db: DatabaseSync, state: string, monitor: Mon
     eligibleFiles: tree.files().filter(path => reportableSource(path) && skill.matches(path)).length };
   db.prepare(`INSERT INTO skill_checks VALUES (?,?,?) ON CONFLICT(repo,checkId) DO UPDATE SET config=excluded.config`)
     .run(repo, id, JSON.stringify(config));
-  monitor.skillsChanged(repo);
+  await monitor.skillsChanged(repo);
   return { id };
 }
