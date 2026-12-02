@@ -1,0 +1,88 @@
+---
+import Arrow from '../components/Arrow.astro';
+import finding from '../assets/finding.webp';
+import study from '../data/charge-study.json';
+import '../styles/landing.css';
+import { base, docsBase, repositoryUrl } from '../../location.mjs';
+
+const guides = [
+  ['repositories', 'Watch a repository', 'Connect a local checkout or a private Git remote.'],
+  ['results', 'Read a finding', 'Inspect the cited lines, follow a call in Memory, or check a run’s status.'],
+  ['evals', 'Evaluate a check', 'Run a labeled fixture and its clean control against the worker.'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Crawler — Find drift in committed code</title>
+    <meta name="description" content="A local worker that watches TypeScript repositories and reports bugs with lines you can inspect at the original commit." />
+    <link rel="icon" href={`${base}mark.svg`} type="image/svg+xml" />
+    {Astro.site && <link rel="canonical" href={new URL(base, Astro.site)} />}
+  </head>
+  <body class="landing">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar"><div class="shell between">
+      <a class="brand" href={base}><img src={`${base}mark.svg`} alt="" />Code Crawler</a>
+      <nav aria-label="Primary"><a class="word-link" href={docsBase}>Documentation</a></nav>
+    </div></header>
+    <main id="main" tabindex="-1">
+      <section class="shell hero" aria-labelledby="headline">
+        <div class="intro">
+          <h1 id="headline">Find the drift in <em>committed code.</em></h1>
+          <p>Code Crawler watches a TypeScript repository from your machine. When it finds a mismatch, you get a report with the lines that explain it, pinned to the commit it read.</p>
+          <a class="action" href={`${docsBase}guides/getting-started/`}>Get started <Arrow /></a>
+        </div>
+        <figure class="example">
+          <header>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 5-4 5 4 5m8-10 4 5-4 5m-3-12-2 14"/></svg>
+            fee-policy / pricing.ts
+          </header>
+          <div class="example-body">
+            <p class="input"><code>fee(10_000)</code></p>
+            <svg class="fork" aria-hidden="true" viewBox="0 0 100 44" preserveAspectRatio="none" fill="none" stroke="currentColor">
+              <path d="M4 0v42m0-31q0 10 5 10h42q5 0 5 9v12" vector-effect="non-scaling-stroke" stroke-width="1.5"/>
+            </svg>
+            <dl class="branches">
+              <div><dt>Comment says</dt><dd><strong>200</strong><span class="source">2% of subtotal<br/>pricing.ts:1</span></dd></div>
+              <div><dt>Function returns</dt><dd><strong>500</strong><span class="source">return 500;<br/>pricing.ts:3</span></dd></div>
+            </dl>
+          </div>
+          <figcaption><strong>Fixture finding: stale comment.</strong> The independent test expects <code>500</code> at <code>pricing.test.ts:6</code>.</figcaption>
+        </figure>
+      </section>
+      <section class="guide-section" aria-labelledby="guide-title"><div class="shell guide-layout">
+        <div class="guide-intro">
+          <h2 class="guide-heading" id="guide-title">From a commit to a finding.</h2>
+          <p>The headless worker runs the checks. The browser and CLI read the same saved results, even after you close the app. Test branches stay local.</p>
+          <ul class="guide-list">{guides.map(([slug, title, detail]) => <li><a href={`${docsBase}guides/${slug}/`}>
+            <span><strong>{title}</strong><small>{detail}</small></span><Arrow />
+          </a></li>)}</ul>
+        </div>
+        <figure class="product-shot">
+          <a href={finding.src} aria-label="Open full-size Findings screenshot"><img src={finding.src} width={finding.width} height={finding.height}
+            alt="Saved fee finding showing the stale comment, return statement and independent test at the inspected revision." loading="lazy" /></a>
+          <figcaption>The local Findings view, inspecting the fee-policy fixture. <a class="word-link" href={finding.src}>View full size</a></figcaption>
+        </figure>
+      </div></section>
+      <section id="fixture-comparison" class="shell guide-layout study" aria-labelledby="study-title">
+        <div class="guide-intro">
+          <h2 class="guide-heading" id="study-title">What changed when the check learned constants?</h2>
+          <p>One fixture hides a flat fee behind a named constant. The earlier check missed the stale comment; the revised check followed the binding to its definition.</p>
+          <p><a class="word-link" href={`${docsBase}guides/evals/#matched-fixture-comparison`}>See the cases and scoring method</a></p>
+        </div>
+        <figure>
+          <img src={`${base}charge-comparison.svg`} width="446" height="316" alt="Historical deterministic check comparison. The exact counts follow." loading="lazy" />
+          <figcaption>{study.caption}</figcaption>
+        </figure>
+      </section>
+    </main>
+    <footer class="footer"><div class="shell between">
+      <span>Code Crawler</span><nav aria-label="Project resources">
+        {repositoryUrl && <a class="word-link" href={repositoryUrl}>Source on GitHub</a>}
+        <a class="word-link" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>
+      </nav>
+    </div></footer>
+  </body>
+</html>

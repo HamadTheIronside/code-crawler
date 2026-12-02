@@ -1,0 +1,21 @@
+---
+import '../styles/landing.css';
+import { base, docsBase } from '../../location.mjs';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={`${base}mark.svg`} type="image/svg+xml" />
+    <title>Page not found — Code Crawler</title>
+  </head>
+  <body class="landing">
+    <header class="topbar"><div class="shell between"><a class="brand" href={base}><img src={`${base}mark.svg`} alt="" />Code Crawler</a></div></header>
+    <main class="shell guide-layout"><div class="guide-intro">
+      <h1 class="guide-heading">Page not found</h1>
+      <p>Browse the <a class="word-link" href={docsBase}>documentation</a> or return to the <a class="word-link" href={base}>project home</a>.</p>
+    </div></main>
+  </body>
+</html>

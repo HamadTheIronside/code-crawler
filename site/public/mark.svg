@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <title>Code Crawler</title>
+  <rect width="48" height="48" rx="10" fill="#12392e"/>
+  <path d="M35 10H19l-9 9v10l9 9h14M11 24h18" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m33 17 7 7-7 7-7-7z" fill="#c4eeaa"/>
+</svg>

@@ -1,0 +1,22 @@
+@import './tokens.css';
+
+:root {
+  --sl-font: var(--sans);
+  --sl-font-mono: var(--mono);
+  --sl-content-width: 46rem;
+  --sl-color-accent-low: var(--stage);
+  --sl-color-accent: #81c9ae;
+  --sl-color-accent-high: #bcf1d8;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: var(--wash);
+  --sl-color-accent: var(--green);
+  --sl-color-accent-high: var(--stage);
+  --sl-color-text: var(--ink);
+  --sl-color-bg-nav: var(--paper);
+}
+
+.site-title { font-weight: 700; }
+.site-title img { height: 1.75rem; width: 1.75rem; }
+:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 3px; }

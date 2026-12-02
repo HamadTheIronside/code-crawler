@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" role="img" aria-labelledby="title">
+  <title id="title">Code Crawler</title>
+  <rect width="960" height="180" rx="12" fill="#12392e"/>
+  <g transform="translate(40 43) scale(2)" fill="none">
+    <path d="M35 10H19l-9 9v10l9 9h14M11 24h18" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m33 17 7 7-7 7-7-7z" fill="#c4eeaa"/>
+  </g>
+  <text x="155" y="115" font-family="system-ui, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.5" fill="#fff">Code Crawler</text>
+  <g fill="none" stroke="#83af9a" stroke-width="2">
+    <path d="M750 0v41l32 32h178m-210-32v75l32 32h178m-178-75 38 38h140"/>
+    <path d="M826 0v21l19 19h115"/>
+  </g>
+  <path d="m820 101 10 10-10 10-10-10z" fill="#c4eeaa"/>
+</svg>

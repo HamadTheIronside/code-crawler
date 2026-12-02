@@ -1,0 +1,20 @@
+{
+  "scorerVersion": "4",
+  "samples": [
+    {
+      "version": "1.0.0",
+      "grounded": 1,
+      "expected": 2,
+      "quiet": 2,
+      "controls": 2
+    },
+    {
+      "version": "1.1.0",
+      "grounded": 2,
+      "expected": 2,
+      "quiet": 2,
+      "controls": 2
+    }
+  ],
+  "caption": "Grounded findings rose from 1/2 to 2/2 labeled bugs. Both versions returned no findings on 2/2 clean controls."
+}

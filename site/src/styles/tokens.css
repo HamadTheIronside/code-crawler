@@ -1,0 +1,26 @@
+/* The public site uses the operator app's shadcn color roles and 4px rhythm
+   (apps/web/src/theme.css), without loading the local application's bundle. */
+:root {
+  --paper: #f4f6f7;
+  --surface: #fff;
+  --ink: #1c272c;
+  --muted: #506168;
+  --hairline: #cbd4d6;
+  --green: #006451;
+  --focus: #007463;
+  --wash: #e4f0eb;
+  --stage: #12392e;
+  --stage-ink: #f4fbf7;
+  --stage-muted: #bdd9cd;
+  --signal: #c4eeaa;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
+  --tight: .25rem;
+  --row: .5rem;
+  --control: .75rem;
+  --panel: 1.25rem;
+  --section: 2rem;
+  --measure: 72rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --chapter: clamp(2.75rem, 6vw, 6rem);
+}
