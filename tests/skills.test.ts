@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { prepareFixture } from "../evals/fixture.ts";
 import { git, snapshot } from "../packages/git/snapshot.ts";
@@ -58,6 +58,7 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   const earlier = process.env.PI_CODING_AGENT_DIR;
   process.env.PI_CODING_AGENT_DIR = agentDir;
   const requests: string[] = [], scopes: string[][] = [], errors: string[] = [], exposed: string[][] = [];
+  const outbound: { model: string; effort: string }[] = [];
   let partial = true;
   const transport = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
@@ -66,6 +67,7 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
     const results = request.messages.filter((m: { role: string }) => m.role === "tool");
     const history = JSON.stringify(request.messages);
     requests.push(history);
+    outbound.push({ model: request.model, effort: request.reasoning_effort });
     exposed.push(request.tools.map((tool: { function: { name: string } }) => tool.function.name).sort());
     if (results.length === 1) scopes.push(JSON.parse(results[0].content));
     if (results.length === 2) errors.push(results[1].content);
@@ -84,10 +86,13 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
     ] }, null) + chunk({}, "tool_calls") + "data: [DONE]\n\n");
   });
   transport.listen(0, "127.0.0.1"); await once(transport, "listening");
-  writeFileSync(join(agentDir, "settings.json"), JSON.stringify({ defaultProvider: "proof", defaultModel: "scripted" }));
+  const settings = JSON.stringify({ defaultProvider: "proof", defaultModel: "scripted",
+    defaultThinkingLevel: "low", modelThinkingLevels: { "proof/scripted": "high" } });
+  writeFileSync(join(agentDir, "settings.json"), settings);
   writeFileSync(join(agentDir, "models.json"), JSON.stringify({ providers: { proof: { api: "openai-completions",
     baseUrl: `http://127.0.0.1:${(transport.address() as { port: number }).port}/v1`, apiKey: "localhost-test",
-    models: [{ id: "scripted", name: "scripted", input: ["text"], contextWindow: 8192, maxTokens: 512 }] } } }));
+    models: [{ id: "scripted", name: "scripted", reasoning: true, compat: { supportsReasoningEffort: true },
+      input: ["text"], contextWindow: 8192, maxTokens: 512 }] } } }));
   const commit = (dir: string) => {
     git(dir, ["add", "."]); git(dir, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Update"]);
   };
@@ -114,6 +119,8 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   const install = { id: "glossary", source: gitSkill.directory, entry: "SKILL.md", ref: "HEAD" };
   const first = await api("skills", "POST", install);
   assert.equal(first.pin, gitSkill.revision);
+  await poll();
+  assert.ok(!(await api("watches"))[0].current.some((c: { checkId: string }) => c.checkId === "glossary"));
   const config = { skill: "installed:glossary", task: "Check meter terminology", include: ["**/*.md"], exclude: ["SKILL.md", "hidden.md"] };
   const route = `skill-checks/${repo}/glossary`;
   const preview = (value: object) => api(`skill-validation/${repo}/glossary`, "POST", value);
@@ -128,9 +135,15 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   };
   const original = await current("glossary");
   assert.equal(original.status, "incomplete", JSON.stringify(original));
+  assert.equal(original.revision, git(trial.directory, ["rev-parse", "HEAD"]).trim());
   assert.match(original.diagnostics.join(" "), /Read 1 of 2/);
   assert.equal(original.eligibleFiles, 2);
   assert.equal(original.skill.pin, first.pin);
+  assert.deepEqual(original.examined.map((e: { path: string }) => e.path), ["README.md"]);
+  const citation = { path: "README.md", role: "first-use", start: 3, end: 3,
+    excerpt: "Set the DPM to 12 before closing the valve.", revision: original.revision };
+  const partialFindings = await api("findings?run=" + original.id);
+  assert.deepEqual(partialFindings.map((f: { evidence: unknown }) => f.evidence), [[citation]]);
   const before = requests.length;
   await poll(); assert.equal(requests.length, before);
   partial = false;
@@ -141,7 +154,9 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   assert.equal(recovered.status, "completed");
   const findings = await api("findings?run=" + a.id);
   assert.match(findings[0].key, /^glossary:[0-9a-f]{64}$/);
-  assert.equal(findings[0].evidence[0].excerpt, "Set the DPM to 12 before closing the valve.");
+  assert.deepEqual(findings.map((f: { evidence: unknown }) => f.evidence), [[citation]]);
+  assert.deepEqual(recovered.examined.map((e: { path: string }) => e.path).sort(), ["README.md", "docs/setup.md"]);
+  assert.deepEqual([recovered.skill.model, recovered.skill.effort], ["proof/scripted", "high"]);
   const settled = requests.length;
   await api(`skill-checks/${repo}/nothing`, "PUT", { ...config, include: ["absent/**"] }); await poll();
   const nothing = await current("nothing");
@@ -159,16 +174,33 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   assert.equal((await current("second")).id, second.id);
   assert.equal(requests.length, count);
   writeFileSync(join(gitSkill.directory, "SKILL.md"), "# Glossary review\nFlag undefined abbreviations in the guide.");
+  writeFileSync(join(gitSkill.directory, "LICENSE.txt"), "Fixture license.");
   commit(gitSkill.directory);
   await poll(); assert.equal(requests.length, count, "moving upstream HEAD does not update the installed skill");
   const next = await api("skills", "POST", { ...install, previousPin: first.pin }); await poll();
   assert.notEqual(next.pin, first.pin);
+  assert.deepEqual(next.licenseFiles, ["LICENSE.txt"]);
   assert.notEqual((await current("glossary")).checkVersion, recovered.checkVersion);
   assert.ok(requests.at(-1)!.includes("Flag undefined abbreviations"));
   await api("skills", "POST", { ...install, previousPin: first.pin }, 400);
   const updated = requests.length;
+  renameSync(gitSkill.directory, join(gitSkill.root, "offline-upstream"));
   await api("skills", "POST", { ...install, previousPin: next.pin, ref: first.pin }); await poll();
   assert.equal((await current("glossary")).id, recovered.id); assert.equal(requests.length, updated);
+  const [restored] = await api("skills");
+  assert.equal(restored.pin, first.pin);
+  assert.deepEqual(restored.versions.sort(), [first.pin, next.pin].sort());
+  assert.deepEqual(restored.licenseFiles, []);
+  const updatedTask = "Look for unexplained meter abbreviations.";
+  await api(route, "PUT", { ...config, task: updatedTask }); await poll();
+  const retasked = await current("glossary");
+  assert.equal(retasked.revision, recovered.revision);
+  assert.notEqual(retasked.checkVersion, recovered.checkVersion);
+  assert.ok(requests.at(-1)!.includes(updatedTask));
+  await api(route, "PUT", { ...config, task: updatedTask, include: ["absent.md"] }); await poll();
+  const narrowed = await current("glossary");
+  assert.notEqual(narrowed.checkVersion, retasked.checkVersion);
+  assert.equal(narrowed.eligibleFiles, 0);
   await api(route, "DELETE"); await poll();
   assert.ok(!(await api("watches"))[0].current.some((c: { checkId: string }) => c.checkId === "glossary"));
   assert.equal((await api("findings?run=" + recovered.id)).length, 1);
@@ -177,4 +209,7 @@ test("pinned skill updates, scoped Pi tools, retry and idle replay through the w
   assert.ok(exposed.every(tools => tools.join(",") === "list_sources,read_source,submit_review"));
   assert.ok(requests.every(r => !r.includes("sentinel-must-not-be-delivered")));
   assert.ok(requests[0].includes("Do not guess its expansion"));
+  assert.ok(requests[0].includes(config.task));
+  assert.ok(outbound.every(r => r.model === "scripted" && r.effort === "high"));
+  assert.equal(readFileSync(join(agentDir, "settings.json"), "utf8"), settings);
 });
