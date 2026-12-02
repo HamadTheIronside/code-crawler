@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, matchedTable, coverageTable, ownTable, automatedTable, lifecycleCaption } from './benchmark-data.mjs';
+import { benchmarkInputs, matchedCaption, matchedTable, coverageTable, ownTable, automatedTable, lifecycleCaption, liveLifecycleCaption } from './benchmark-data.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readme = new URL('README.md', root);
@@ -63,7 +63,7 @@ if (report && report.measured.length && report.commonBugs > 0) {
 }
 if (report) {
   if (report.measured.length) {
-    output.push(`First attempts on cases completed by all ${report.measured.length} measured settings: **${report.commonBugs} labeled bugs and ${report.commonControls} clean controls**. Strictly supported findings are a subset of detections; a control is flagged if any finding was reported.`,
+    output.push(matchedCaption(report),
       `<details><summary>Exact matched outcomes and control flags</summary>\n\n${table(matchedTable(report))}\n\n</details>`);
   } else {
     output.push('No first attempt has a completed, verified automatic verdict in this export.');
@@ -74,7 +74,7 @@ if (report) {
 }
 output.push('The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.');
 output.push(`<details><summary>Which model and effort settings were available?</summary>\n\n${probes.exact.length} distinct selections returned a successful response on this Codex account. ${probes.aliases.length} additional probes mapped Pi’s \`minimal\` to an already counted \`low\`. The requests identify the outgoing model and effort; no independent server model ID was returned.\n\n${table(probes.table)}\n\n</details>`);
-output.push(`**Separate lifecycle evidence:** ${lifecycleCaption(lifecycle.deterministic)} [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).`);
+output.push(`**Separate lifecycle evidence:** ${lifecycle.live ? liveLifecycleCaption(lifecycle.live) : lifecycleCaption(lifecycle.deterministic)} [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).`);
 const old = readFileSync(readme, 'utf8');
 const marker = /<!-- snapshot-matrix -->[\s\S]*?<!-- \/snapshot-matrix -->/;
 assert.ok(marker.test(old), 'Missing benchmark block in README');

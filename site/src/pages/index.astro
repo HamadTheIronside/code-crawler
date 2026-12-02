@@ -4,7 +4,7 @@ import BenchmarkSummary from '../components/BenchmarkSummary.astro';
 import finding from '../assets/finding.webp';
 import study from '../data/charge-study.json';
 import { lifecycle } from '../data/benchmark.mjs';
-import { lifecycleCaption } from '../../scripts/benchmark-data.mjs';
+import { lifecycleCaption, liveLifecycleCaption } from '../../scripts/benchmark-data.mjs';
 import '../styles/landing.css';
 import { base, docsBase, repositoryUrl } from '../../location.mjs';
 
@@ -76,7 +76,7 @@ const guides = [
           <p><a class="word-link" href={`${docsBase}guides/benchmark/`}>Read the per-case results and lifecycle evidence</a></p>
         </div>
         <BenchmarkSummary />
-        <p>{lifecycleCaption(lifecycle.deterministic)} <a class="word-link" href={`${docsBase}guides/benchmark/#lifecycle-eight-repository-histories`}>See which transitions failed.</a></p>
+        <p>{lifecycle.live ? liveLifecycleCaption(lifecycle.live) : lifecycleCaption(lifecycle.deterministic)} <a class="word-link" href={`${docsBase}guides/benchmark/#lifecycle-eight-repository-histories`}>See which transitions failed.</a></p>
       </section>
       <section id="fixture-comparison" class="shell guide-layout study" aria-labelledby="study-title">
         <div class="guide-intro">

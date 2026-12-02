@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="762" viewBox="0 0 448 762" role="img" aria-labelledby="title description" font-family="system-ui, sans-serif" font-size="16" fill="#1c272c">
+  <title id="title">Detected and strictly supported issues by model and effort</title>
+  <desc id="description">Each row uses the same 17 labeled bugs. A strictly supported finding is also a detection. The numeric table includes control flags and first-attempt coverage.</desc>
+  <rect width="100%" height="100%" rx="12" fill="#f4f6f7"/>
+  <text x="20" y="34" font-size="21" font-weight="700">Same labeled bugs, first attempt</text>
+  <text x="20" y="61">Out of 17 labeled bugs in the shared cases</text>
+  <rect x="20" y="81" width="13" height="13" fill="#006451"/><text x="40" y="93">Strictly supported</text>
+  <rect x="207" y="81" width="13" height="13" fill="#82ac9a"/><text x="227" y="93">Detected, not strict</text>
+  <text x="20" y="142" font-weight="700">gpt-6.2-astra</text>
+  <text x="428" y="142" text-anchor="end" font-size="14">strict / detected</text>
+  <text x="20" y="174">high</text>
+  <rect x="96" y="163" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="163" width="86.47" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="163" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="174" text-anchor="end" font-weight="600">2 / 7</text>
+  <text x="20" y="206">low</text>
+  <rect x="96" y="195" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="195" width="74.12" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="195" width="12.35" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="206" text-anchor="end" font-weight="600">1 / 6</text>
+  <text x="20" y="238">medium</text>
+  <rect x="96" y="227" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="227" width="74.12" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="227" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="238" text-anchor="end" font-weight="600">2 / 6</text>
+  <text x="20" y="270">xhigh</text>
+  <rect x="96" y="259" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="259" width="86.47" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="259" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="270" text-anchor="end" font-weight="600">2 / 7</text>
+  <text x="20" y="302">max</text>
+  <rect x="96" y="291" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="291" width="98.82" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="291" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="302" text-anchor="end" font-weight="600">2 / 8</text>
+  <text x="20" y="344" font-weight="700">gpt-6.1-terra</text>
+  <text x="428" y="344" text-anchor="end" font-size="14">strict / detected</text>
+  <text x="20" y="376">high</text>
+  <rect x="96" y="365" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="365" width="111.18" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="365" width="37.06" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="376" text-anchor="end" font-weight="600">3 / 9</text>
+  <text x="20" y="408">none</text>
+  <rect x="96" y="397" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="397" width="111.18" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="397" width="37.06" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="408" text-anchor="end" font-weight="600">3 / 9</text>
+  <text x="20" y="440">low</text>
+  <rect x="96" y="429" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="429" width="123.53" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="429" width="37.06" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="440" text-anchor="end" font-weight="600">3 / 10</text>
+  <text x="20" y="472">medium</text>
+  <rect x="96" y="461" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="461" width="111.18" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="461" width="37.06" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="472" text-anchor="end" font-weight="600">3 / 9</text>
+  <text x="20" y="504">xhigh</text>
+  <rect x="96" y="493" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="493" width="135.88" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="493" width="49.41" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="504" text-anchor="end" font-weight="600">4 / 11</text>
+  <text x="20" y="536">max</text>
+  <rect x="96" y="525" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="525" width="98.82" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="525" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="536" text-anchor="end" font-weight="600">2 / 8</text>
+  <text x="20" y="578" font-weight="700">gpt-6.2-sol</text>
+  <text x="428" y="578" text-anchor="end" font-size="14">strict / detected</text>
+  <text x="20" y="610">high</text>
+  <rect x="96" y="599" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="599" width="98.82" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="599" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="610" text-anchor="end" font-weight="600">2 / 8</text>
+  <text x="20" y="642">low</text>
+  <rect x="96" y="631" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="631" width="123.53" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="631" width="37.06" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="642" text-anchor="end" font-weight="600">3 / 10</text>
+  <text x="20" y="674">medium</text>
+  <rect x="96" y="663" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="663" width="86.47" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="663" width="12.35" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="674" text-anchor="end" font-weight="600">1 / 7</text>
+  <text x="20" y="706">xhigh</text>
+  <rect x="96" y="695" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="695" width="98.82" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="695" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="706" text-anchor="end" font-weight="600">2 / 8</text>
+  <text x="20" y="738">max</text>
+  <rect x="96" y="727" width="210" height="12" rx="2" fill="#dbe5e1"/>
+  <rect x="96" y="727" width="98.82" height="12" rx="2" fill="#82ac9a"/>
+  <rect x="96" y="727" width="24.71" height="12" rx="2" fill="#006451"/>
+  <text x="428" y="738" text-anchor="end" font-weight="600">2 / 8</text>
+</svg>

@@ -270,6 +270,23 @@ export const tokens = value => value === null ? '—' : value.toLocaleString('en
 export const settingName = s => `${s.model} · ${s.effort}`;
 const sample = (metric, format) => metric.n ? `${format(metric.value)} (n=${metric.n})` : '— (n=0)';
 
+export function matchedCaption(report) {
+  const { measured, commonBugs, commonControls } = report;
+  const sum = key => measured.reduce((total, setting) => total + setting.matched[key], 0);
+  const bugs = commonBugs * measured.length, controls = commonControls * measured.length;
+  return `Each of ${measured.length} settings was scored on the same ${commonBugs} labeled bugs and ${commonControls} clean controls. ` +
+    `Across those first attempts, the scorer credited ${ratio(sum('detected'), bugs)} bug observations as detected, including ${ratio(sum('supported'), bugs)} with strict source support. ` +
+    `The crawler flagged ${ratio(sum('flagged'), controls)} clean-control observations.`;
+}
+
+export function liveLifecycleCaption(live) {
+  const cells = live.profiles.flatMap(p => p.scenarios.map(s => s.first));
+  const results = cells.filter(c => c.status === 'observed').map(c => c.result);
+  const count = status => results.filter(r => r.status === status).length;
+  return `The model-backed lifecycle experiment observed ${results.length}/${cells.length} first-attempt histories: ` +
+    `${count('passed')} passed, ${count('failed')} failed and ${count('incomplete')} had incomplete evidence.`;
+}
+
 export function matchedTable(report) {
   return {
     columns: ['Model · effort', 'Detected / labeled', 'Strict / labeled', 'Controls flagged'],

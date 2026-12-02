@@ -34,10 +34,101 @@ requests or account billing. Reading usage never starts an inspection.
 
 The expanded benchmark measures the **same crawler and prompt** under the
 operator’s selected models and reasoning efforts. It uses 17 bug/control
-pairs. [Read the benchmark and per-case results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/).
+pairs. [Read the per-case results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/)
+or [inspect the measured report and replay commands](evals/benchmark/report.md).
 
 <!-- snapshot-matrix -->
-No reviewed snapshot measurements are included in this checkout. Capability probes are not case results.
+![Detected and strictly supported bugs by model and effort. The numeric table follows.](site/public/profile-comparison.svg)
+
+Each of 16 settings was scored on the same 17 labeled bugs and 17 clean controls. Across those first attempts, the scorer credited 131/272 bug observations as detected, including 37/272 with strict source support. The crawler flagged 54/272 clean-control observations.
+
+<details><summary>Exact matched outcomes and control flags</summary>
+
+| Model · effort | Detected / labeled | Strict / labeled | Controls flagged |
+| --- | --- | --- | --- |
+| gpt-6.2-astra · high | 7/17 | 2/17 | 2/17 |
+| gpt-6.2-astra · low | 6/17 | 1/17 | 4/17 |
+| gpt-6.2-astra · medium | 6/17 | 2/17 | 2/17 |
+| gpt-6.2-astra · xhigh | 7/17 | 2/17 | 3/17 |
+| gpt-6.2-astra · max | 8/17 | 2/17 | 3/17 |
+| gpt-6.1-terra · high | 9/17 | 3/17 | 3/17 |
+| gpt-6.1-terra · none | 9/17 | 3/17 | 4/17 |
+| gpt-6.1-terra · low | 10/17 | 3/17 | 1/17 |
+| gpt-6.1-terra · medium | 9/17 | 3/17 | 2/17 |
+| gpt-6.1-terra · xhigh | 11/17 | 4/17 | 3/17 |
+| gpt-6.1-terra · max | 8/17 | 2/17 | 4/17 |
+| gpt-6.2-sol · high | 8/17 | 2/17 | 4/17 |
+| gpt-6.2-sol · low | 10/17 | 3/17 | 4/17 |
+| gpt-6.2-sol · medium | 7/17 | 1/17 | 4/17 |
+| gpt-6.2-sol · xhigh | 8/17 | 2/17 | 6/17 |
+| gpt-6.2-sol · max | 8/17 | 2/17 | 5/17 |
+
+</details>
+
+<details><summary>Full coverage, pending claims and measured costs</summary>
+
+| Model · effort | Worker completed / planned | Scored / planned | Pending trials | Incomplete | Failed | Unverified | Unsupported | Unrun | Retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gpt-6.2-astra · high | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-astra · low | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-astra · medium | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-astra · xhigh | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-astra · max | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · high | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · none | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · low | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · medium | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · xhigh | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.1-terra · max | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-sol · high | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-sol · low | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-sol · medium | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-sol · xhigh | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| gpt-6.2-sol · max | 34/34 | 34/34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**All planned labels and controls.** Pending claims await adjudication. Pending, unobserved, incomplete and unverified cases count neither as confirmed misses nor as quiet controls.
+
+| Model · effort | Auto hits / planned labels | Auto strict / planned labels | Confirmed misses / planned labels | Pending issues / planned labels | Flagged / planned controls |
+| --- | --- | --- | --- | --- | --- |
+| gpt-6.2-astra · high | 7/17 | 2/17 | 10/17 | 0/17 | 2/17 |
+| gpt-6.2-astra · low | 6/17 | 1/17 | 11/17 | 0/17 | 4/17 |
+| gpt-6.2-astra · medium | 6/17 | 2/17 | 11/17 | 0/17 | 2/17 |
+| gpt-6.2-astra · xhigh | 7/17 | 2/17 | 10/17 | 0/17 | 3/17 |
+| gpt-6.2-astra · max | 8/17 | 2/17 | 9/17 | 0/17 | 3/17 |
+| gpt-6.1-terra · high | 9/17 | 3/17 | 8/17 | 0/17 | 3/17 |
+| gpt-6.1-terra · none | 9/17 | 3/17 | 8/17 | 0/17 | 4/17 |
+| gpt-6.1-terra · low | 10/17 | 3/17 | 7/17 | 0/17 | 1/17 |
+| gpt-6.1-terra · medium | 9/17 | 3/17 | 8/17 | 0/17 | 2/17 |
+| gpt-6.1-terra · xhigh | 11/17 | 4/17 | 6/17 | 0/17 | 3/17 |
+| gpt-6.1-terra · max | 8/17 | 2/17 | 9/17 | 0/17 | 4/17 |
+| gpt-6.2-sol · high | 8/17 | 2/17 | 9/17 | 0/17 | 4/17 |
+| gpt-6.2-sol · low | 10/17 | 3/17 | 7/17 | 0/17 | 4/17 |
+| gpt-6.2-sol · medium | 7/17 | 1/17 | 10/17 | 0/17 | 4/17 |
+| gpt-6.2-sol · xhigh | 8/17 | 2/17 | 9/17 | 0/17 | 6/17 |
+| gpt-6.2-sol · max | 8/17 | 2/17 | 9/17 | 0/17 | 5/17 |
+
+**Each setting’s scored first attempts.** Denominators may differ. Medians use known measurements only; n is the sample size.
+
+| Model · effort | Detected / labeled | Strict / labeled | Controls flagged | Median seconds | Median tokens |
+| --- | --- | --- | --- | --- | --- |
+| gpt-6.2-astra · high | 7/17 | 2/17 | 2/17 | 22.08 (n=34) | 3,480 (n=33) |
+| gpt-6.2-astra · low | 6/17 | 1/17 | 4/17 | 21.24 (n=34) | 3,362 (n=34) |
+| gpt-6.2-astra · medium | 6/17 | 2/17 | 2/17 | 20.06 (n=34) | 3,364.5 (n=34) |
+| gpt-6.2-astra · xhigh | 7/17 | 2/17 | 3/17 | 32.78 (n=34) | 3,589.5 (n=34) |
+| gpt-6.2-astra · max | 8/17 | 2/17 | 3/17 | 73.32 (n=34) | 5,221.5 (n=34) |
+| gpt-6.1-terra · high | 9/17 | 3/17 | 3/17 | 10.65 (n=34) | 3,329 (n=34) |
+| gpt-6.1-terra · none | 9/17 | 3/17 | 4/17 | 9.22 (n=34) | 3,300.5 (n=34) |
+| gpt-6.1-terra · low | 10/17 | 3/17 | 1/17 | 8.22 (n=34) | 3,266 (n=34) |
+| gpt-6.1-terra · medium | 9/17 | 3/17 | 2/17 | 10.35 (n=34) | 3,273 (n=34) |
+| gpt-6.1-terra · xhigh | 11/17 | 4/17 | 3/17 | 12.87 (n=34) | 3,407.5 (n=34) |
+| gpt-6.1-terra · max | 8/17 | 2/17 | 4/17 | 44.57 (n=34) | 4,643 (n=34) |
+| gpt-6.2-sol · high | 8/17 | 2/17 | 4/17 | 16.57 (n=34) | 3,634 (n=34) |
+| gpt-6.2-sol · low | 10/17 | 3/17 | 4/17 | 11.91 (n=34) | 3,407 (n=34) |
+| gpt-6.2-sol · medium | 7/17 | 1/17 | 4/17 | 13.45 (n=34) | 3,514.5 (n=34) |
+| gpt-6.2-sol · xhigh | 8/17 | 2/17 | 6/17 | 20.61 (n=34) | 3,815.5 (n=34) |
+| gpt-6.2-sol · max | 8/17 | 2/17 | 5/17 | 39.12 (n=34) | 4,759.5 (n=34) |
+
+</details>
 
 The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.
 
@@ -54,7 +145,7 @@ The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are s
 
 </details>
 
-**Separate lifecycle evidence:** The deterministic worker finished 8/8 scripted histories. 2 passed, 4 failed a lifecycle assertion, and 2 had incomplete evidence. [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).
+**Separate lifecycle evidence:** The model-backed lifecycle experiment observed 128/128 first-attempt histories: 39 passed, 67 failed and 22 had incomplete evidence. [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).
 <!-- /snapshot-matrix -->
 
 ## Historical deterministic check comparison

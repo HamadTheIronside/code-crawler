@@ -1,6 +1,6 @@
 ---
 import assert from 'node:assert/strict';
-import { ratio, seconds, tokens, settingName } from '../../scripts/benchmark-data.mjs';
+import { liveLifecycleCaption, ratio, seconds, tokens, settingName } from '../../scripts/benchmark-data.mjs';
 import { lifecycle } from '../data/benchmark.mjs';
 import manifest from '../../../evals/lifecycle/manifest.json';
 import ResultTable from './ResultTable.astro';
@@ -62,7 +62,10 @@ function dimensions(cells) {
 {deterministicVerdicts && <p><strong>Deterministic worker:</strong> {deterministic.filter(r => r.completed).length}/{scenarios.length} replays reached every stage.
   {' '}{deterministicVerdicts.passed?.length ?? 0} histories passed, {deterministicVerdicts.failed?.length ?? 0} failed, and {deterministicVerdicts.incomplete?.length ?? 0} were incomplete under the lifecycle rubric.</p>}
 {!live && <p>No reviewed model-backed lifecycle results are included in this checkout.</p>}
-{live && <p>Model-backed elapsed time, tokens and assistant turns in the export cover unique durable worker runs only. A killed attempt may be missing or overlap its retry’s transcript; these are not total charged usage.</p>}
+{live && <>
+  <p><strong>{liveLifecycleCaption(live)}</strong> Across the 64 unchanged actions in the active idle histories, the check-entry counters and run identities showed that no model investigation started.</p>
+  <p>Model-backed elapsed time, tokens and assistant turns in the export cover unique durable worker runs only. A killed attempt may be missing or overlap its retry’s transcript; these are not total charged usage.</p>
+</>}
 {groups.map(g => <details open={!g.modelBacked}>
   <summary>{g.name}</summary>
   <ResultTable title={`${g.name}: first attempt per history`} table={summary(g.cells)} />

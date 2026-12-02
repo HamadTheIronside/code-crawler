@@ -17,6 +17,17 @@ doesn't establish a general pass rate for TypeScript repositories.
 
 <BenchmarkSummary />
 
+All 544 active snapshot first attempts completed, with no outer retries and
+no claims awaiting blind adjudication. Every attempt reported elapsed time.
+The only missing token total was `gpt-6.2-astra` at `high` on
+`lost-update-clean`, so its token median uses 33 of 34 trials.
+
+Higher effort did not consistently increase detection or strict support.
+For example, Terra 6.1 at `xhigh` earned 11/17 detections and 4/17 strict;
+at `max` it earned 8/17 and 2/17 on those same cases. Each setting ran once
+per snapshot, so this difference is an observation, not an estimate of
+how often a repeat would give the same result.
+
 The matched comparison uses only cases that **every measured setting completed
 on its first attempt**. Each bug contributes its labeled issues; each control
 contributes one yes/no observation. The full coverage table includes settings
@@ -139,6 +150,11 @@ the model-backed investigation is a different check.
 
 <BenchmarkCases section="historical" />
 
+**Model-backed outcome:** the frozen scorer credited **0/16** active settings
+with detecting the pre-fix bug. On the fixed control, **15/16** reported at
+least one finding. A control flag records that a finding was persisted; it
+does not establish that the finding alleged this particular shallow-fetch bug.
+
 ## Lifecycle: eight repository histories
 
 These are sequences of commits and polls, scored separately from the 34
@@ -203,6 +219,8 @@ one scorer. Neither older study contributes observations to the frozen matrix.
 
 ## Reproduce the public report
 
+The [measured report](https://github.com/HamadTheIronside/code-crawler/blob/2430e2b/evals/benchmark/report.md)
+links all four public exports and gives commands to reproduce the profile totals.
 The [frozen case manifest](https://github.com/HamadTheIronside/code-crawler/blob/df0ed12/evals/snapshot-manifest.json)
 identifies each pair. The public exports contain case identifiers, revisions,
 label digests and metrics rather than private investigator histories. The
