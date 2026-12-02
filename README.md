@@ -24,9 +24,11 @@ Open the loopback `url` it prints and choose **Watch a repository**.
 `node apps/cli/main.mjs stop` shuts down the worker.
 [See a finding and its Memory map](site/src/content/docs/docs/guides/results/README.md).
 
-Choose **Settings → Skill checks** to run a Markdown review skill such as
+In the checkout from [PR #1](https://github.com/HamadTheIronside/code-crawler/pull/1),
+choose **Settings → Skill checks** to run a Markdown review skill such as
 [No AI Slop](https://github.com/petergyang/no-ai-slop) through your configured Pi model.
 [Install a pinned skill, preview its file scope, and enable it on a watch](site/src/content/docs/docs/guides/checks/README.md).
+The [skill evaluation](evals/no-ai-slop/README.md) uses writing fixtures separate from the code benchmark below.
 
 Choose **Usage** for the selected repository's saved inspections and model usage.
 The same report is available with `node apps/cli/main.mjs get-usage --repo <id>`
@@ -38,9 +40,9 @@ requests or account billing. Reading usage never starts an inspection.
 
 ## Model and effort comparison
 
-The expanded benchmark measures the **same crawler and prompt** under the
-operator’s selected models and reasoning efforts. It uses 17 bug/control
-pairs. [Read the per-case results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/)
+The benchmark uses the **same crawler and prompt** to look for bugs in committed
+code across 16 settings and 17 bug/control pairs.
+[Read the per-case results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/)
 or [inspect the measured report and replay commands](evals/benchmark/report.md).
 
 <!-- snapshot-matrix -->
@@ -153,15 +155,5 @@ The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are s
 
 **Separate lifecycle evidence:** The model-backed lifecycle experiment observed 128/128 first-attempt histories: 39 passed, 67 failed and 22 had incomplete evidence. [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).
 <!-- /snapshot-matrix -->
-
-## Historical deterministic check comparison
-
-![Grounded findings for two versions of the documented-charge check. Counts follow.](site/public/charge-comparison.svg)
-
-<!-- charge-study -->
-Grounded findings rose from 1/2 to 2/2 labeled bugs. Both versions returned no findings on 2/2 clean controls.
-<!-- /charge-study -->
-Historical deterministic checks on the same fixtures, rescored with v4;
-[cases and methodology](site/src/content/docs/docs/guides/evals/README.md#matched-fixture-comparison).
 
 [Build the website](site/README.md) · [Apache License 2.0](LICENSE)
