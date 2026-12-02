@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, liveLifecycleCaption, seconds, tokens } from './benchmark-data.mjs';
+import { benchmarkInputs, liveLifecycleCaption } from './benchmark-data.mjs';
 import { snapshotView, interpretation, availability, effortNote, writingStudy, models } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -54,26 +54,12 @@ function chart(report) {
 `;
 }
 
-function xy(title, efforts, axis, max, mark, values) {
-  return ['```mermaid', 'xychart-beta', `    title "${title}"`,
-    `    x-axis [${efforts.join(', ')}]`, `    y-axis "${axis}" 0 --> ${max}`,
-    `    ${mark} [${values.join(', ')}]`, '```'].join('\n');
-}
-
-function modelCharts(model, rows, timeMax) {
-  const efforts = rows.map(r => r.effort);
-  const { bugs } = rows[0].matched;
-  const found = xy(`${model.name}: bugs found by effort`, efforts, `Bugs found (of ${bugs})`, bugs,
-    'bar', rows.map(r => r.matched.detected));
-  const timed = rows.filter(r => r.matched.time.n);
-  const time = timed.length ? xy(`${model.name}: inspection time by effort`, timed.map(r=>r.effort),
-    'Median seconds', timeMax, 'line', timed.map(r=>Number((r.matched.time.value/1000).toFixed(2))))
-    : 'No elapsed times were reported for this model.';
-  const low = rows.find(r => r.effort === 'low')?.matched;
-  const max = rows.find(r => r.effort === 'max')?.matched;
-  const change = low && max ? `From low to max, median wall-clock time went from ${seconds(low.time.value)} to ${seconds(max.time.value)} seconds; median reported tokens went from ${tokens(low.usage.value)} to ${tokens(max.usage.value)}.`
-    : '';
-  return [found, time, change].filter(Boolean).join('\n\n');
+function comparisonChart(title, rows, axis, max, value) {
+  const labels = rows.map(p => `"${p.effort} · ${models.find(m => m.id === p.model).short}"`);
+  return ['```mermaid', '---', 'config:', '  xyChart:', '    width: 410',
+    `    height: ${100 + rows.length * 28}`, '    showDataLabel: true', '---',
+    'xychart-beta horizontal', `    title "${title}"`, `    x-axis [${labels.join(', ')}]`,
+    `    y-axis "${axis}" 0 --> ${max}`, `    bar [${rows.map(value).join(', ')}]`, '```'].join('\n');
 }
 
 const { report, lifecycle } = benchmarkInputs();
@@ -88,15 +74,12 @@ const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
 const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
 if (view) {
   output.push(view.intro, `**${view.top}** ${view.contrast}`, interpretation,
-    'Each model has two charts: bars count detections on the same bugs; the line shows median wall-clock seconds per inspection. Axes use the same scales across models. Only Terra measured `none` (Pi `off`).');
+    'Read the rows within each effort to compare **Astra 6.2, Terra 6.1 and Sol 6.2**. Only Terra measured `none` (Pi `off`).',
+    comparisonChart('Bugs found by setting', view.rows, `Bugs found (of ${report.commonBugs})`, report.commonBugs, r => r.matched.detected));
   const timed = view.rows.filter(r => r.matched.time.n);
-  const timeMax = Math.max(10, Math.ceil(Math.max(...timed.map(r => r.matched.time.value))/10000)*10);
-  for (const model of models) {
-    const rows = view.rows.filter(r => r.model === model.id);
-    if (!rows.length) continue;
-    const charts = modelCharts(model, rows, timeMax);
-    output.push(model.id === 'gpt-6.1-terra' ? charts :
-      `<details><summary>${model.name}: detections and inspection time</summary>\n\n${charts}\n\n</details>`);
+  if (timed.length) {
+    const timeMax = Math.ceil(Math.max(...timed.map(r => r.matched.time.value)) / 5000) * 5 || 5;
+    output.push(comparisonChart('Time per inspection', timed, 'Median seconds', timeMax, r => Number((r.matched.time.value/1000).toFixed(2))));
   }
   output.push(`### Exact results for all ${view.rows.length} settings`, table(view.table),
     `${view.missing} ${effortNote}`, view.historical, availability,

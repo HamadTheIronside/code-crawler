@@ -3,17 +3,16 @@ import { ratio, seconds, tokens } from './benchmark-data.mjs';
 
 export const effortOrder = ['none', 'low', 'medium', 'high', 'xhigh', 'max'];
 export const models = [
-  { id: 'gpt-6.1-terra', name: 'Terra 6.1' },
-  { id: 'gpt-6.2-astra', name: 'Astra 6.2' },
-  { id: 'gpt-6.2-sol', name: 'Sol 6.2' },
+  { id: 'gpt-6.2-astra', name: 'Astra 6.2', short: 'Astra' },
+  { id: 'gpt-6.1-terra', name: 'Terra 6.1', short: 'Terra' },
+  { id: 'gpt-6.2-sol', name: 'Sol 6.2', short: 'Sol' },
 ];
 
 export function snapshotView(report) {
   if (!report?.commonBugs || !report.commonControls) return null;
-  const rows = models.flatMap(model => report.measured.filter(p => p.model === model.id)
-    .sort((a, b) => effortOrder.indexOf(a.effort) - effortOrder.indexOf(b.effort)));
-  assert.equal(rows.length, report.measured.length, 'Map every measured model before rendering');
-  assert.ok(rows.every(p => effortOrder.includes(p.effort)), 'Map every measured effort before rendering');
+  const rows = effortOrder.flatMap(effort => models.flatMap(model =>
+    report.measured.filter(p => p.model === model.id && p.effort === effort)));
+  assert.equal(rows.length, report.measured.length, 'Map every measured model and effort before rendering');
   const { commonBugs, commonControls } = report;
   const total = report.commonCases.length * rows.length;
   const intro = `${commonBugs} distinct code bugs and ${commonControls} matched clean revisions: ${report.commonCases.length} inspections per setting. Across ${rows.length} measured settings, that gives ${total} snapshot inspections. This preview compares first attempts with the same crawler and prompt.`;
@@ -25,7 +24,7 @@ export function snapshotView(report) {
   const high = terra.find(p => p.effort === 'xhigh')?.matched;
   const low = terra.find(p => p.effort === 'low')?.matched;
   const contrast = low && high
-    ? `Terra’s xhigh setting earned strict source support on ${high.supported} detections and flagged ${ratio(high.flagged, high.controls)} clean controls; median time was ${seconds(high.time.value)} s. At low it found ${ratio(low.detected, low.bugs)} (${low.supported} strict), flagged ${ratio(low.flagged, low.controls)} controls and took ${seconds(low.time.value)} s at the median.`
+    ? `Terra’s xhigh setting earned strict source support on ${high.supported} detections and flagged ${ratio(high.flagged, high.controls)} clean controls. At low it found ${ratio(low.detected, low.bugs)} (${low.supported} strict) and flagged ${ratio(low.flagged, low.controls)} controls. From low to xhigh, median time rose from ${seconds(low.time.value)} to ${seconds(high.time.value)} seconds; median reported tokens rose from ${tokens(low.usage.value)} to ${tokens(high.usage.value)}.`
     : '';
   const historyCases = rows.flatMap(p => p.trials.filter(t =>
     ['historical', 'historical-clean'].includes(t.id) && report.commonCases.includes(t.id)));

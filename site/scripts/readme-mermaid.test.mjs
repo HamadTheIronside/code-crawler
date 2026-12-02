@@ -12,23 +12,25 @@ const profiles = ['evals/benchmark/results.json', 'evals/benchmark/sol-6.2/resul
   .flatMap(file => JSON.parse(read(file)).profiles).filter(p => p.model !== 'gpt-6.1-sol');
 const order = ['none','low','medium','high','xhigh','max'];
 
-test('six native figures plot exactly the measured efforts, detection counts and median seconds', () => {
-  assert.equal(blocks.length, 6);
+test('both native figures compare all 16 settings together, outside collapsed details', () => {
+  const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
+  assert.equal([...visible.matchAll(/```mermaid\n/g)].length, 2, 'two default-visible head-to-head figures');
+  assert.equal(blocks.length, 2);
   assert.equal(profiles.length, 16);
-  for (const [id,label] of [['gpt-6.1-terra','Terra 6.1'], ['gpt-6.2-astra','Astra 6.2'], ['gpt-6.2-sol','Sol 6.2']]) {
-    const rows = profiles.filter(p => p.model === id).sort((a,b) => order.indexOf(a.effort)-order.indexOf(b.effort));
-    for (const [mark,axis,values] of [
-      ['bar','"Bugs found (of 17)" 0 --> 17',rows.map(p=>p.summary.bugsDetected)],
-      ['line','"Median seconds" 0 --> 80',rows.map(p=>Number((p.summary.medianElapsedMs/1000).toFixed(2)))],
-    ]) {
-      const block = blocks.find(b=>b.includes(`title "${label}:`) && b.includes(`\n    ${mark} [`));
-      assert.ok(block,`${label} ${mark}`);
-      assert.ok(block.startsWith('xychart-beta\n'));
-      assert.ok(block.includes(`x-axis [${rows.map(p=>p.effort).join(', ')}]`));
-      assert.ok(block.includes(`y-axis ${axis}`));
-      assert.ok(block.includes(`${mark} [${values.join(', ')}]`));
-      assert.equal(block.match(/^\s+(bar|line) \[/gm).length,1);
-    }
+  const names = {'gpt-6.2-astra':'Astra', 'gpt-6.1-terra':'Terra', 'gpt-6.2-sol':'Sol'};
+  const rows = order.flatMap(e => Object.keys(names).flatMap(model => profiles.filter(p => p.effort === e && p.model === model)));
+  const labels = rows.map(p => `"${p.effort} · ${names[p.model]}"`);
+  assert.equal(new Set(labels).size,16);
+  for (const [index,axis,values] of [
+    [0,'"Bugs found (of 17)" 0 --> 17',rows.map(p=>p.summary.bugsDetected)],
+    [1,'"Median seconds" 0 --> 75',rows.map(p=>Number((p.summary.medianElapsedMs/1000).toFixed(2)))],
+  ]) {
+    const block = blocks[index];
+    assert.ok(block.includes('xychart-beta horizontal\n'));
+    assert.ok(block.includes(`x-axis [${labels.join(', ')}]`));
+    assert.ok(block.includes(`y-axis ${axis}`));
+    assert.ok(block.includes(`bar [${values.join(', ')}]`));
+    assert.equal(block.match(/^\s+(bar|line) \[/gm).length,1);
   }
 });
 

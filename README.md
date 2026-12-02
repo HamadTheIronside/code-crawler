@@ -46,93 +46,61 @@ requests or account billing. Reading usage never starts an inspection.
 <!-- snapshot-matrix -->
 17 distinct code bugs and 17 matched clean revisions: 34 inspections per setting. Across 16 measured settings, that gives 544 snapshot inspections. This preview compares first attempts with the same crawler and prompt.
 
-**Terra 6.1 at xhigh found the most bugs: 11/17.** Terra’s xhigh setting earned strict source support on 4 detections and flagged 3/17 clean controls; median time was 12.87 s. At low it found 10/17 (3 strict), flagged 1/17 controls and took 8.22 s at the median.
+**Terra 6.1 at xhigh found the most bugs: 11/17.** Terra’s xhigh setting earned strict source support on 4 detections and flagged 3/17 clean controls. At low it found 10/17 (3 strict) and flagged 1/17 controls. From low to xhigh, median time rose from 8.22 to 12.87 seconds; median reported tokens rose from 3,266 to 3,407.5.
 
 Strict support means the cited source met the evidence rubric for a detected bug. A control is flagged if any finding was reported.
 
-Each model has two charts: bars count detections on the same bugs; the line shows median wall-clock seconds per inspection. Axes use the same scales across models. Only Terra measured `none` (Pi `off`).
+Read the rows within each effort to compare **Astra 6.2, Terra 6.1 and Sol 6.2**. Only Terra measured `none` (Pi `off`).
 
 ```mermaid
-xychart-beta
-    title "Terra 6.1: bugs found by effort"
-    x-axis [none, low, medium, high, xhigh, max]
+---
+config:
+  xyChart:
+    width: 410
+    height: 548
+    showDataLabel: true
+---
+xychart-beta horizontal
+    title "Bugs found by setting"
+    x-axis ["none · Terra", "low · Astra", "low · Terra", "low · Sol", "medium · Astra", "medium · Terra", "medium · Sol", "high · Astra", "high · Terra", "high · Sol", "xhigh · Astra", "xhigh · Terra", "xhigh · Sol", "max · Astra", "max · Terra", "max · Sol"]
     y-axis "Bugs found (of 17)" 0 --> 17
-    bar [9, 10, 9, 9, 11, 8]
+    bar [9, 6, 10, 10, 6, 9, 7, 7, 9, 8, 7, 11, 8, 8, 8, 8]
 ```
 
 ```mermaid
-xychart-beta
-    title "Terra 6.1: inspection time by effort"
-    x-axis [none, low, medium, high, xhigh, max]
-    y-axis "Median seconds" 0 --> 80
-    line [9.22, 8.22, 10.35, 10.65, 12.87, 44.57]
+---
+config:
+  xyChart:
+    width: 410
+    height: 548
+    showDataLabel: true
+---
+xychart-beta horizontal
+    title "Time per inspection"
+    x-axis ["none · Terra", "low · Astra", "low · Terra", "low · Sol", "medium · Astra", "medium · Terra", "medium · Sol", "high · Astra", "high · Terra", "high · Sol", "xhigh · Astra", "xhigh · Terra", "xhigh · Sol", "max · Astra", "max · Terra", "max · Sol"]
+    y-axis "Median seconds" 0 --> 75
+    bar [9.22, 21.24, 8.22, 11.91, 20.06, 10.35, 13.45, 22.08, 10.65, 16.57, 32.78, 12.87, 20.61, 73.32, 44.57, 39.12]
 ```
-
-From low to max, median wall-clock time went from 8.22 to 44.57 seconds; median reported tokens went from 3,266 to 4,643.
-
-<details><summary>Astra 6.2: detections and inspection time</summary>
-
-```mermaid
-xychart-beta
-    title "Astra 6.2: bugs found by effort"
-    x-axis [low, medium, high, xhigh, max]
-    y-axis "Bugs found (of 17)" 0 --> 17
-    bar [6, 6, 7, 7, 8]
-```
-
-```mermaid
-xychart-beta
-    title "Astra 6.2: inspection time by effort"
-    x-axis [low, medium, high, xhigh, max]
-    y-axis "Median seconds" 0 --> 80
-    line [21.24, 20.06, 22.08, 32.78, 73.32]
-```
-
-From low to max, median wall-clock time went from 21.24 to 73.32 seconds; median reported tokens went from 3,362 to 5,221.5.
-
-</details>
-
-<details><summary>Sol 6.2: detections and inspection time</summary>
-
-```mermaid
-xychart-beta
-    title "Sol 6.2: bugs found by effort"
-    x-axis [low, medium, high, xhigh, max]
-    y-axis "Bugs found (of 17)" 0 --> 17
-    bar [10, 7, 8, 8, 8]
-```
-
-```mermaid
-xychart-beta
-    title "Sol 6.2: inspection time by effort"
-    x-axis [low, medium, high, xhigh, max]
-    y-axis "Median seconds" 0 --> 80
-    line [11.91, 13.45, 16.57, 20.61, 39.12]
-```
-
-From low to max, median wall-clock time went from 11.91 to 39.12 seconds; median reported tokens went from 3,407 to 4,759.5.
-
-</details>
 
 ### Exact results for all 16 settings
 
 | Model | Effort | Found / bugs | Strict / bugs | Flagged / controls | Median seconds | Median reported tokens |
 | --- | --- | --- | --- | --- | --- | --- |
 | gpt-6.1-terra | none | 9/17 | 3/17 | 4/17 | 9.22 (n=34) | 3,300.5 (n=34) |
-| gpt-6.1-terra | low | 10/17 | 3/17 | 1/17 | 8.22 (n=34) | 3,266 (n=34) |
-| gpt-6.1-terra | medium | 9/17 | 3/17 | 2/17 | 10.35 (n=34) | 3,273 (n=34) |
-| gpt-6.1-terra | high | 9/17 | 3/17 | 3/17 | 10.65 (n=34) | 3,329 (n=34) |
-| gpt-6.1-terra | xhigh | 11/17 | 4/17 | 3/17 | 12.87 (n=34) | 3,407.5 (n=34) |
-| gpt-6.1-terra | max | 8/17 | 2/17 | 4/17 | 44.57 (n=34) | 4,643 (n=34) |
 | gpt-6.2-astra | low | 6/17 | 1/17 | 4/17 | 21.24 (n=34) | 3,362 (n=34) |
-| gpt-6.2-astra | medium | 6/17 | 2/17 | 2/17 | 20.06 (n=34) | 3,364.5 (n=34) |
-| gpt-6.2-astra | high | 7/17 | 2/17 | 2/17 | 22.08 (n=34) | 3,480 (n=33) |
-| gpt-6.2-astra | xhigh | 7/17 | 2/17 | 3/17 | 32.78 (n=34) | 3,589.5 (n=34) |
-| gpt-6.2-astra | max | 8/17 | 2/17 | 3/17 | 73.32 (n=34) | 5,221.5 (n=34) |
+| gpt-6.1-terra | low | 10/17 | 3/17 | 1/17 | 8.22 (n=34) | 3,266 (n=34) |
 | gpt-6.2-sol | low | 10/17 | 3/17 | 4/17 | 11.91 (n=34) | 3,407 (n=34) |
+| gpt-6.2-astra | medium | 6/17 | 2/17 | 2/17 | 20.06 (n=34) | 3,364.5 (n=34) |
+| gpt-6.1-terra | medium | 9/17 | 3/17 | 2/17 | 10.35 (n=34) | 3,273 (n=34) |
 | gpt-6.2-sol | medium | 7/17 | 1/17 | 4/17 | 13.45 (n=34) | 3,514.5 (n=34) |
+| gpt-6.2-astra | high | 7/17 | 2/17 | 2/17 | 22.08 (n=34) | 3,480 (n=33) |
+| gpt-6.1-terra | high | 9/17 | 3/17 | 3/17 | 10.65 (n=34) | 3,329 (n=34) |
 | gpt-6.2-sol | high | 8/17 | 2/17 | 4/17 | 16.57 (n=34) | 3,634 (n=34) |
+| gpt-6.2-astra | xhigh | 7/17 | 2/17 | 3/17 | 32.78 (n=34) | 3,589.5 (n=34) |
+| gpt-6.1-terra | xhigh | 11/17 | 4/17 | 3/17 | 12.87 (n=34) | 3,407.5 (n=34) |
 | gpt-6.2-sol | xhigh | 8/17 | 2/17 | 6/17 | 20.61 (n=34) | 3,815.5 (n=34) |
+| gpt-6.2-astra | max | 8/17 | 2/17 | 3/17 | 73.32 (n=34) | 5,221.5 (n=34) |
+| gpt-6.1-terra | max | 8/17 | 2/17 | 4/17 | 44.57 (n=34) | 4,643 (n=34) |
 | gpt-6.2-sol | max | 8/17 | 2/17 | 5/17 | 39.12 (n=34) | 4,759.5 (n=34) |
 
 Astra 6.2 high lacks a token total for lost-update-clean. Its median is 3,480 reported tokens (n=33). Medians use known first-attempt measurements on the shared revisions. Terra’s none is Pi off. One run per revision does not establish a general ranking.
