@@ -15,6 +15,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
                               check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false,
                               onlyKey?: string) {
   let inspection: Inspection;
+  const start = performance.now();
   try {
     if (!implementation) throw new Error("Check unavailable");
     if (implementation.apiVersion !== 1) throw new Error("Incompatible check API");
@@ -29,6 +30,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason] };
   }
   const { findings, interpretations, tests, corrections, ...details } = inspection;
+  if (details.agent) details.agent.elapsedMs = performance.now() - start;
   for (const test of tests ?? []) {
     const finding = findings.find(f => f.key === test.key);
     if (finding) finding.testEvidence = await collectEvidence(directory, revision, test, localOnly);

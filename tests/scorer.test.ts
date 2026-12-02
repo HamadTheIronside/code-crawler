@@ -45,6 +45,32 @@ test("grounded paraphrase survives shifted lines; duplicates cannot earn another
   assert.deepEqual(result.hits, [issue.id]);
   assert.deepEqual(result.duplicates, [f.key]);
 });
+test("equivalent structured facts and focused enclosing spans ground regardless of display-role wording", () => {
+  const f = report();
+  f.claim.kind = "stale_comment";
+  f.claim = { ...f.claim, explanation: "The test agrees with the constant." };
+  const expand = (index: number, before: number, after: number) => {
+    const c = f.evidence[index];
+    c.start -= before; c.end += after; c.role = "support for the diagnosis";
+    c.excerpt = sources[c.path].split("\n").slice(c.start - 1, c.end).join("\n");
+  };
+  expand(0, 0, 0); expand(1, 1, 1); expand(2, 1, 1);
+  assert.deepEqual(score(label, { ...obs, findings: [f] }).grounded, [issue.id]);
+  // An unrelated genuine import outside the test is not a focused expansion.
+  expand(2, f.evidence[2].start - 2, 0);
+  const wide = score(label, { ...obs, findings: [f] });
+  assert.deepEqual(wide.hits, [issue.id]); assert.deepEqual(wide.unsupported, [f.key]);
+});
+test("wrong, swapped or missing quantitative facts do not match, even with correct numbers in citations", () => {
+  for (const example of [{ input: 10000, documentedResult: 201, implementedResult: 500 },
+    { input: 10000, documentedResult: 500, implementedResult: 200 }, { input: 10000, implementedResult: 500 }]) {
+    const f = report();
+    f.claim.example = example;
+    f.summary = "The comment says 2%, while the function and its test return 500 for 10,000.";
+    const result = score(label, { ...obs, findings: [f] });
+    assert.deepEqual(result.hits, []); assert.deepEqual(result.missed, [issue.id]);
+  }
+});
 test("wrong revision, irrelevant genuine line, or missing side fails evidence independently", () => {
   for (const change of [(f: Finding) => f.evidence[0].revision = "old",
     (f: Finding) => Object.assign(f.evidence[0], { start: 3, end: 3, excerpt: sources["pricing.ts"].split("\n")[2] }),

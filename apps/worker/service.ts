@@ -3,7 +3,6 @@ import { getSettings, openStore, updateSettings } from "../../packages/core/stor
 import { resolve, dirname } from "node:path";
 import { git, snapshot } from "../../packages/git/snapshot.ts";
 import { Monitor } from "../../packages/core/monitor.ts";
-import { inspect } from "../../packages/core/jobs.ts";
 import { readMemory } from "../../packages/memory/store.ts";
 import { sourceChecks } from "../../packages/checks/index.ts";
 import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
@@ -133,19 +132,12 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (Object.keys(input).length !== 2 || typeof repo !== "string" || typeof check !== "string") throw new RequestError(400, "Expected repo and check");
         const directory = db.prepare("SELECT directory FROM repositories WHERE id=?").get(repo)?.directory;
         if (typeof directory !== "string") throw new RequestError(404, "Unknown repository");
-        const implementation = monitor.check(repo, check);
         let revision = "";
         try {
           const watched = db.prepare("SELECT head FROM watches WHERE repo=?").get(repo);
           revision = watched ? String(watched.head ?? "") : git(directory, ["rev-parse", "--verify", "HEAD^{commit}"]).trim();
         } catch { /* The incomplete run still has a durable record. */ }
-        if (implementation) {
-          const previous = db.prepare(`SELECT lastRun FROM jobs WHERE repo=? AND revision=? AND checkId=? AND version=? AND status='completed'`)
-            .get(repo, revision, check, implementation.version);
-          if (previous) return send(201, { id: previous.lastRun });
-        }
-        const record = await inspect(db, repo, directory, revision, check, implementation, undefined, undefined, !allowRegistry);
-        return send(201, { id: record.id });
+        return send(201, { id: await monitor.runCheck(repo, directory, revision, check, true) });
       }
       if (req.method === "GET" && url.pathname.startsWith("/v1/check-runs/")) {
         const row = db.prepare("SELECT record FROM runs WHERE id=?").get(url.pathname.slice("/v1/check-runs/".length));

@@ -1,0 +1,76 @@
+import { arr, compile, int, num, obj, opt, str, type Static } from "@earendil-works/pi-schema";
+import type { Inspection, Snapshot } from "../plugin-api/index.ts";
+
+const text = str({ minLength: 1 });
+const evidence = arr(obj({
+  role: text, path: text, start: int({ minimum: 1 }), end: int({ minimum: 1 }),
+}), { minItems: 1, description: "Exact one-based inclusive spans in committed files you have read." });
+
+export const reportSchema = obj({
+  findings: arr(obj({
+    key: text, summary: text, tags: arr(text),
+    claim: obj({
+      kind: str({ minLength: 1, description: "Use the crawler's existing kinds where applicable: stale-comment, missing-return-property, unused-private-function. Other specific kinds are allowed." }),
+      subject: obj({ path: text, symbol: text }),
+      documented: opt(obj({ unit: text, value: num() }, { description: "For a numerical policy, the rule as documented, with its unit (e.g. percent)." })),
+      example: opt(obj({ input: num(), documentedResult: num(), implementedResult: num() },
+        { description: "For a numerical discrepancy, evaluate both rules at the same concrete input from source or tests." })),
+      promised: opt(str({ description: "For non-numeric stale comments, the documented behavior." })),
+      actual: opt(str({ description: "For non-numeric stale comments, the behavior supported by code and intent." })),
+      callee: opt(str({ description: "For a missing return property, the called symbol." })),
+      property: opt(str({ description: "For a missing return property, the field the caller reads." })),
+    }, { open: true, description: "Assert the distinguishing facts here; include unknown kinds' facts as additional properties." }),
+    evidence,
+  })),
+  diagnostics: arr(text, { description: "Unresolved questions and coverage gaps, as strings." }),
+  interpretations: opt(arr(obj({ feature: text, text, evidence }))),
+});
+type Report = Static<typeof reportSchema>;
+const validator = compile(reportSchema);
+
+// Pi normally coerces tool arguments. Check the original before that step.
+export function strictReport(value: unknown): Report {
+  if (!validator.check(value)) throw new Error(validator.errors(value).map(e => `${e.path}: ${e.message}`).join("; "));
+  for (const { key, claim } of value.findings) {
+    const kind = claim.kind.toLowerCase().replace(/[\s_-]+/g, "-");
+    if (kind === "stale-comment" && !(claim.documented && claim.example) &&
+        (claim.documented || claim.example || !claim.promised?.trim() || !claim.actual?.trim()))
+      throw new Error(`${key}: provide documented and example for a numeric rule, or promised and actual for a non-numeric contradiction`);
+    if (kind === "missing-return-property" && !(claim.callee?.trim() && claim.property?.trim()))
+      throw new Error(`${key}: identify the callee and the missing property in the structured claim`);
+  }
+  return value;
+}
+
+export function sourceLines(text: string) {
+  return text === "" ? [] : text.replace(/\n$/, "").split("\n");
+}
+
+export function inspection(value: unknown, snapshot: Snapshot, examined: Set<string>): Inspection {
+  const report = strictReport(value);
+  function requireRead(path: string) {
+    if (!examined.has(path)) throw new Error(`Read ${path} with read_source before submitting it as evidence`);
+  }
+  function ground(spans: Static<typeof evidence>) {
+    return spans.map(c => {
+      requireRead(c.path);
+      const lines = sourceLines(snapshot.read(c.path));
+      if (c.end < c.start || c.end > lines.length)
+        throw new Error(`Invalid range ${c.start}-${c.end} in ${c.path} (${lines.length} lines)`);
+      return { ...c, revision: snapshot.revision, excerpt: lines.slice(c.start - 1, c.end).join("\n") };
+    });
+  }
+  if (!examined.size) throw new Error("Read committed source before submitting a review, even with no findings");
+  const keys = new Set<string>();
+  const findings = report.findings.map(f => {
+    requireRead(f.claim.subject.path);
+    if (keys.has(f.key)) throw new Error(`Duplicate finding key: ${f.key}`);
+    keys.add(f.key);
+    return { ...f, key: `pi-review:${f.key}`, evidence: ground(f.evidence) };
+  });
+  const interpretations = report.interpretations?.map(i => ({
+    ...i, basis: "pi" as const, status: "Verified" as const, evidence: ground(i.evidence),
+  }));
+  return { status: "completed", findings, interpretations, diagnostics: report.diagnostics,
+    examined: [...examined].map(path => ({ path, detail: "Read committed source" })) };
+}

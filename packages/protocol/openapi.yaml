@@ -382,6 +382,24 @@ components:
       properties:
         gitPollSeconds: { $ref: '#/components/schemas/Interval' }
         releasePollSeconds: { $ref: '#/components/schemas/Interval' }
+    AgentTurn:
+      type: object
+      required: [provider,model,responseModel,requestedEffort,effort,tokens]
+      properties:
+        provider: { type: string, nullable: true }
+        model: { type: string, nullable: true, description: "Model on the observed runtime turn" }
+        responseModel: { type: string, nullable: true, description: "Provider response model identifier, when reported" }
+        requestedEffort: { type: string, nullable: true }
+        effort: { type: string, nullable: true, description: "Observed provider-native reasoning effort" }
+        tokens: { type: integer, nullable: true, minimum: 0 }
+    AgentTrace:
+      type: object
+      required: [runtime,turns]
+      properties:
+        runtime: { type: string }
+        unsupportedEffort: { type: string }
+        elapsedMs: { type: number, minimum: 0 }
+        turns: { type: array, items: { $ref: '#/components/schemas/AgentTurn' } }
     CheckRun:
       type: object
       required: [id, repo, revision, check, checkVersion, status, examined, diagnostics]
@@ -391,6 +409,7 @@ components:
         revision: { type: string }
         check: { type: string }
         checkVersion: { type: string }
+        agent: { $ref: '#/components/schemas/AgentTrace' }
         status: { type: string, enum: [completed, incomplete] }
         diagnostics: { type: array, items: { type: string } }
         examined:

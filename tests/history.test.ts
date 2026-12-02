@@ -18,9 +18,46 @@ function row(keys: string[]): RecordV1 {
 }
 test("equal totals still name the lost hit and new false alarm under a common rubric", () => {
   const [diff] = compare([row(["first", "previous noise"])], [row(["second", "new noise"])]);
+  assert.equal(diff.status, "comparable");
   assert.deepEqual(diff.lostHits, ["first"]);
   assert.deepEqual(diff.newFalseAlarms, ["new noise"]);
   assert.deepEqual(diff.gainedHits, ["second"]);
+});
+
+test("controlled profile histories compare only matched cases and distinguish unknown effort or usage from zero", () => {
+  const profiled = (effort: string, tokens: number | null) => {
+    const r = row(effort === "high" ? ["first"] : []);
+    r.profile = { name: `synthetic-${effort}`, provider: "test", model: "script", effort };
+    r.model = "test/script";
+    r.run.agent = { runtime: "pi", elapsedMs: 120, turns: [{ provider: "test", model: "script", responseModel: null,
+      requestedEffort: effort, effort, tokens }] };
+    return r;
+  };
+  const low = profiled("low", null), high = profiled("high", 0);
+  const only = { ...high, caseId: "separate control", label: { ...high.label, issues: [] } };
+  const [unmatched, delta] = compare([low], [only, high], "profiles");
+  assert.equal(unmatched.status, "non-comparable");
+  assert.equal(unmatched.left, null);
+  assert.equal(unmatched.right?.cleanControl, true);
+  assert.deepEqual(unmatched.right?.score.falseAlarms, ["first"]);
+  assert.equal(delta.status, "comparable");
+  assert.deepEqual(delta.gainedHits, ["first"]);
+  assert.equal(delta.left?.tokens, null);
+  assert.equal(delta.right?.tokens, 0);
+  assert.equal(delta.left?.elapsedMs, 120);
+  assert.equal(compare([low], [high], "builds")[0].status, "non-comparable");
+  for (const change of [{ build: "other" }, { scorerVersion: "other" }, { revision: "other" }])
+    assert.equal(compare([low], [{ ...high, ...change }], "profiles")[0].status, "non-comparable");
+  high.run.agent!.turns[0].effort = "low"; // Both aliases resolved to the same native setting.
+  assert.equal(compare([low], [high], "profiles")[0].status, "non-comparable");
+  high.run.agent!.turns[0].effort = null;
+  assert.equal(compare([low], [high], "profiles")[0].right?.effortState, "unknown");
+  high.run.status = "incomplete";
+  high.run.agent!.unsupportedEffort = "high";
+  const [incomplete] = compare([low], [high], "profiles");
+  assert.equal(incomplete.status, "incomplete");
+  assert.equal(incomplete.right?.effortState, "unsupported");
+  assert.deepEqual(incomplete.right?.score.missed, []);
 });
 test("changed labels and incomplete inspections cannot claim gains; tool changes are visible", () => {
   const a = row(["first"]), b = row(["first"]);

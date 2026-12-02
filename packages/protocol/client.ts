@@ -143,6 +143,41 @@ export interface Settings {
   releasePollSeconds: Interval;
 }
 
+export interface AgentTurn {
+  /** @nullable */
+  provider: string | null;
+  /**
+     * Model on the observed runtime turn
+     * @nullable
+     */
+  model: string | null;
+  /**
+     * Provider response model identifier, when reported
+     * @nullable
+     */
+  responseModel: string | null;
+  /** @nullable */
+  requestedEffort: string | null;
+  /**
+     * Observed provider-native reasoning effort
+     * @nullable
+     */
+  effort: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  tokens: number | null;
+}
+
+export interface AgentTrace {
+  runtime: string;
+  unsupportedEffort?: string;
+  /** @minimum 0 */
+  elapsedMs?: number;
+  turns: AgentTurn[];
+}
+
 export type CheckRunStatus = typeof CheckRunStatus[keyof typeof CheckRunStatus];
 
 
@@ -163,6 +198,7 @@ export interface CheckRun {
   revision: string;
   check: string;
   checkVersion: string;
+  agent?: AgentTrace;
   status: CheckRunStatus;
   diagnostics: string[];
   examined: CheckRunExaminedItem[];

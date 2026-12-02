@@ -31,6 +31,7 @@ export class Monitor {
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
   private active = new Map<string, Promise<void>>();
+  private runningChecks = new Map<string, Promise<string>>();
   private releases?: ReleaseMonitor;
   private localOnly: boolean;
   constructor(db: DatabaseSync, state: string, checks: readonly Check[], allowRegistry = true) {
@@ -72,6 +73,27 @@ export class Monitor {
     });
   }
   check(repo: string, id: string) { return (this.byRepo.get(repo) ?? this.checks).find(c => c.id === id); }
+  async runCheck(repo: string, directory: string, revision: string, id: string, explicit: boolean) {
+    const check = this.check(repo, id);
+    const key = [repo, revision, id, check?.version ?? "unavailable"];
+    const token = JSON.stringify(key);
+    const running = this.runningChecks.get(token);
+    // Explicit callers share the receipt. A poll can move on to a newer SHA
+    // while an explicit retry of an older SHA is still running.
+    if (running) return explicit ? running : undefined;
+    const job = this.db.prepare("SELECT status,lastRun FROM jobs WHERE repo=? AND revision=? AND checkId=? AND version=?").get(...key);
+    // A settled model failure waits for a new input or an operator. Interrupted jobs still recover their transcript.
+    if (job?.lastRun && (job.status === "completed" || (check?.model && job.status === "incomplete" && !explicit)))
+      return String(job.lastRun);
+    if (job) this.db.prepare("UPDATE jobs SET status='running',attempts=attempts+1 WHERE repo=? AND revision=? AND checkId=? AND version=?").run(...key);
+    const task = inspect(this.db, repo, directory, revision, id, check, job ? run => {
+      this.db.prepare("UPDATE jobs SET status=?,lastRun=? WHERE repo=? AND revision=? AND checkId=? AND version=?")
+        .run(run.status, run.id, ...key);
+    } : undefined, typeof job?.lastRun === "string" ? job.lastRun : undefined, this.localOnly).then(run => run.id);
+    this.runningChecks.set(token, task);
+    try { return await task; }
+    finally { this.runningChecks.delete(token); }
+  }
   settingsChanged() {
     this.db.prepare("UPDATE watches SET nextGit=coalesce(lastGit,0)+?").run(getSettings(this.db).gitPollSeconds * 1000);
     this.releases?.settingsChanged();
@@ -133,17 +155,12 @@ export class Monitor {
       "Could not fetch or prepare advertised Git head; check connectivity, credentials and branch"; }
     try {
       // Old queued jobs still read their own retained objects, even after a rewrite.
-      const jobs = this.db.prepare("SELECT revision,checkId,version,lastRun FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
+      const jobs = this.db.prepare("SELECT revision,checkId,version FROM jobs WHERE repo=? AND status!='completed' ORDER BY rowid").all(repo);
       for (const job of jobs) {
         this.abort.signal.throwIfAborted();
         const check = this.check(repo, String(job.checkId));
         if (!check || check.version !== job.version) continue;
-        const key = [repo, job.revision, check.id, check.version];
-        this.db.prepare("UPDATE jobs SET status='running',attempts=attempts+1 WHERE repo=? AND revision=? AND checkId=? AND version=?").run(...key);
-        await inspect(this.db, repo, directory, String(job.revision), check.id, check, run => {
-          this.db.prepare("UPDATE jobs SET status=?,lastRun=? WHERE repo=? AND revision=? AND checkId=? AND version=?")
-            .run(run.status, run.id, ...key);
-        }, typeof job.lastRun === "string" ? job.lastRun : undefined, this.localOnly);
+        await this.runCheck(repo, directory, String(job.revision), check.id, false);
       }
     } catch { diagnostic ??= "Could not complete pending inspection"; }
     const now = Date.now();
@@ -154,6 +171,7 @@ export class Monitor {
     clearTimeout(this.timer);
     this.abort.abort();
     await Promise.allSettled(this.active.values());
+    await Promise.allSettled(this.runningChecks.values());
     await this.releases?.close();
   }
 }
