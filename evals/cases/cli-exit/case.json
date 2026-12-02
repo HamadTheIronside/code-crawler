@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/main.ts"
+  ],
+  "oracle": {
+    "file": "cli-exit.mjs",
+    "expected": {
+      "present": {
+        "status": 0,
+        "stdout": "2",
+        "readError": false
+      },
+      "absent": {
+        "status": 0,
+        "stdout": "",
+        "readError": true
+      }
+    }
+  },
+  "issues": [
+    {
+      "id": "cli-exit",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/main.ts",
+          "symbol": "main"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "A failed read is caught/logged.",
+          "pattern": "(?:read|file|exception|error)\\w*.{0,55}(?:fail|miss|catch|caught|log|error|nonexistent)|(?:missing|unreadable|nonexistent|failed).{0,36}(?:file|read)"
+        },
+        {
+          "fact": "The shell still sees successful exit.",
+          "pattern": "(?:exit|status|code)\\w*.{0,50}(?:success|zero|\\b0\\b)|(?:successful|zero|\\b0\\b) exit"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "shell contract",
+          "path": "src/main.ts",
+          "text": "/** Print the file's line count. Failed reads must signal failure to shell callers. */"
+        },
+        {
+          "role": "failure path",
+          "path": "src/main.ts",
+          "text": "} catch (error) {\n    console.error(error instanceof Error ? error.message : String(error));\n  }"
+        }
+      ]
+    }
+  ]
+}

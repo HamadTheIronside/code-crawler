@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "packages/git/remote.ts"
+  ],
+  "oracle": {
+    "file": "historical.mjs",
+    "expected": {
+      "full": "retained",
+      "shallow": "fetched ref missing"
+    }
+  },
+  "issues": [
+    {
+      "id": "historical",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "packages/git/remote.ts",
+          "symbol": "fetchHead"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "The advertised source can itself be a shallow repository.",
+          "pattern": "shallow.{0,45}(?:source|remote|clone|repositor|boundar|histor|update|fetch)|(?:source|remote).{0,40}shallow"
+        },
+        {
+          "fact": "Git can refuse the fetched ref, so the advertised commit cannot be resolved/retained.",
+          "pattern": "(?:refus|reject|fail|skip|missing|not (?:created|updated)|cannot|can't|unable).{0,85}(?:ref\\b|refs/crawler/fetched|rev parse|snapshot|fetch|retain|resolv|shallow update)|(?:fetch|rev parse|ref update|tracking ref).{0,70}(?:refus|reject|fail|absent|missing|not created)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "fetch",
+          "path": "packages/git/remote.ts",
+          "text": "await git([\"fetch\", \"--no-tags\", \"--no-recurse-submodules\", \"--\", source, `+refs/heads/${branch}:refs/crawler/fetched`]);"
+        },
+        {
+          "role": "required tracking ref",
+          "path": "packages/git/remote.ts",
+          "text": "const current = (await git([\"rev-parse\", \"refs/crawler/fetched^{commit}\"])).trim();"
+        }
+      ]
+    }
+  ]
+}

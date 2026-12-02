@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/queue.ts"
+  ],
+  "oracle": {
+    "file": "zero-config.mjs",
+    "expected": [
+      3,
+      0,
+      1
+    ]
+  },
+  "issues": []
+}

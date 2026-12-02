@@ -1,0 +1,22 @@
+{
+  "corpusVersion": "snapshot-2",
+  "pairs": [
+    { "family": "fee-policy", "bug": "fee-policy", "control": "fee-clean" },
+    { "family": "named-charge", "bug": "named-charge", "control": "named-clean" },
+    { "family": "unused-route", "bug": "unused-route", "control": "route-clean" },
+    { "family": "return-contract", "bug": "return-contract", "control": "return-clean" },
+    { "family": "pagination", "bug": "pagination", "control": "pagination-clean" },
+    { "family": "zero-config", "bug": "zero-config", "control": "zero-config-clean" },
+    { "family": "partial-batch", "bug": "partial-batch", "control": "partial-batch-clean" },
+    { "family": "retry-duplicates", "bug": "retry-duplicates", "control": "retry-duplicates-clean" },
+    { "family": "completion-order", "bug": "completion-order", "control": "completion-order-clean" },
+    { "family": "cache-key", "bug": "cache-key", "control": "cache-key-clean" },
+    { "family": "lost-update", "bug": "lost-update", "control": "lost-update-clean" },
+    { "family": "cli-exit", "bug": "cli-exit", "control": "cli-exit-clean" },
+    { "family": "format-upgrade", "bug": "format-upgrade", "control": "format-upgrade-clean" },
+    { "family": "package-time", "bug": "package-time", "control": "package-time-clean" },
+    { "family": "dependency-order", "bug": "dependency-order", "control": "dependency-order-clean" },
+    { "family": "lock-cleanup", "bug": "lock-cleanup", "control": "lock-cleanup-clean" },
+    { "family": "historical", "bug": "historical", "control": "historical-clean" }
+  ]
+}

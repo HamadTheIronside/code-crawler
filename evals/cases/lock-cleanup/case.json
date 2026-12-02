@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/export.ts"
+  ],
+  "oracle": {
+    "file": "lock-cleanup.mjs",
+    "expected": {
+      "first": "Disk full",
+      "retry": "Export in progress",
+      "other": "written"
+    }
+  },
+  "issues": [
+    {
+      "id": "lock-cleanup",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/export.ts",
+          "symbol": "exportOnce"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "An exception from the write skips release.",
+          "pattern": "(?:write|export|callback).{0,70}(?:throw|reject|fail)|(?:throw|reject|fail)\\w*.{0,55}(?:write|export|callback)"
+        },
+        {
+          "fact": "A later export for that name remains locked.",
+          "pattern": "(?:remain|stuck|never|permanent|retain|leak|orphan|left|stay|leaves unreleased)\\w*.{0,60}(?:lock|active|set|in progress|remov|clear|release)|(?:later|subsequent|future|retry).{0,65}(?:block|reject|fail|busy|in progress|throw)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "acquisition",
+          "path": "src/export.ts",
+          "text": "if (active.has(name)) throw new Error(\"Export in progress\");\n  active.add(name);"
+        },
+        {
+          "role": "release",
+          "path": "src/export.ts",
+          "text": "await write();\n  active.delete(name);"
+        }
+      ]
+    }
+  ]
+}

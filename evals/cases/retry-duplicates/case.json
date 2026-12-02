@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/delivery.ts"
+  ],
+  "oracle": {
+    "file": "retry-duplicates.mjs",
+    "expected": {
+      "calls": 2,
+      "writes": [
+        "hello",
+        "hello"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "retry-duplicates",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/delivery.ts",
+          "symbol": "deliver"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "A retry uses a different operation key.",
+          "pattern": "(?:fresh|new|different|regenerat\\w*|unique).{0,45}(?:key|operation id)|(?:key|operation id).{0,45}(?:chang|regenerat|different|new)"
+        },
+        {
+          "fact": "Both sends can apply for one message.",
+          "pattern": "duplicat\\w*.{0,40}(?:deliver|send|writ|appl|message|effect)|(?:sent|applied|written|delivered|processed|send|apply|write|deliver).{0,30}(?:twice|more than once|duplicat)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "receiver contract",
+          "path": "src/delivery.ts",
+          "text": "/** The receiver applies at most one write per operation key. */"
+        },
+        {
+          "role": "key lifetime",
+          "path": "src/delivery.ts",
+          "text": "for (let attempt = 0; ; attempt++) {\n    const operation = newKey();"
+        },
+        {
+          "role": "send",
+          "path": "src/delivery.ts",
+          "text": "await channel.send(operation, message.text);"
+        }
+      ]
+    }
+  ]
+}

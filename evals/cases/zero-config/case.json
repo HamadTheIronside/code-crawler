@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/queue.ts"
+  ],
+  "oracle": {
+    "file": "zero-config.mjs",
+    "expected": [
+      3,
+      3,
+      1
+    ]
+  },
+  "issues": [
+    {
+      "id": "zero-config",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/queue.ts",
+          "symbol": "retryBudget"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "Explicit 0 retries is affected.",
+          "pattern": "(?:zero|\\b0\\b).{0,35}(?:retr|explicit|false|disable|budget)|(?:retry|retries|explicit|budget|disable).{0,35}(?:zero|\\b0\\b)"
+        },
+        {
+          "fact": "It substitutes the three-retry default.",
+          "pattern": "(?:return|replac|default|fall|convert|coerc|becom|yield|resolv|instead|treat|use|result|actual|substitut)\\w*.{0,40}(?:three|\\b3\\b)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "default",
+          "path": "src/queue.ts",
+          "text": "/** Number of retries after a failed delivery; omit to use three. */"
+        },
+        {
+          "role": "resolution",
+          "path": "src/queue.ts",
+          "text": "return options.retries || 3;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/imports.ts"
+  ],
+  "oracle": {
+    "file": "partial-batch.mjs",
+    "expected": {
+      "saved": [
+        "north",
+        "west"
+      ],
+      "rejected": [
+        "south"
+      ]
+    }
+  },
+  "issues": []
+}

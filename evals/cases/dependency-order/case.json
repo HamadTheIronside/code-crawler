@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/build.ts"
+  ],
+  "oracle": {
+    "file": "dependency-order.mjs",
+    "expected": [
+      "web",
+      "api",
+      "common"
+    ]
+  },
+  "issues": [
+    {
+      "id": "dependency-order",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/build.ts",
+          "symbol": "build"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "The target starts before its required dependency.",
+          "pattern": "(?:target|consumer|dependent|parent|package|task|run).{0,80}(?:before|ahead of).{0,60}(?:dependency|dependencies|prerequisite|requirements?|requires|children)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "ordering contract",
+          "path": "src/build.ts",
+          "text": "/** Build an acyclic target manifest, running each target after all its prerequisites. */"
+        },
+        {
+          "role": "execution order",
+          "path": "src/build.ts",
+          "text": "await run(target.name);\n    for (const dependency of target.requires) await visit(dependency);"
+        }
+      ]
+    }
+  ]
+}

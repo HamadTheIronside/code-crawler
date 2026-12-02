@@ -3,7 +3,7 @@ import ts from "typescript";
 import { programFor } from "../packages/memory/compiler.ts";
 import type { CheckRun, Finding } from "../packages/plugin-api/index.ts";
 
-export const scorerVersion = "4";
+export const scorerVersion = "5";
 export interface Anchor { role: string; path: string; text: string }
 export interface Label {
   schemaVersion: 1;
@@ -12,7 +12,16 @@ export interface Label {
   localOnly: boolean;
   check: string;
   testFiles: string[];
-  issues: { id: string; claim: Finding["claim"]; anchors: Anchor[] }[];
+  /** Private post-inspection probe. Its JSON result must match exactly, on both sides of a pair. */
+  oracle?: { file: string; expected: unknown };
+  /** Equivalent coverage requirement for both halves of a behavioral pair. */
+  requiredReads?: string[];
+  issues: { id: string; claim: Finding["claim"]; anchors: Anchor[];
+    /** Each independently required proposition is matched against the submitted claim, never citations or summary. */
+    propositions?: { fact: string; pattern: string }[];
+    /** Explicitly reversed allegations on the same subject. */
+    contrary?: string[];
+  }[];
 }
 export interface Observation {
   revision: string;
@@ -54,9 +63,62 @@ function qualifiedCallee(issue: Label["issues"][number], program: ts.Program) {
   return names.size === 1 ? [...names][0] : undefined;
 }
 
+// Match assertions, not a bag of words extracted from a JSON serialization.
+// In particular, "never overwrites", "should overwrite", and "rather than
+// overwriting" cannot be evidence for "overwrites". Keep the affirmative
+// clause on the other side of a contrast. This is deliberately a finite
+// recognizer: unfamiliar prose can miss; the original report remains on disk.
+function assertedClauses(record: Finding["claim"]) {
+  const clauses: { asserted: string; unscoped: string; denied: boolean }[] = [];
+  let uncertain = false;
+  function collect(key: string, value: unknown) {
+    if (/^(subject|kind|summary|tags|expected\w*|promised|documented|fix|suggestion|recommendation)$/i.test(key)) return;
+    if (value && typeof value === "object") {
+      for (const [k, child] of Object.entries(value)) collect(k, child);
+      return;
+    }
+    if (!["string", "number"].includes(typeof value) && value !== true) return;
+    const text = `${key} ${value}`.replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/[_-]/g, " ").replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/\s+/g, " ");
+    uncertain ||= /\b(?:unclear|uncertain|unknown|whether|counterfactual|hypothetical|cannot determine|not sure|allegation|alleged|disputed|purported|purports?|rumou?r|might think)\b|\?/.test(text.toLowerCase());
+    for (const part of text.split(/[;!?]|\.(?:\s|$)|\b(?:but|whereas|however)\b/i)) {
+      // Express missing inputs/operations in the affirmative before cutting
+      // the negated tail. Do not flip nested negation into positive support.
+      const unscoped = part.replace(/\b(?:does not|doesn['’]t) (?:include|account for)\b/gi, "omits")
+        .replace(/\b(?:does not|doesn['’]t|never) release(?:s)?\b/gi, "leaves unreleased");
+      // A sentential denial scopes over its complement ("it is false that
+      // X"), even when X itself contains no negative words.
+      const deniesPreceding = /\b(?:is|was|would be) (?:false|untrue|incorrect|inaccurate|not true)\s*$/i.test(unscoped.trim());
+      const asserted = deniesPreceding ? "" : unscoped.split(/\b(?:not|never|no longer|cannot|rather than|instead of|should|ought to|avoids?|prevents?|(?:false|untrue|incorrect|inaccurate|wrong) (?:that|to (?:say|claim|assume|conclude))|deny|denies|disproves?)\b|n['’]t\b/i, 1)[0];
+      clauses.push({ asserted, unscoped, denied: asserted !== unscoped });
+    }
+  }
+  for (const [key, value] of Object.entries(record)) collect(key, value);
+  return { clauses, uncertain };
+}
+
 function matchesClaim(issue: Label["issues"][number], actual: Finding["claim"], program: () => ts.Program) {
   const expected = issue.claim;
   const kind = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, "-");
+  if (issue.propositions) {
+    if (expected.subject.path !== actual.subject.path ||
+        ![expected.subject.symbol, `${expected.subject.path}#${expected.subject.symbol}`].includes(actual.subject.symbol)) return false;
+    // Unknown issue kinds have an open claim schema. Do not require a reviewer to
+    // guess a private key name, or give credit merely for naming a bug category.
+    // A proposed correction/expected result is not an assertion about what happens.
+    // Keep trigger/cause/effect evidence in the claim; exclude comparison targets.
+    if (["stale-comment", "unused-private-function", "missing-return-property"].includes(kind(actual.kind))) return false;
+    const { clauses, uncertain } = assertedClauses(actual);
+    const facts = issue.propositions.map(p => new RegExp(p.pattern, "i"));
+    const supported = facts.filter(p => clauses.some(c => p.test(c.asserted)));
+    const denial = facts.some(p => clauses.some(c => c.denied && p.test(c.unscoped) && !p.test(c.asserted)));
+    const contrary = issue.contrary?.some(pattern => clauses.some(c => new RegExp(pattern, "i").test(c.asserted)));
+    if (supported.length === facts.length && facts.length > 0) return uncertain || denial || contrary ? "ambiguous" : true;
+    // Missing facts, classification-only prose, an inverted allegation, and
+    // an explicit denial are misses. Only a complete candidate with ambiguous
+    // direction or conflicting factual assertions is eligible for adjudication.
+    return false;
+  }
   if (kind(expected.kind) !== kind(actual.kind)) return false;
   const facts: Finding["claim"] = { ...actual, kind: expected.kind };
   if (typeof expected.callee === "string" && typeof actual.callee === "string" && actual.callee.endsWith("#" + expected.callee) &&
@@ -146,24 +208,34 @@ export function grounded(anchors: Anchor[], finding: Finding, observation: Obser
 }
 
 export function score(label: Label, obs: Observation) {
+  const needsAdjudication: { issueId: string; findingKey: string }[] = [];
   const result = {
     incomplete: obs.run.status !== "completed" || obs.run.check !== label.check ||
       obs.run.revision !== obs.revision || !obs.run.examined.length ||
       (obs.contractTest !== undefined && obs.contractTest.status !== 0) ||
+      label.requiredReads?.some(path => !obs.run.examined.some(e => e.path === path)) === true ||
       label.issues.some(i => !obs.run.examined.some(e => e.path === i.claim.subject.path)),
     hits: [] as string[], grounded: [] as string[], missed: [] as string[],
     duplicates: [] as string[], falseAlarms: [] as string[], unsupported: [] as string[],
     unjudged: [] as string[],
+    ...(label.issues.some(i => i.propositions) ? { needsAdjudication } : {}),
   };
   if (result.incomplete) return result;
   const used = new Set<number>();
   const program = recordedProgram(obs);
   for (const issue of label.issues) {
-    const matches = obs.findings.map((f, index) => ({ f, index }))
-      .filter(({ f, index }) => !used.has(index) && matchesClaim(issue, f.claim, program))
+    const candidates = obs.findings.map((f, index) => ({ f, index }))
+      .filter(({ index }) => !used.has(index))
+      .map(m => ({ ...m, verdict: matchesClaim(issue, m.f.claim, program) }));
+    const pending = candidates.filter(m => m.verdict === "ambiguous");
+    for (const { f, index } of pending) {
+      needsAdjudication.push({ issueId: issue.id, findingKey: f.key });
+      used.add(index);
+    }
+    const matches = candidates.filter(m => m.verdict === true)
       .map(m => ({ ...m, grounded: grounded(issue.anchors, m.f, obs, program) }))
       .sort((a, b) => Number(b.grounded) - Number(a.grounded));
-    if (!matches.length) { result.missed.push(issue.id); continue; }
+    if (!matches.length) { if (!pending.length) result.missed.push(issue.id); continue; }
     result.hits.push(issue.id);
     if (matches[0].grounded) result.grounded.push(issue.id);
     for (const [rank, m] of matches.entries()) {

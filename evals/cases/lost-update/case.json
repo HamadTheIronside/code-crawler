@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/ledger.ts"
+  ],
+  "oracle": {
+    "file": "lost-update.mjs",
+    "expected": 4
+  },
+  "issues": [
+    {
+      "id": "lost-update",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/ledger.ts",
+          "symbol": "credit"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "Overlapping credits compute from the same old balance.",
+          "pattern": "(?:concurren|overlap|parallel|simultaneous|two (?:calls|credit)).{0,100}(?:credit|balance|read|call)|(?:same|old|stale) balance"
+        },
+        {
+          "fact": "One successful credit is lost/overwritten.",
+          "pattern": "(?:lost|lose|drop|discard|overwrit|clobber|undercount)\\w*.{0,60}(?:update|credit|increment|amount|balance|other)|(?:credit|update|increment)\\w*.{0,40}(?:lost|overwritten|dropped|discarded)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "total semantics",
+          "path": "src/ledger.ts",
+          "text": "/** Every successfully recorded credit increases the balance by its amount. */"
+        },
+        {
+          "role": "read before suspension",
+          "path": "src/ledger.ts",
+          "text": "const next = balance + amount;\n      await record(amount);"
+        },
+        {
+          "role": "write",
+          "path": "src/ledger.ts",
+          "text": "balance = next;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/session.ts"
+  ],
+  "oracle": {
+    "file": "format-upgrade.mjs",
+    "expected": [
+      [],
+      [
+        "index.md",
+        "draft.md"
+      ]
+    ]
+  },
+  "issues": [
+    {
+      "id": "format-upgrade",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/session.ts",
+          "symbol": "restore"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "Version 1 has a single saved path.",
+          "pattern": "(?:v1|version (?:one|1)|single tab|legacy|old(?:er)? format).{0,65}(?:tab|path)|(?:saved|stored) path.{0,50}(?:old|v1|version 1)"
+        },
+        {
+          "fact": "Restoring that session discards the tab.",
+          "pattern": "(?:discard|drop|lose|lost|ignor|omit|not restor|instead of restor)\\w*.{0,55}(?:path|tab|session)|(?:return|restor|produc|yield)\\w*.{0,35}(?:empty|no tabs)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "prior format",
+          "path": "src/session.ts",
+          "text": "type SingleTab = { version: 1; path: string };"
+        },
+        {
+          "role": "legacy handling",
+          "path": "src/session.ts",
+          "text": "if (file.version === 2) return file.tabs.slice();\n  return [];"
+        }
+      ]
+    }
+  ]
+}

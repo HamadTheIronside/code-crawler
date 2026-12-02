@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "packages/git/remote.ts"
+  ],
+  "oracle": {
+    "file": "historical.mjs",
+    "expected": {
+      "full": "retained",
+      "shallow": "retained"
+    }
+  },
+  "issues": []
+}

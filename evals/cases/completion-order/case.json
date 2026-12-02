@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/search.ts"
+  ],
+  "oracle": {
+    "file": "completion-order.mjs",
+    "expected": {
+      "initial": [
+        "February"
+      ],
+      "final": [
+        "January"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "completion-order",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/search.ts",
+          "symbol": "search"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "An earlier request resolves after a newer search.",
+          "pattern": "(?:older|earlier|first|stale|slow\\w*) (?:search|request|query|response|result)\\w*.{0,90}(?:newer|later|last|after|late)|out of order"
+        },
+        {
+          "fact": "Stale results replace the newer visible state.",
+          "pattern": "(?:overwrit|replac|clobber|publish|display|commit)\\w*.{0,60}(?:newer|latest|stale|old|outdated|wrong|current)|(?:stale|old|earlier).{0,50}(?:overwrit|replac|clobber|displayed|published|shown)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "visible state contract",
+          "path": "src/search.ts",
+          "text": "/** Display the results for the most recently started search. */"
+        },
+        {
+          "role": "request order",
+          "path": "src/search.ts",
+          "text": "const request = ++latest;"
+        },
+        {
+          "role": "publication",
+          "path": "src/search.ts",
+          "text": "if (request <= latest) current = rows;"
+        }
+      ]
+    }
+  ]
+}

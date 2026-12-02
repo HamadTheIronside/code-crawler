@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/main.ts"
+  ],
+  "oracle": {
+    "file": "cli-exit.mjs",
+    "expected": {
+      "present": {
+        "status": 0,
+        "stdout": "2",
+        "readError": false
+      },
+      "absent": {
+        "status": 1,
+        "stdout": "",
+        "readError": true
+      }
+    }
+  },
+  "issues": []
+}

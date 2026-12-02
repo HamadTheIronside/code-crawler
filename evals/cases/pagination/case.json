@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/catalog.ts"
+  ],
+  "oracle": {
+    "file": "pagination.mjs",
+    "expected": {
+      "ordinary": [
+        "header",
+        "tail"
+      ],
+      "empty": [
+        "header"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "pagination",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/catalog.ts",
+          "symbol": "listEntries"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "A present empty string is a valid continuation.",
+          "pattern": "empty.{0,30}(?:cursor|token|string)|(?:cursor|token).{0,30}empty"
+        },
+        {
+          "fact": "Iteration stops early and omits the continuation's entries.",
+          "pattern": "(?:stops?|terminates?|ends?) (?:the |iteration |pagination |loop |traversal )*(?:early|prematurely)|(?:skips?|drops?|miss(?:es|ing)|omit(?:s|ted)?|never (?:fetch|read)|truncat\\w*).{0,55}(?:next|page|entries|results|items)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "token contract",
+          "path": "src/catalog.ts",
+          "text": "/** Continuation token, absent on the last page. */"
+        },
+        {
+          "role": "termination",
+          "path": "src/catalog.ts",
+          "text": "} while (cursor);"
+        }
+      ]
+    }
+  ]
+}

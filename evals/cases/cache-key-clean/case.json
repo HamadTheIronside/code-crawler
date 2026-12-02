@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/tree.ts"
+  ],
+  "oracle": {
+    "file": "cache-key.mjs",
+    "expected": [
+      [
+        "docs@one"
+      ],
+      [
+        "docs@two"
+      ],
+      [
+        "app@one"
+      ]
+    ]
+  },
+  "issues": []
+}

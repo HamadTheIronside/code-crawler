@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/session.ts"
+  ],
+  "oracle": {
+    "file": "format-upgrade.mjs",
+    "expected": [
+      [
+        "index.md"
+      ],
+      [
+        "index.md",
+        "draft.md"
+      ]
+    ]
+  },
+  "issues": []
+}

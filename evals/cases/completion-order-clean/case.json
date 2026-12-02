@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/search.ts"
+  ],
+  "oracle": {
+    "file": "completion-order.mjs",
+    "expected": {
+      "initial": [
+        "February"
+      ],
+      "final": [
+        "February"
+      ]
+    }
+  },
+  "issues": []
+}

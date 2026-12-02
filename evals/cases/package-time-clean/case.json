@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "packages/scheduler/launch.ts",
+    "packages/settings/policy.ts"
+  ],
+  "oracle": {
+    "file": "package-time.mjs",
+    "expected": [
+      5000,
+      7000,
+      0
+    ]
+  },
+  "issues": []
+}

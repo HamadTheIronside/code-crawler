@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/ledger.ts"
+  ],
+  "oracle": {
+    "file": "lost-update.mjs",
+    "expected": 10
+  },
+  "issues": []
+}

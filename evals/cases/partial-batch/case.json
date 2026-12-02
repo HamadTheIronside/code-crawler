@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/imports.ts"
+  ],
+  "oracle": {
+    "file": "partial-batch.mjs",
+    "expected": {
+      "saved": [
+        "north",
+        "west"
+      ],
+      "rejected": []
+    }
+  },
+  "issues": [
+    {
+      "id": "partial-batch",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/imports.ts",
+          "symbol": "importRows"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "At least one destination write rejects.",
+          "pattern": "(?:save|writ|row|destination|attempt|promise|operation|id|item)\\w*.{0,45}(?:reject|fail)|(?:reject|fail)\\w*.{0,35}(?:save|writ|row|id|item|promise)"
+        },
+        {
+          "fact": "Rejected row IDs are omitted from the receipt.",
+          "pattern": "(?:rejected|failures?|failed (?:ids|rows)).{0,50}(?:always |remains? |is |as |an? |list |array |are |will be |reported )*(?:empty|omitted|missing|dropped)|(?:omit|drop|hide|lose|discar|skip)\\w*.{0,55}(?:reject|fail)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "receipt contract",
+          "path": "src/imports.ts",
+          "text": "/** Row IDs rejected by the destination. */"
+        },
+        {
+          "role": "receipt construction",
+          "path": "src/imports.ts",
+          "text": "return { saved, rejected: [] };"
+        }
+      ]
+    }
+  ]
+}

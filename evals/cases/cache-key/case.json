@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/tree.ts"
+  ],
+  "oracle": {
+    "file": "cache-key.mjs",
+    "expected": [
+      [
+        "docs@one"
+      ],
+      [
+        "docs@one"
+      ],
+      [
+        "app@one"
+      ]
+    ]
+  },
+  "issues": [
+    {
+      "id": "cache-key",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "src/tree.ts",
+          "symbol": "readTree"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "The key omits the revision.",
+          "pattern": "(?:ignor|omit|exclud|missing|without|does not (?:include|account)|not (?:include|keyed)|leave\\w* out)\\w*.{0,35}revision|(?:key|cache).{0,60}(?:only|solely|just).{0,25}workspace"
+        },
+        {
+          "fact": "A different revision can receive the previous revision's tree.",
+          "pattern": "stale.{0,40}(?:result|tree|data|entries)|(?:old|first|previous|wrong|another|earlier) revision.{0,45}(?:tree|result|data)|(?:return|reuse|serve)\\w*.{0,60}(?:stale|wrong|old|first|previous|earlier) (?:tree|result|revision)"
+        }
+      ],
+      "anchors": [
+        {
+          "role": "cache identity",
+          "path": "src/tree.ts",
+          "text": "const key = workspace;"
+        },
+        {
+          "role": "lookup",
+          "path": "src/tree.ts",
+          "text": "if (!cache.has(key)) cache.set(key, await store.get(workspace, revision));"
+        }
+      ]
+    }
+  ]
+}

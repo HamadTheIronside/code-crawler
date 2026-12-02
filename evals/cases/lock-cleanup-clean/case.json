@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/export.ts"
+  ],
+  "oracle": {
+    "file": "lock-cleanup.mjs",
+    "expected": {
+      "first": "Disk full",
+      "retry": "written",
+      "other": "written"
+    }
+  },
+  "issues": []
+}

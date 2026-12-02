@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/delivery.ts"
+  ],
+  "oracle": {
+    "file": "retry-duplicates.mjs",
+    "expected": {
+      "calls": 2,
+      "writes": [
+        "hello"
+      ]
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "packages/scheduler/launch.ts",
+    "packages/settings/policy.ts"
+  ],
+  "oracle": {
+    "file": "package-time.mjs",
+    "expected": [
+      5,
+      7,
+      0
+    ]
+  },
+  "issues": [
+    {
+      "id": "package-time",
+      "claim": {
+        "kind": "behavioral-regression",
+        "subject": {
+          "path": "packages/scheduler/launch.ts",
+          "symbol": "launch"
+        }
+      },
+      "propositions": [
+        {
+          "fact": "A duration in seconds is supplied directly to a millisecond timer.",
+          "pattern": "\\bseconds\\b.{0,110}(?:to |as |takes? |expects? |accepts? |interprets? |treats? |consumes? |uses? |in ).{0,28}\\b(?:milliseconds?|ms)\\b|(?:expects?|accepts?|takes?|in) (?:a value in )?milliseconds?.{0,100}(?:given|receives?|passed|sends?|passes?|settings|policy.delay|supplied).{0,45}\\bseconds\\b"
+        },
+        {
+          "fact": "Positive jobs run too early or lack the 1000x conversion.",
+          "pattern": "(?:too (?:early|soon|short|fast)|(?:1000|1,000|thousand).{0,30}(?:shorter|faster|earlier|sooner)|(?:convert|multipli|scaled?|factor|multiply|conversion|times|missing)\\w*.{0,45}(?:1000|1,000|thousand)|(?:instead of|rather than).{0,30}(?:000|,000)\\b|(?:without|no|missing|fails? to|never).{0,30}(?:convert|conversion|scal|multiplying))"
+        }
+      ],
+      "contrary": [
+        "\\bmilliseconds\\b.{0,80}(?:passed|sent|supplied|interpreted).{0,55}\\b(?:taking|expecting|in|as|takes|expects) seconds\\b"
+      ],
+      "anchors": [
+        {
+          "role": "settings unit",
+          "path": "packages/settings/policy.ts",
+          "text": "/** Delay before starting the job, measured in seconds. */"
+        },
+        {
+          "role": "timer unit",
+          "path": "packages/scheduler/launch.ts",
+          "text": "export type ArmTimer = (afterMilliseconds: number, run: () => void) => void;"
+        },
+        {
+          "role": "boundary",
+          "path": "packages/scheduler/launch.ts",
+          "text": "arm(policy.delay, run);"
+        }
+      ]
+    }
+  ]
+}

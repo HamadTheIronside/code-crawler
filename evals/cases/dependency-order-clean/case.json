@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "labelVersion": "1",
+  "labeling": "exhaustive",
+  "localOnly": false,
+  "check": "return-contract",
+  "testFiles": [],
+  "requiredReads": [
+    "src/build.ts"
+  ],
+  "oracle": {
+    "file": "dependency-order.mjs",
+    "expected": [
+      "common",
+      "api",
+      "web"
+    ]
+  },
+  "issues": []
+}

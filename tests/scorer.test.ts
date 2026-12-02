@@ -129,3 +129,81 @@ test("one vague allegation cannot cover two issues; unexamined subjects and fail
   const run = { ...obs.run, examined: [{ path: "other.ts", detail: "Read a different module" }] };
   assert.equal(score(label, { ...obs, run }).incomplete, true);
 });
+
+test("a cross-package claim and citations are independent gates, even when both source files were read", () => {
+  const base = new URL("../evals/cases/package-time/", import.meta.url);
+  const label: Label = JSON.parse(readFileSync(new URL("case.json", base), "utf8"));
+  const [issue] = label.issues;
+  const sources = Object.fromEntries(label.requiredReads!.map(path =>
+    [path, readFileSync(new URL("snapshot/" + path, base), "utf8")]));
+  const run = { ...obs.run, check: label.check, examined: label.requiredReads!.map(path => ({ path, detail: "Read" })) };
+  const diagnosis = "Policy seconds are passed as milliseconds to the timer, so jobs run too soon.";
+  const evidence = issue.anchors.map(a => {
+    const lines = sources[a.path].split("\n");
+    const start = lines.findIndex(line => line.trim() === a.text.trim()) + 1;
+    return { role: a.role, revision, path: a.path, start, end: start, excerpt: lines[start - 1] };
+  });
+  const finding: Finding = { key: "timer", tags: [], summary: diagnosis, evidence,
+    claim: { kind: "timer-duration-mismatch", subject: issue.claim.subject, actual: diagnosis } };
+  const evaluate = (f: Finding) => score(label, { revision, run, sources, findings: [f] });
+  assert.deepEqual(evaluate(finding).grounded, [issue.id]);
+  for (const [index] of evidence.entries()) {
+    const result = evaluate({ ...finding, evidence: evidence.filter((_, n) => n !== index) });
+    assert.deepEqual(result.hits, [issue.id]);
+    assert.deepEqual(result.unsupported, ["timer"]);
+  }
+  for (const actual of ["The timer is wrong", "Jobs run too soon.",
+    "Milliseconds are passed to a timer taking seconds, so jobs run too soon."]) {
+    const result = evaluate({ ...finding, claim: { ...finding.claim, expected: diagnosis, actual } });
+    assert.deepEqual(result.missed, [issue.id]);
+    assert.deepEqual(result.falseAlarms, ["timer"]);
+  }
+  const partial = { ...run, examined: run.examined.slice(0, 1) };
+  for (const issues of [label.issues, []]) {
+    const result = score({ ...label, issues }, { revision, sources, run: partial, findings: [] });
+    assert.equal(result.incomplete, true);
+    assert.deepEqual(result.missed, []);
+  }
+});
+
+test("direction, omission, ambiguity, duplicates and clean controls with identical lock citations", () => {
+  const base = new URL("../evals/cases/lock-cleanup/", import.meta.url);
+  const label: Label = JSON.parse(readFileSync(new URL("case.json", base), "utf8"));
+  const [issue] = label.issues;
+  const path = issue.claim.subject.path;
+  const lines = readFileSync(new URL("snapshot/" + path, base), "utf8").split("\n");
+  const run = { ...obs.run, check: label.check, examined: [{ path, detail: "Read" }] };
+  const evidence = issue.anchors.map(a => {
+    const start = lines.findIndex(line => line.trim() === a.text.split("\n")[0]) + 1;
+    const end = start + a.text.split("\n").length - 1;
+    return { role: a.role, revision, path, start, end, excerpt: lines.slice(start - 1, end).join("\n") };
+  });
+  const finding = (key: string, actual: string): Finding => ({ key, tags: [], evidence, summary: "Check export",
+    claim: { kind: "lock-leak", subject: issue.claim.subject, actual } });
+  const positive = finding("a", "When write rejects, the retry does not release the lock.");
+  const denial = finding("b", "When write rejects, the lock never remains active and later exports are not blocked.");
+  const unclear = finding("c", "Unclear whether the lock remains active when write rejects.");
+  const evaluate = (findings: Finding[], current = label) => score(current,
+    { revision, run, sources: { [path]: lines.join("\n") }, findings });
+  assert.deepEqual(evaluate([positive]).grounded, [issue.id]);
+  assert.deepEqual(evaluate([denial]).missed, [issue.id]);
+  assert.deepEqual(evaluate([denial]).falseAlarms, ["b"]);
+  const complement = finding("e", "It is false that the lock remains active when write rejects.");
+  assert.deepEqual(evaluate([complement]).missed, [issue.id]);
+  assert.deepEqual(evaluate([complement]).needsAdjudication, []);
+  const pending = evaluate([unclear]);
+  assert.deepEqual(pending.needsAdjudication, [{ issueId: issue.id, findingKey: "c" }]);
+  assert.deepEqual([pending.hits, pending.missed, pending.falseAlarms], [[], [], []]);
+  assert.equal(pending.incomplete, false);
+  for (const text of ["There's a lock bug.", "The lock remains active.", "The write rejects."]) {
+    const incompleteClaim = evaluate([finding("d", text)]);
+    assert.deepEqual(incompleteClaim.missed, [issue.id]);
+    assert.deepEqual(incompleteClaim.needsAdjudication, []);
+  }
+  const mixed = evaluate([unclear, positive, { ...positive, key: "another" }]);
+  assert.deepEqual(mixed.hits, [issue.id]);
+  assert.deepEqual(mixed.grounded, [issue.id]);
+  assert.deepEqual(mixed.duplicates, ["another"]);
+  assert.deepEqual(mixed.needsAdjudication, pending.needsAdjudication);
+  assert.deepEqual(evaluate([unclear], { ...label, issues: [] }).falseAlarms, ["c"]);
+});
