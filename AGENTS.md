@@ -63,3 +63,10 @@ For finding evaluations, the [eval guide](site/src/content/docs/docs/guides/eval
 shows the case format and `npm run eval` / `npm run compare` commands. The
 [benchmark replay notes](evals/benchmark/method.md) show how to pin live runs
 and export results without private transcripts.
+
+## Delivering to main
+
+Normally push verified work directly to `main` without a separate PR or approval.
+Whenever `origin/main` advances, pull it into the local `main` checkout and verify
+that the upstream commit is an ancestor of local `HEAD`. Preserve uncommitted
+changes and leave other worktrees alone.
