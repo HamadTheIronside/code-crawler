@@ -14,6 +14,8 @@ test("paraphrasing a diagnosis or fix cannot turn one cited term into two findin
   const edited = report("Explain this abbreviation!", { actual: "Readers cannot identify the unit.", citedTerm: "DPM" });
   assert.equal(submit(original)[0].key, submit(edited)[0].key);
   assert.throws(() => submit(original, edited), /Duplicate finding/);
+  const differentFix = report("Use a different remedy", { term: "DPM", fix: "RPM" });
+  assert.throws(() => submit(original, differentFix), /Duplicate finding/, "a proposed fix is not another target");
   // Neither copied full evidence, free text, nor a substring of a different
   // source identifier names a narrower target in this passage.
   const bare = report("Missing definition", {});
