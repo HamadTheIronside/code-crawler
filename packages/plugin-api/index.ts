@@ -10,8 +10,6 @@ export interface Snapshot {
 
 export interface Inspection extends Pick<CheckRun, "status" | "examined" | "diagnostics" | "agent" | "executionFailed" | "eligibleFiles"> {
   findings: Finding[];
-  /** Internal skill passage hashes, used to retain pre-discriminator issue IDs when saving. */
-  skillPassages?: Map<string, string>;
   interpretations?: Interpretation[];
   tests?: ReturnTest[];
   corrections?: { key: string; evidence: Finding["evidence"] }[];

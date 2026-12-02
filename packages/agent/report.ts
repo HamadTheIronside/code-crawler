@@ -1,7 +1,6 @@
 import { arr, compile, int, num, obj, opt, str, type Static } from "@earendil-works/pi-schema";
-import { createHash } from "node:crypto";
 import type { Inspection, Snapshot } from "../plugin-api/index.ts";
-import { skillFactKey } from "./skill-identity.ts";
+import { skillFactKey, skillPassage } from "./skill-identity.ts";
 
 const text = str({ minLength: 1 });
 const evidence = arr(obj({
@@ -48,22 +47,6 @@ export function sourceLines(text: string) {
   return text === "" ? [] : text.replace(/\n$/, "").split("\n");
 }
 
-// For a skill, anchor issue identity in the cited passage, not a model's
-// spelling of a key or absolute line number. Distinguish repeated passages.
-function passageKey(snapshot: Snapshot, claim: Report["findings"][number]["claim"], citations: ReturnType<typeof groundedSpans>) {
-  const inSubject = citations.filter(c => c.path === claim.subject.path);
-  const [anchor] = (inSubject.length ? inSubject : [...citations]).sort((a, b) =>
-    (a.end - a.start) - (b.end - b.start) || a.path.localeCompare(b.path) || a.start - b.start);
-  const preceding = sourceLines(snapshot.read(anchor.path)).slice(0, anchor.start - 1);
-  const passage = anchor.excerpt.split("\n");
-  let ordinal = 0;
-  for (let i = 0; i < preceding.length; i++) {
-    if (preceding[i] === passage[0] && passage.every((line, j) => line === preceding[i + j])) ordinal++;
-  }
-  return createHash("sha256").update(JSON.stringify([claim.kind.toLowerCase().replace(/[\s_-]+/g, "-"),
-    claim.subject.path, claim.subject.symbol, anchor.path, anchor.excerpt, ordinal])).digest("hex");
-}
-
 function groundedSpans(spans: Static<typeof evidence>, snapshot: Snapshot, requireRead: (path: string) => void) {
   return spans.map(c => {
     requireRead(c.path);
@@ -81,16 +64,10 @@ export function inspection(value: unknown, snapshot: Snapshot, examined: Set<str
   }
   if (!examined.size) throw new Error("Read committed source before submitting a review, even with no findings");
   const keys = new Set<string>();
-  const skillPassages = new Map<string, string>();
   const findings = report.findings.map(f => {
     requireRead(f.claim.subject.path);
     const evidence = groundedSpans(f.evidence, snapshot, requireRead);
-    let key = `${check}:${f.key}`;
-    if (check !== "pi-review") {
-      const passage = passageKey(snapshot, f.claim, evidence);
-      key = skillFactKey(check, passage, f.claim);
-      skillPassages.set(key, passage);
-    }
+    const key = check === "pi-review" ? `${check}:${f.key}` : skillFactKey(check, skillPassage(snapshot, f.claim, evidence), f.claim);
     if (keys.has(key)) throw new Error(`Duplicate finding: ${f.key}`);
     keys.add(key);
     return { ...f, key, evidence };
@@ -99,6 +76,5 @@ export function inspection(value: unknown, snapshot: Snapshot, examined: Set<str
     ...i, basis: "pi" as const, status: "Verified" as const, evidence: groundedSpans(i.evidence, snapshot, requireRead),
   }));
   return { status: "completed", findings, interpretations, diagnostics: report.diagnostics,
-    ...(skillPassages.size ? { skillPassages } : {}),
     examined: [...examined].map(path => ({ path, detail: "Read committed source" })) };
 }

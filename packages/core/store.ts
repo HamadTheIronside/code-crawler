@@ -41,6 +41,8 @@ const migrations = [
       FOREIGN KEY(id,pin) REFERENCES skill_versions(id,pin));
    CREATE TABLE skill_checks(repo TEXT NOT NULL REFERENCES watches(repo), checkId TEXT NOT NULL, config TEXT NOT NULL,
       PRIMARY KEY(repo,checkId));`,
+  `ALTER TABLE issues ADD COLUMN skillPassageOwner TEXT;
+   CREATE INDEX findings_by_key ON findings(key);`,
 ];
 
 export function openStore(database: string) {

@@ -1,30 +1,41 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import type { Check, CheckRun, Finding, Inspection } from "../plugin-api/index.ts";
+import type { Check, CheckRun, Finding, Inspection, Snapshot } from "../plugin-api/index.ts";
 import { snapshot } from "../git/snapshot.ts";
 import { redact, reportJson } from "./redact.ts";
 import type { MemoryMap } from "../memory/graph.ts";
 import { collectEvidence } from "../checks/tests/evidence.ts";
 import { recordIssues } from "./issues.ts";
-import { skillFactKey } from "../agent/skill-identity.ts";
+import { skillFactKey, skillPassage } from "../agent/skill-identity.ts";
 
 function reportKey(key: string) {
   return redact(key) === key ? key : `redacted:${createHash("sha256").update(key).digest("hex")}`;
 }
 
-// An older issue may own the passage-only key (and user tags). Reuse it for
-// the same recorded facts, never for a different issue that happens to cite it.
-function retainSkillKeys(db: DatabaseSync, repo: string, check: string, findings: Finding[], passages: Map<string, string>) {
-  const prior = db.prepare(`SELECT f.record FROM issues i JOIN findings f ON f.run=i.lastRun AND f.key=i.key
-    WHERE i.repo=? AND i.checkId=? AND i.key=?`);
+// NULL means not yet checked; an empty owner means conflicting historical
+// observations. A legacy ID/tag cannot be assigned on the last report alone.
+function retainSkillKeys(db: DatabaseSync, repo: string, check: string, findings: Finding[], source: Snapshot) {
+  const prior = db.prepare("SELECT id,skillPassageOwner FROM issues WHERE repo=? AND checkId=? AND key=?");
+  const history = db.prepare(`SELECT f.record FROM findings f JOIN runs r ON r.id=f.run
+    WHERE f.key=? AND r.repo=? AND json_extract(r.record,'$.check')=?`);
+  const remember = db.prepare("UPDATE issues SET skillPassageOwner=? WHERE id=?");
   for (const f of findings) {
-    const passage = passages.get(f.key);
-    if (passage === undefined) continue;
+    const passage = skillPassage(source, f.claim, f.evidence);
+    if (f.key !== skillFactKey(check, passage, f.claim)) continue;
     const legacy = `${check}:${passage}`;
     const row = prior.get(repo, check, legacy);
     if (!row) continue;
-    const previous: Finding = JSON.parse(String(row.record));
-    if (skillFactKey(check, passage, previous.claim) === f.key) f.key = legacy;
+    let owner = row.skillPassageOwner;
+    if (owner === null) {
+      for (const observation of history.iterate(legacy, repo, check)) {
+        const previous: Finding = JSON.parse(String(observation.record));
+        const key = skillFactKey(check, passage, previous.claim);
+        if (owner !== null && owner !== key) { owner = ""; break; }
+        owner = key;
+      }
+      remember.run(owner ?? "", row.id);
+    }
+    if (owner === f.key) f.key = legacy;
     else if (f.key === legacy) f.key = skillFactKey(check, passage, f.claim, true);
   }
 }
@@ -33,6 +44,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
                               check: string, implementation?: Check, onSaved?: (record: CheckRun) => void, retryOf?: string, localOnly = false,
                               onlyKey?: string) {
   let inspection: Inspection;
+  let source: Snapshot | undefined;
   const startedAt = Date.now();
   const start = performance.now();
   try {
@@ -42,14 +54,15 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
       const row = db.prepare("SELECT payload FROM memory WHERE repo=? AND revision=? AND status='completed'").get(repo, revision);
       return row ? JSON.parse(String(row.payload)).edges : [];
     };
-    inspection = await implementation.inspect(snapshot(directory, revision), { repo, retryOf, relationships });
+    source = snapshot(directory, revision);
+    inspection = await implementation.inspect(source, { repo, retryOf, relationships });
   } catch (e) {
     const reason = !implementation ? "Check unavailable" : implementation.apiVersion !== 1 ?
       "Incompatible check API" : "Failed to read the revision or execute the check";
     inspection = { status: "incomplete", findings: [], examined: [], diagnostics: [reason],
       ...(implementation?.apiVersion === 1 ? { executionFailed: true } : {}) };
   }
-  const { findings, skillPassages, interpretations, tests, corrections, ...details } = inspection;
+  const { findings, interpretations, tests, corrections, ...details } = inspection;
   const elapsedMs = performance.now() - start;
   if (details.agent) details.agent.elapsedMs = elapsedMs;
   for (const test of tests ?? []) {
@@ -74,7 +87,7 @@ export async function inspect(db: DatabaseSync, repo: string, directory: string,
     }
     db.prepare("INSERT INTO runs VALUES (?,?,?)").run(record.id, repo, reportJson(record));
     if (savedCorrections?.length) db.prepare("INSERT INTO run_corrections VALUES (?,?)").run(record.id, reportJson(savedCorrections));
-    if (implementation?.skill && skillPassages) retainSkillKeys(db, repo, check, savedFindings, skillPassages);
+    if (implementation?.skill && source && savedFindings.length) retainSkillKeys(db, repo, check, savedFindings, source);
     const insert = db.prepare("INSERT INTO findings VALUES (?,?,?)");
     for (const finding of savedFindings) insert.run(record.id, finding.key, reportJson(finding));
     recordIssues(db, record, savedFindings, savedCorrections, onlyKey);
