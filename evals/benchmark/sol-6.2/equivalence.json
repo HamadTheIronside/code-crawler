@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "kind": "replacement-cohort",
+  "verified": true,
+  "activeModels": [
+    "gpt-6.2-astra",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol"
+  ],
+  "supersededModels": [
+    "gpt-6.1-sol"
+  ],
+  "snapshot": {
+    "originalRevision": "df0ed12bbdbdddc1636a8e4ffdee0272381fb43b",
+    "replacementRevision": "75c4f0e4c619f29327711b0b5a42f605b08ec470",
+    "originalPlanDigest": "sha256:32f9ecf22b36428d1c5de208db1333f3d9a1775de8ab3a0c642e699d34822f08",
+    "replacementPlanDigest": "sha256:70edc28735fdbb98aaebce3cc17248e468f62034d8af3de16c3f92b8cea3caa9",
+    "cases": 34,
+    "caseManifestDigest": "sha256:119870ec207497921490c2f654dccf1b3ff8bffa832e2679bb4e0c4cdbd598a3",
+    "crawler": "sha256:9560e3cdfb6df49a7bafd7d086ebf798dfa7716de04ae54af85d0672b4c13cfe",
+    "promptVersion": "3:b3714717e907",
+    "scorerDigest": "sha256:c2988f9a9d57b3772ccd900ee91aa988c7960d64c4ba7d9b768f9a493af8f68e",
+    "corpusVersion": "snapshot-2",
+    "tools": {
+      "node": "v24.22.2",
+      "git": "git version 2.43.0",
+      "typescript": "5.9.3",
+      "pi": "1.7.0"
+    }
+  },
+  "history": {
+    "originalRevision": "d679c139cce7c149ba00aad3b0f2bfe780e2abf9",
+    "replacementRevision": "75c4f0e4c619f29327711b0b5a42f605b08ec470",
+    "originalPlanDigest": "sha256:952fdf26736daf76c35e5cb6705607a7b8492f611a3ffe324c9345b5803650da",
+    "replacementPlanDigest": "sha256:6fbce7d8195cad0f50988d91626a5f0b9544db383bb8125959739b4909fca148",
+    "fingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+    "corpusVersion": "parcel-history-v1",
+    "scorerVersion": "history-transitions-v1",
+    "scenarios": [
+      "chain",
+      "rename",
+      "partial",
+      "preexisting",
+      "independent",
+      "skipped",
+      "recovery",
+      "idle"
+    ]
+  },
+  "replacementProfiles": [
+    "gpt-6.2-sol-high",
+    "gpt-6.2-sol-low",
+    "gpt-6.2-sol-medium",
+    "gpt-6.2-sol-xhigh",
+    "gpt-6.2-sol-max"
+  ]
+}
