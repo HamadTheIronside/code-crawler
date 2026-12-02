@@ -21,7 +21,7 @@ function retainSkillKeys(db: DatabaseSync, repo: string, check: string, findings
   const remember = db.prepare("UPDATE issues SET skillPassageOwner=? WHERE id=?");
   for (const f of findings) {
     const passage = skillPassage(source, f.claim, f.evidence);
-    if (f.key !== skillFactKey(check, passage, f.claim)) continue;
+    if (f.key !== skillFactKey(check, passage, f.claim, f.evidence)) continue;
     const legacy = `${check}:${passage}`;
     const row = prior.get(repo, check, legacy);
     if (!row) continue;
@@ -29,14 +29,14 @@ function retainSkillKeys(db: DatabaseSync, repo: string, check: string, findings
     if (owner === null) {
       for (const observation of history.iterate(legacy, repo, check)) {
         const previous: Finding = JSON.parse(String(observation.record));
-        const key = skillFactKey(check, passage, previous.claim);
+        const key = skillFactKey(check, passage, previous.claim, previous.evidence);
         if (owner !== null && owner !== key) { owner = ""; break; }
         owner = key;
       }
       remember.run(owner ?? "", row.id);
     }
     if (owner === f.key) f.key = legacy;
-    else if (f.key === legacy) f.key = skillFactKey(check, passage, f.claim, true);
+    else if (f.key === legacy) f.key = skillFactKey(check, passage, f.claim, f.evidence, true);
   }
 }
 

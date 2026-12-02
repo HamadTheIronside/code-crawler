@@ -17,15 +17,33 @@ export function skillPassage(snapshot: Snapshot, claim: Finding["claim"], citati
     claim.subject.path, claim.subject.symbol, anchor.path, anchor.excerpt, ordinal])).digest("hex");
 }
 
-// Keep JSON types, punctuation and array order; object member order has no meaning.
-function sortedObjects(_key: string, value: unknown): unknown {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
-  return Object.fromEntries(Object.keys(value).sort().map(key => [key, (value as Record<string, unknown>)[key]]));
+function namesPartOf(excerpt: string, literal: string) {
+  if (excerpt.trim() === literal) return false;
+  for (let start = excerpt.indexOf(literal); start !== -1; start = excerpt.indexOf(literal, start + 1)) {
+    const end = start + literal.length;
+    // Two UTF-16 code units on either side are enough to check a Unicode letter.
+    const before = excerpt.slice(Math.max(0, start - 2), start);
+    const after = excerpt.slice(end, end + 2);
+    if (!/[\p{L}\p{M}\p{N}_]$/u.test(before) && !/^[\p{L}\p{M}\p{N}_]/u.test(after)) return true;
+  }
+  return false;
 }
 
-export function skillFactKey(check: string, passage: string, claim: Finding["claim"], qualifyEmpty = false) {
-  const { kind, subject, ...facts } = claim; // Already part of the passage identity.
-  if (!qualifyEmpty && !Object.keys(facts).length) return `${check}:${passage}`;
-  const digest = createHash("sha256").update(JSON.stringify([passage, facts], sortedObjects)).digest("hex");
+// Only a literal named in the claim and grounded *within* a cited passage
+// narrows the target. Diagnoses and suggested remedies do not name the target.
+export function skillFactKey(check: string, passage: string, claim: Finding["claim"], evidence: Finding["evidence"], qualifyEmpty = false) {
+  const { kind, subject, actual, promised, fix, ...facts } = claim;
+  const literals = new Set<string>();
+  function collect(value: unknown) {
+    if (value !== null && typeof value === "object") {
+      Object.values(value).forEach(collect);
+    } else if (typeof value === "string" || typeof value === "number") {
+      const literal = String(value).trim();
+      if (literal && evidence.some(({ excerpt }) => namesPartOf(excerpt, literal))) literals.add(literal);
+    }
+  }
+  collect(facts);
+  if (!qualifyEmpty && !literals.size) return `${check}:${passage}`;
+  const digest = createHash("sha256").update(JSON.stringify([passage, [...literals].sort()])).digest("hex");
   return `${check}:${digest}`;
 }

@@ -67,7 +67,8 @@ export function inspection(value: unknown, snapshot: Snapshot, examined: Set<str
   const findings = report.findings.map(f => {
     requireRead(f.claim.subject.path);
     const evidence = groundedSpans(f.evidence, snapshot, requireRead);
-    const key = check === "pi-review" ? `${check}:${f.key}` : skillFactKey(check, skillPassage(snapshot, f.claim, evidence), f.claim);
+    const key = check === "pi-review" ? `${check}:${f.key}`
+      : skillFactKey(check, skillPassage(snapshot, f.claim, evidence), f.claim, evidence);
     if (keys.has(key)) throw new Error(`Duplicate finding: ${f.key}`);
     keys.add(key);
     return { ...f, key, evidence };
