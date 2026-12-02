@@ -30,8 +30,10 @@ for (const input of positionals) {
           continue;
         }
         packets.set(id, packet);
+        // Public summaries identify the key by its raw UTF-8 bytes, not its JSON representation.
+        const findingKeyDigest = "sha256:" + createHash("sha256").update(findingKey, "utf8").digest("hex");
         index.push({ id, path: resolve(path), run: row.run.id, revision: row.revision,
-          corpusVersion: row.corpusVersion, scorerVersion: row.scorerVersion, issueId, findingKeyDigest: hash(findingKey) });
+          corpusVersion: row.corpusVersion, scorerVersion: row.scorerVersion, issueId, findingKeyDigest });
       }
     }
   }
