@@ -9,6 +9,7 @@ export interface RecordV1 extends Observation {
   phase: string;
   label: Label;
   scorerVersion: string;
+  corpusVersion?: string;
   build: string;
   toolVersions: Record<string, string>;
   model: string | null;
@@ -43,6 +44,7 @@ function side(row: RecordV1) {
     tokens: turns.length && turns.every(t => t.tokens !== null) ? turns.reduce((n, t) => n + t.tokens!, 0) : null,
     cleanControl: row.label.labeling === "exhaustive" && !row.label.issues.length,
     recordedScorer: row.scorerVersion, comparisonScorer: scorerVersion,
+    recordedScore: row.score, corpusVersion: row.corpusVersion ?? null,
     score: score({ ...row.label, check: row.evaluatedCheck ?? row.label.check }, row),
   };
 }
@@ -66,14 +68,18 @@ export function compare(before: RecordV1[], after: RecordV1[], mode: "builds" | 
     if (!old || !now || !left || !right) return unmatched(old ? "Only in first history" : "Only in second history");
     if (old.revision !== now.revision || !equal(old.label, now.label) || old.evaluatedCheck !== now.evaluatedCheck)
       return unmatched("Changed revision, label or evaluated check");
+    if (old.corpusVersion !== now.corpusVersion || old.scorerVersion !== now.scorerVersion)
+      return unmatched("Changed corpus or recorded scorer");
     const changed = ["build", "toolVersions", "model", "promptVersion", "scorerVersion"].filter(k =>
       !equal(old[k as keyof RecordV1], now[k as keyof RecordV1]));
     if (old.run.checkVersion !== now.run.checkVersion) changed.push("checkVersion");
     const previous = left.score, current = right.score;
-    if (mode === "profiles" && (old.build !== now.build || old.scorerVersion !== now.scorerVersion ||
-        old.promptVersion !== now.promptVersion)) return unmatched("Profile comparison requires the same build, prompt and scorer");
+    if (mode === "profiles" && (old.build !== now.build || !equal(old.toolVersions, now.toolVersions) ||
+        old.promptVersion !== now.promptVersion)) return unmatched("Profile comparison requires the same build, tools, prompt and scorer");
     if (previous.incomplete || current.incomplete || old.contractTest.status !== 0 || now.contractTest.status !== 0)
       return { ...sides, status: "incomplete" as const, changed, before: old.run.status, after: now.run.status };
+    if ([previous, current].some(s => "needsAdjudication" in s && Array.isArray(s.needsAdjudication) && s.needsAdjudication.length))
+      return { ...sides, status: "pending" as const, changed, reason: "Claim needs adjudication under the common scorer" };
     if (mode === "profiles") {
       if (!old.profile || !now.profile || !left.effectiveModel || !right.effectiveModel) return unmatched("Missing profile or consistent observed model");
       for (const s of [left, right]) {

@@ -1,7 +1,6 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, mkdirSync, readdirSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import ts from "typescript";
@@ -11,34 +10,21 @@ import { snapshot } from "../packages/git/snapshot.ts";
 import type { CheckRun, Finding } from "../packages/plugin-api/index.ts";
 import { prepareFixture } from "./fixture.ts";
 import type { RecordV1 } from "./history.ts";
-import { score, scorerVersion, type Label } from "./score.ts";
+import { score, scorerVersion } from "./score.ts";
+import { loadSnapshotCase, runSnapshotContract, snapshotCorpusVersion } from "./snapshot-case.ts";
+import { crawlerBuild } from "./build.ts";
 import { loadProfile, type EvalProfile } from "./profiles.ts";
 import { piCheck } from "../packages/agent/inspect.ts";
 import type { ListWatches200Item } from "../packages/protocol/client.ts";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
-function build() {
-  const hash = createHash("sha256");
-  const inputs = ["package-lock.json"];
-  for (const dir of ["apps/worker", "packages/agent", "packages/core", "packages/checks", "packages/git", "packages/memory", "packages/plugin-api", "packages/protocol"]) {
-    for (const entry of readdirSync(join(project, dir), { recursive: true, withFileTypes: true })) {
-      if (entry.isFile() && /\.(ts|mjs|yaml)$/.test(entry.name)) inputs.push(relative(project, join(entry.parentPath, entry.name)));
-    }
-  }
-  for (const path of inputs.sort()) hash.update(path.replaceAll("\\", "/") + "\0").update(readFileSync(join(project, path))).update("\0");
-  return `sha256:${hash.digest("hex")}`;
-}
-
-async function observe(cases: string, caseId: string, phase: string, buildId: string, profile?: EvalProfile, allowRemoteLocalCases = false): Promise<RecordV1> {
+export async function observe(cases: string, caseId: string, phase: string, buildId: string, profile?: EvalProfile,
+  allowRemoteLocalCases = false, corpusVersion?: string, preserveFailure?: (state: string) => void): Promise<RecordV1> {
   const directory = join(cases, caseId);
-  const label: Label = JSON.parse(readFileSync(join(directory, "case.json"), "utf8"));
-  if (label.schemaVersion !== 1 || !["exhaustive", "partial"].includes(label.labeling) ||
-      !Array.isArray(label.issues) || !Array.isArray(label.testFiles) || !label.testFiles.length)
-    throw new Error(`Invalid v1 case: ${caseId}`);
+  const label = loadSnapshotCase(directory);
   const trial = prepareFixture(join(directory, "snapshot"));
   try {
     const source = snapshot(trial.directory, trial.revision);
-    if (!label.testFiles.every(path => source.files().includes(path))) throw new Error("Contract test missing from snapshot");
     // Keep the worker's temporary checkout/control state outside the subject.
     const checks = profile ? [await piCheck(trial.root, undefined, profile, label.localOnly && !allowRemoteLocalCases)] : sourceChecks;
     const target = profile ? checks[0].id : label.check;
@@ -71,20 +57,14 @@ async function observe(cases: string, caseId: string, phase: string, buildId: st
       if (run.repo !== repo || run.id !== id || run.check !== target || run.revision !== trial.revision)
         throw new Error("Worker returned an unrelated run");
       // Run the fixture's independent contract after inspection; no test-side state enters the reader.
-      const args = ["--test", "--test-reporter=tap", "--", ...label.testFiles];
-      // Keep local-only fixture test code off the network, independently of the chosen investigator.
-      const test = label.localOnly
-        ? spawnSync("unshare", ["--user", "--map-root-user", "--net", "--", process.execPath, ...args],
-          { cwd: trial.directory, encoding: "utf8", maxBuffer: Infinity, env: { PATH: process.env.PATH, HOME: trial.root } })
-        : spawnSync(process.execPath, args, { cwd: trial.directory, encoding: "utf8", maxBuffer: Infinity });
-      const contractTest = { files: label.testFiles, status: test.status,
-        output: `${test.stdout ?? ""}${test.stderr ?? ""}${test.error?.message ?? ""}` };
+      const contractTest = runSnapshotContract(directory, trial, label);
+      if (run.status !== "completed") preserveFailure?.(trial.root);
       const paths = new Set([...label.issues.flatMap(i => i.anchors.map(a => a.path)),
         ...findings.flatMap(f => f.evidence.map(e => e.path))]);
       const sources = Object.fromEntries([...paths].filter(p => source.files().includes(p)).map(p => [p, source.read(p)]));
       const observation = { revision: trial.revision, run, findings, sources, contractTest };
       const models = new Set(run.agent?.turns.map(t => t.provider && t.model ? `${t.provider}/${t.model}` : null));
-      return { schemaVersion: 1, caseId, phase, label, scorerVersion, build: buildId,
+      return { schemaVersion: 1, caseId, phase, label, scorerVersion, corpusVersion, build: buildId,
         ...(profile ? { profile: { name: profile.name, provider: profile.provider, model: profile.model, effort: profile.effort }, evaluatedCheck: target } : {}),
         model: models.size === 1 ? [...models][0] : null, promptVersion: profile ? run.checkVersion.split(":").slice(0, 2).join(":") : null,
         toolVersions: { node: process.version, typescript: ts.version, git: execFileSync("git", ["--version"], { encoding: "utf8" }).trim() },
@@ -93,6 +73,7 @@ async function observe(cases: string, caseId: string, phase: string, buildId: st
   } finally { trial.close(); }
 }
 
+async function main() {
 const { values } = parseArgs({ options: {
   cases: { type: "string", default: join(project, "evals/cases") }, phase: { type: "string", default: "trial" },
   out: { type: "string" }, profiles: { type: "string" }, profile: { type: "string" }, "allow-remote-local-cases": { type: "boolean" },
@@ -100,7 +81,8 @@ const { values } = parseArgs({ options: {
 if (!!values.profiles !== !!values.profile) throw new Error("Supply both --profiles FILE and --profile NAME to run a Pi profile");
 const profile = values.profiles && values.profile ? loadProfile(values.profiles, values.profile) : undefined;
 const rows: RecordV1[] = [];
-const buildId = build();
+const buildId = crawlerBuild();
+const corpusVersion = snapshotCorpusVersion(values.cases!);
 const available = readdirSync(values.cases!, { withFileTypes: true })
   .filter(e => e.isDirectory() && existsSync(join(values.cases!, e.name, "case.json"))).map(e => e.name).sort();
 const cases = profile?.cases ?? available;
@@ -110,7 +92,7 @@ const out = resolve(values.out ?? (profile ? `.local/eval-${Date.now()}.jsonl` :
 mkdirSync(dirname(out), { recursive: true, mode: 0o700 });
 if (profile) writeFileSync(out, "", { flag: "wx", mode: 0o600 });
 for (const caseId of cases) {
-  const row = await observe(values.cases!, caseId, values.phase!, buildId, profile, values["allow-remote-local-cases"]);
+  const row = await observe(values.cases!, caseId, values.phase!, buildId, profile, values["allow-remote-local-cases"], corpusVersion);
   rows.push(row);
   if (profile) appendFileSync(out, JSON.stringify(row) + "\n");
   console.log(JSON.stringify({ case: row.caseId, revision: row.revision, check: row.run.check,
@@ -118,5 +100,9 @@ for (const caseId of cases) {
 }
 if (!profile) writeFileSync(out, rows.map(r => JSON.stringify(r)).join("\n") + "\n", { mode: 0o600 });
 console.log(`History: ${out}`);
-if (rows.some(r => r.contractTest.status !== 0 || r.score.incomplete || r.score.missed.length ||
+if (rows.some(r => r.contractTest.status !== 0 || r.score.incomplete || ("needsAdjudication" in r.score &&
+    Array.isArray(r.score.needsAdjudication) && r.score.needsAdjudication.length) || r.score.missed.length ||
     r.score.falseAlarms.length || r.score.duplicates.length || r.score.unsupported.length)) process.exitCode = 1;
+}
+
+if (import.meta.main) await main();

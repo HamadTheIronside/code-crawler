@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "provider": "openai-codex",
+  "probes": [
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "off",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "high",
+      "effort": "high",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "minimal",
+      "effort": "low",
+      "responseModel": null,
+      "status": "alias",
+      "reason": "different-wire-effort"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "low",
+      "effort": "low",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "medium",
+      "effort": "medium",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "xhigh",
+      "effort": "xhigh",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "ultra",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "requestedEffort": "max",
+      "effort": "max",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "off",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "high",
+      "effort": "high",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "minimal",
+      "effort": "low",
+      "responseModel": null,
+      "status": "alias",
+      "reason": "different-wire-effort"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "low",
+      "effort": "low",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "medium",
+      "effort": "medium",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "xhigh",
+      "effort": "xhigh",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "ultra",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "high",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "off",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "minimal",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "low",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "medium",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "xhigh",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "max",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.2-terra",
+      "requestedEffort": "ultra",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "model-not-in-pi"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "high",
+      "effort": "high",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "off",
+      "effort": "none",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "minimal",
+      "effort": "low",
+      "responseModel": null,
+      "status": "alias",
+      "reason": "different-wire-effort"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "low",
+      "effort": "low",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "requestedEffort": "max",
+      "effort": "max",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "xhigh",
+      "effort": "xhigh",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "medium",
+      "effort": "medium",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "ultra",
+      "effort": null,
+      "responseModel": null,
+      "status": "unsupported",
+      "reason": "not-selectable-in-pi"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "requestedEffort": "max",
+      "effort": "max",
+      "responseModel": null,
+      "status": "supported",
+      "reason": "accepted-explicit-request"
+    }
+  ]
+}
