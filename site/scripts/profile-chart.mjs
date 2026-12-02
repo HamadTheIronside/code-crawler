@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, matchedCaption, matchedTable, coverageTable, ownTable, automatedTable, lifecycleCaption, liveLifecycleCaption } from './benchmark-data.mjs';
+import { benchmarkInputs, liveLifecycleCaption, seconds, tokens } from './benchmark-data.mjs';
+import { snapshotView, interpretation, availability, effortNote, writingStudy, models } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readme = new URL('README.md', root);
@@ -53,28 +54,57 @@ function chart(report) {
 `;
 }
 
-const { report, capabilities: probes, lifecycle } = benchmarkInputs();
+function xy(title, efforts, axis, max, mark, values) {
+  return ['```mermaid', 'xychart-beta', `    title "${title}"`,
+    `    x-axis [${efforts.join(', ')}]`, `    y-axis "${axis}" 0 --> ${max}`,
+    `    ${mark} [${values.join(', ')}]`, '```'].join('\n');
+}
+
+function modelCharts(model, rows, timeMax) {
+  const efforts = rows.map(r => r.effort);
+  const { bugs } = rows[0].matched;
+  const found = xy(`${model.name}: bugs found by effort`, efforts, `Bugs found (of ${bugs})`, bugs,
+    'bar', rows.map(r => r.matched.detected));
+  const timed = rows.filter(r => r.matched.time.n);
+  const time = timed.length ? xy(`${model.name}: inspection time by effort`, timed.map(r=>r.effort),
+    'Median seconds', timeMax, 'line', timed.map(r=>Number((r.matched.time.value/1000).toFixed(2))))
+    : 'No elapsed times were reported for this model.';
+  const low = rows.find(r => r.effort === 'low')?.matched;
+  const max = rows.find(r => r.effort === 'max')?.matched;
+  const change = low && max ? `From low to max, median wall-clock time went from ${seconds(low.time.value)} to ${seconds(max.time.value)} seconds; median reported tokens went from ${tokens(low.usage.value)} to ${tokens(max.usage.value)}.`
+    : '';
+  return [found, time, change].filter(Boolean).join('\n\n');
+}
+
+const { report, lifecycle } = benchmarkInputs();
 const output = [];
 if (report && report.measured.length && report.commonBugs > 0) {
   update(asset, chart(report));
-  output.push('![Detected and strictly supported bugs by model and effort. The numeric table follows.](site/public/profile-comparison.svg)');
 } else {
   assert.ok(!existsSync(asset), 'A chart exists without matching measurements; inspect the public report before publishing.');
 }
-if (report) {
-  if (report.measured.length) {
-    output.push(matchedCaption(report),
-      `<details><summary>Exact matched outcomes and control flags</summary>\n\n${table(matchedTable(report))}\n\n</details>`);
-  } else {
-    output.push('No first attempt has a completed, verified automatic verdict in this export.');
+const view = snapshotView(report);
+const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
+const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
+if (view) {
+  output.push(view.intro, `**${view.top}** ${view.contrast}`, interpretation,
+    'Each model has two charts: bars count detections on the same bugs; the line shows median wall-clock seconds per inspection. Axes use the same scales across models. Only Terra measured `none` (Pi `off`).');
+  const timed = view.rows.filter(r => r.matched.time.n);
+  const timeMax = Math.max(10, Math.ceil(Math.max(...timed.map(r => r.matched.time.value))/10000)*10);
+  for (const model of models) {
+    const rows = view.rows.filter(r => r.model === model.id);
+    if (!rows.length) continue;
+    const charts = modelCharts(model, rows, timeMax);
+    output.push(model.id === 'gpt-6.1-terra' ? charts :
+      `<details><summary>${model.name}: detections and inspection time</summary>\n\n${charts}\n\n</details>`);
   }
-  output.push(`<details><summary>Full coverage, pending claims and measured costs</summary>\n\n${table(coverageTable(report))}\n\n**All planned labels and controls.** Pending claims await adjudication. Pending, unobserved, incomplete and unverified cases count neither as confirmed misses nor as quiet controls.\n\n${table(automatedTable(report))}\n\n**Each setting’s scored first attempts.** Denominators may differ. Medians use known measurements only; n is the sample size.\n\n${table(ownTable(report))}\n\n</details>`);
+  output.push(`### Exact results for all ${view.rows.length} settings`, table(view.table),
+    `${view.missing} ${effortNote}`, view.historical, availability,
+    `[Per-case evidence and scoring method](${methods}) · [Frozen exports and replay commands](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md).`);
 } else {
-  output.push('No reviewed snapshot measurements are included in this checkout. Capability probes are not case results.');
+  output.push('No shared, scored bug/control pairs are available in this checkout.');
 }
-output.push('The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.');
-output.push(`<details><summary>Which model and effort settings were available?</summary>\n\n${probes.exact.length} distinct selections returned a successful response on this Codex account. ${probes.aliases.length} additional probes mapped Pi’s \`minimal\` to an already counted \`low\`. The requests identify the outgoing model and effort; no independent server model ID was returned.\n\n${table(probes.table)}\n\n</details>`);
-output.push(`**Separate lifecycle evidence:** ${lifecycle.live ? liveLifecycleCaption(lifecycle.live) : lifecycleCaption(lifecycle.deterministic)} [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).`);
+if (lifecycle.live) output.push(`**Separate suites**\n\n- [Commit histories](${methods}#lifecycle-eight-repository-histories): ${lifecycle.live.history.scenarios.length} scenarios × ${lifecycle.live.profiles.length} settings. ${liveLifecycleCaption(lifecycle.live)}\n- [No AI Slop](${source}68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md): ${writingStudy}`);
 const old = readFileSync(readme, 'utf8');
 const marker = /<!-- snapshot-matrix -->[\s\S]*?<!-- \/snapshot-matrix -->/;
 assert.ok(marker.test(old), 'Missing benchmark block in README');
