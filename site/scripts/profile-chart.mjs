@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, liveLifecycleCaption, seconds } from './benchmark-data.mjs';
-import { snapshotView, interpretation, availability, effortNote, writingStudy, models } from './snapshot-view.mjs';
+import { benchmarkInputs, seconds } from './benchmark-data.mjs';
+import { snapshotView, models } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readme = new URL('README.md', root);
@@ -82,16 +82,6 @@ function quadrantChart(rows, maxSeconds, bugs) {
     ...points, '```'].join('\n');
 }
 
-function quadrantReadingAid(rows) {
-  const fastestFirst = rows.toSorted((a, b) => a.matched.time.value - b.matched.time.value);
-  const byHits = Object.groupBy(fastestFirst, p => p.matched.detected);
-  return Object.entries(byHits).sort(([a], [b]) => Number(b) - Number(a)).map(([hits, settings]) => {
-    const labels = settings.map(({ model, effort, matched }) =>
-      `${models.find(m => m.id === model).name} · ${effort} (${seconds(matched.time.value)} s)`);
-    return `- **${hits}/${settings[0].matched.bugs}:** ${labels.join('; ')}.`;
-  }).join('\n');
-}
-
 function comparisonChart(rows) {
   const labels = rows.map(({ model, effort, matched }) => {
     const name = models.find(m => m.id === model).short;
@@ -105,7 +95,7 @@ function comparisonChart(rows) {
     `    y-axis "Accepted reports" 0 --> ${Math.max(1, ...counts)}`, `    bar [${counts.join(', ')}]`, '```'].join('\n');
 }
 
-const { report, lifecycle } = benchmarkInputs();
+const { report } = benchmarkInputs();
 const output = [];
 if (report && report.measured.length && report.commonBugs > 0) {
   update(asset, chart(report));
@@ -116,26 +106,21 @@ const view = snapshotView(report);
 const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
 const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
 if (view) {
-  const totalReports = view.rows.reduce((total, p) => total + p.matched.reports, 0);
   const bugs = report.commonBugs;
   const maxSeconds = Math.max(5, 5 * Math.ceil(Math.max(...view.rows.map(p => p.matched.time.value)) / 5000));
-  output.push('### Quadrant plot', view.intro,
-    `**Left is faster; up finds more seeded bugs.** The axes run linearly from 0–${maxSeconds} seconds per inspection (median) and 0–${bugs} seeded bugs detected. The center lines mark ${maxSeconds / 2} seconds and ${bugs / 2} bugs, the midpoints of the scales. Bigger circles mean more accepted reports across the ${report.commonCases.length} first inspections, not necessarily more correct findings.`,
-    '**Circle colors:** blue for Astra 6.2, orange for Terra 6.1, teal for Sol 6.2. Each circle also carries its model name and effort.',
+  output.push('### Quadrant plot',
+    `Each setting inspected ${bugs} seeded bugs and ${report.commonControls} matched clean revisions. Left is faster; higher means more bugs detected. Larger bubbles mean more findings reported.`,
     quadrantChart(view.rows, maxSeconds, bugs),
-    '**Where labels overlap:** Read each line below from fastest to slowest at the same detection count. The circles themselves also overlap among the three Terra settings at 9 hits and between the two Astra settings at 6 hits.',
-    quadrantReadingAid(view.rows),
-    'Only Terra measured `none` (Pi `off`). [See the report count for each setting](#exact-values). Mermaid draws integer radii, so the plot uses `round(100 × √reports)` in hundredth-size units.',
-    '### Exact values',
-    `**Read each row:** effort and model · seeded bugs detected out of ${report.commonBugs} · median seconds per inspection. **Bar length:** accepted finding entries across the ${report.commonCases.length} inspections. A finding can recur on multiple revisions; the ${totalReports} entries are not ${totalReports} distinct bugs.`,
-    comparisonChart(view.rows), `**${view.top}** ${view.contrast}`,
-    `### Exact results for all ${view.rows.length} settings`, table(view.table), interpretation,
-    `${view.missing} ${effortNote}`, view.historical, availability,
-    `Snapshot data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring method](${methods}) · [Replay commands](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md).`);
+    '<a name="exact-values"></a>',
+    `<details>\n<summary>Exact results for all ${view.rows.length} settings</summary>`,
+    table(view.table),
+    'First attempts only. Reports include repeated findings. Strict detections require supporting source evidence; flagged controls are clean revisions with at least one report.',
+    [view.missing, 'Luna 6.2 was unavailable on this Codex account.'].filter(Boolean).join(' '),
+    '</details>', comparisonChart(view.rows),
+    `Data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring](${methods}) · [Replay](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md). Other evaluations: [Commit histories](${methods}#lifecycle-eight-repository-histories) · [No AI Slop](${source}68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md).`);
 } else {
   output.push('No shared, scored bug/control pairs are available in this checkout.');
 }
-if (lifecycle.live) output.push(`**Separate suites**\n\n- [Commit histories](${methods}#lifecycle-eight-repository-histories): ${lifecycle.live.history.scenarios.length} scenarios × ${lifecycle.live.profiles.length} settings. ${liveLifecycleCaption(lifecycle.live)}\n- [No AI Slop](${source}68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md): ${writingStudy}`);
 const old = readFileSync(readme, 'utf8');
 const marker = /<!-- snapshot-matrix -->[\s\S]*?<!-- \/snapshot-matrix -->/;
 assert.ok(marker.test(old), 'Missing benchmark block in README');

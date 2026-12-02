@@ -46,11 +46,7 @@ requests or account billing. Reading usage never starts an inspection.
 <!-- snapshot-matrix -->
 ### Quadrant plot
 
-17 distinct code bugs and 17 matched clean revisions: 34 inspections per setting. Across 16 measured settings, that gives 544 snapshot inspections. This preview compares first attempts with the same crawler and prompt.
-
-**Left is faster; up finds more seeded bugs.** The axes run linearly from 0–75 seconds per inspection (median) and 0–17 seeded bugs detected. The center lines mark 37.5 seconds and 8.5 bugs, the midpoints of the scales. Bigger circles mean more accepted reports across the 34 first inspections, not necessarily more correct findings.
-
-**Circle colors:** blue for Astra 6.2, orange for Terra 6.1, teal for Sol 6.2. Each circle also carries its model name and effort.
+Each setting inspected 17 seeded bugs and 17 matched clean revisions. Left is faster; higher means more bugs detected. Larger bubbles mean more findings reported.
 
 ```mermaid
 ---
@@ -95,39 +91,10 @@ quadrantChart
     "Sol 6.2 · max": [0.5215487085866666, 0.47058823529411764] radius: 574, color: #008466
 ```
 
-**Where labels overlap:** Read each line below from fastest to slowest at the same detection count. The circles themselves also overlap among the three Terra settings at 9 hits and between the two Astra settings at 6 hits.
+<a name="exact-values"></a>
 
-- **11/17:** Terra 6.1 · xhigh (12.87 s).
-- **10/17:** Terra 6.1 · low (8.22 s); Sol 6.2 · low (11.91 s).
-- **9/17:** Terra 6.1 · none (9.22 s); Terra 6.1 · medium (10.35 s); Terra 6.1 · high (10.65 s).
-- **8/17:** Sol 6.2 · high (16.57 s); Sol 6.2 · xhigh (20.61 s); Sol 6.2 · max (39.12 s); Terra 6.1 · max (44.57 s); Astra 6.2 · max (73.32 s).
-- **7/17:** Sol 6.2 · medium (13.45 s); Astra 6.2 · high (22.08 s); Astra 6.2 · xhigh (32.78 s).
-- **6/17:** Astra 6.2 · medium (20.06 s); Astra 6.2 · low (21.24 s).
-
-Only Terra measured `none` (Pi `off`). [See the report count for each setting](#exact-values). Mermaid draws integer radii, so the plot uses `round(100 × √reports)` in hundredth-size units.
-
-### Exact values
-
-**Read each row:** effort and model · seeded bugs detected out of 17 · median seconds per inspection. **Bar length:** accepted finding entries across the 34 inspections. A finding can recur on multiple revisions; the 413 entries are not 413 distinct bugs.
-
-```mermaid
----
-config:
-  xyChart:
-    width: 410
-    height: 548
-    showDataLabel: true
----
-xychart-beta horizontal
-    title "Findings by setting"
-    x-axis ["none Terra · 9/17 · 9.22s", "low Astra · 6/17 · 21.24s", "low Terra · 10/17 · 8.22s", "low Sol · 10/17 · 11.91s", "medium Astra · 6/17 · 20.06s", "medium Terra · 9/17 · 10.35s", "medium Sol · 7/17 · 13.45s", "high Astra · 7/17 · 22.08s", "high Terra · 9/17 · 10.65s", "high Sol · 8/17 · 16.57s", "xhigh Astra · 7/17 · 32.78s", "xhigh Terra · 11/17 · 12.87s", "xhigh Sol · 8/17 · 20.61s", "max Astra · 8/17 · 73.32s", "max Terra · 8/17 · 44.57s", "max Sol · 8/17 · 39.12s"]
-    y-axis "Accepted reports" 0 --> 37
-    bar [23, 23, 16, 24, 22, 17, 27, 22, 20, 29, 27, 21, 35, 37, 37, 33]
-```
-
-**Terra 6.1 at xhigh found the most bugs: 11/17.** Terra’s xhigh setting earned strict source support on 4 detections and flagged 3/17 clean controls. At low it found 10/17 (3 strict) and flagged 1/17 controls. From low to xhigh, median time rose from 8.22 to 12.87 seconds; median reported tokens rose from 3,266 to 3,407.5.
-
-### Exact results for all 16 settings
+<details>
+<summary>Exact results for all 16 settings</summary>
 
 | Model | Effort | Accepted reports | Detected / bugs | Strict / bugs | Flagged / controls | Median seconds | Median reported tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -148,20 +115,28 @@ xychart-beta horizontal
 | gpt-6.1-terra | max | 37 | 8/17 | 2/17 | 4/17 | 44.57 (n=34) | 4,643 (n=34) |
 | gpt-6.2-sol | max | 33 | 8/17 | 2/17 | 5/17 | 39.12 (n=34) | 4,759.5 (n=34) |
 
-Strict support means the cited source met the evidence rubric for a detected bug. A control is flagged if any finding was reported.
+First attempts only. Reports include repeated findings. Strict detections require supporting source evidence; flagged controls are clean revisions with at least one report.
 
-Astra 6.2 high lacks a token total for lost-update-clean. Its median is 3,480 reported tokens (n=33). Medians use known first-attempt measurements on the shared revisions. Terra’s none is Pi off. One run per revision does not establish a general ranking.
+Astra 6.2 high did not report tokens for `lost-update-clean`. Luna 6.2 was unavailable on this Codex account.
 
-On the historical shallow-Git regression, 0/16 settings got detection credit. On the fixed revision, 15/16 flagged something; the finding need not have concerned the original bug.
+</details>
 
-Luna 6.2 was requested but unavailable on the Codex account used for this benchmark on December 2, 2026. It has no scores or timings.
+```mermaid
+---
+config:
+  xyChart:
+    width: 410
+    height: 548
+    showDataLabel: true
+---
+xychart-beta horizontal
+    title "Findings by setting"
+    x-axis ["none Terra · 9/17 · 9.22s", "low Astra · 6/17 · 21.24s", "low Terra · 10/17 · 8.22s", "low Sol · 10/17 · 11.91s", "medium Astra · 6/17 · 20.06s", "medium Terra · 9/17 · 10.35s", "medium Sol · 7/17 · 13.45s", "high Astra · 7/17 · 22.08s", "high Terra · 9/17 · 10.65s", "high Sol · 8/17 · 16.57s", "xhigh Astra · 7/17 · 32.78s", "xhigh Terra · 11/17 · 12.87s", "xhigh Sol · 8/17 · 20.61s", "max Astra · 8/17 · 73.32s", "max Terra · 8/17 · 44.57s", "max Sol · 8/17 · 39.12s"]
+    y-axis "Accepted reports" 0 --> 37
+    bar [23, 23, 16, 24, 22, 17, 27, 22, 20, 29, 27, 21, 35, 37, 37, 33]
+```
 
-Snapshot data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring method](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/) · [Replay commands](https://github.com/HamadTheIronside/code-crawler/blob/2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md).
-
-**Separate suites**
-
-- [Commit histories](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories): 8 scenarios × 16 settings. The model-backed lifecycle experiment observed 128/128 first-attempt histories: 39 passed, 67 failed and 22 had incomplete evidence.
-- [No AI Slop](https://github.com/HamadTheIronside/code-crawler/blob/68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md): 13 writing-skill cases × 16 settings = 208 candidate attempts. The baseline lacked the skill and ran no inference, so baseline writing quality was unmeasured.
+Data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/) · [Replay](https://github.com/HamadTheIronside/code-crawler/blob/2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md). Other evaluations: [Commit histories](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories) · [No AI Slop](https://github.com/HamadTheIronside/code-crawler/blob/68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md).
 <!-- /snapshot-matrix -->
 
 [Build the website](site/README.md) · [Apache License 2.0](LICENSE)
