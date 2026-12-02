@@ -28,7 +28,7 @@ test('frozen control: 413 accepted entries across 544 unique completed first ins
   assert.equal(rows.reduce((n, p) => n + reportCount(p), 0), 413);
 });
 
-test('default-visible quadrant overview precedes the exact-value chart, with a key and honest scales', () => {
+test('default-visible quadrant and nearby reading aid identify settings without a code key', () => {
   const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
   assert.deepEqual([...visible.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map(m => m[1]), [quadrant, bars]);
   assert.equal(blocks.length, 2);
@@ -36,10 +36,8 @@ test('default-visible quadrant overview precedes the exact-value chart, with a k
   assert.match(visible, /0–75 seconds/);
   assert.match(visible, /0–17 seeded bugs/);
   assert.match(visible, /37\.5 seconds and 8\.5 bugs/);
-  for (const [prefix, model] of [['A','Astra 6.2'],['T','Terra 6.1'],['S','Sol 6.2']]) {
-    assert.ok(visible.includes(`${prefix} = ${model}`));
-  }
-  order.forEach((effort, i) => assert.ok(visible.includes(`${i} = ${effort}`)));
+  assert.doesNotMatch(visible, /\b[ATS][0-5]\b|Point key/);
+  assert.match(visible, /blue.*Astra 6\.2.*orange.*Terra 6\.1.*teal.*Sol 6\.2/i);
   assert.ok(visible.includes('overlap') && visible.includes('#exact-values'));
   assert.equal(quadrant.match(/: \[[^\]]+\] radius: \d+/g).length, rows.length);
   const config = Object.fromEntries([...quadrant.matchAll(/^    (\w+): (\d+)$/gm)].map(([, key, n]) => [key, Number(n)]));
@@ -57,14 +55,22 @@ test('exact-value companion retains one linear axis for accepted reports', () =>
 });
 
 for (const [i, p] of rows.entries()) {
-  test(`quadrant: unshifted time and hits, area-scaled reports for ${p.model} ${p.effort}`, () => {
-    const id = names[p.model][0] + order.indexOf(p.effort);
-    const point = quadrant.match(new RegExp(`^    ${id}: \\[([\\d.]+), ([\\d.]+)\\] radius: (\\d+)$`, 'm'));
-    assert.ok(point, `missing ${id}`);
-    assert.ok(Math.abs(Number(point[1]) - p.summary.medianElapsedMs/75000) < 1e-12);
-    assert.ok(Math.abs(Number(point[2]) - p.summary.bugsDetected/17) < 1e-12);
-    assert.equal(Number(point[3]), Math.round(100*Math.sqrt(reportCount(p))));
-    assert.ok(Math.abs((Number(point[3])/100)**2 / reportCount(p) - 1) < 0.0025);
+  test(`quadrant: direct name, model color, coordinates and area for ${p.model} ${p.effort}`, () => {
+    const version = p.model.split('-')[1];
+    const name = `${names[p.model]} ${version} · ${p.effort}`;
+    const matches = [...quadrant.matchAll(/^    "([^"]+)": \[([\d.]+), ([\d.]+)\] radius: (\d+), color: (#[\da-f]{6})$/gim)];
+    const point = matches.find(m => m[1] === name);
+    assert.ok(point, `missing point labeled ${name}`);
+    assert.ok(Math.abs(Number(point[2]) - p.summary.medianElapsedMs/75000) < 1e-12);
+    assert.ok(Math.abs(Number(point[3]) - p.summary.bugsDetected/17) < 1e-12);
+    assert.equal(Number(point[4]), Math.round(100*Math.sqrt(reportCount(p))));
+    assert.ok(Math.abs((Number(point[4])/100)**2 / reportCount(p) - 1) < 0.0025);
+    assert.equal(point[5], {Astra:'#0072B2', Terra:'#C75B12', Sol:'#008466'}[names[p.model]]);
+    const aid = section.slice(section.indexOf(quadrant) + quadrant.length, section.indexOf('### Exact values'));
+    const line = aid.split('\n').find(l => l.startsWith(`- **${p.summary.bugsDetected}/17:**`));
+    const time = Number((p.summary.medianElapsedMs / 1000).toFixed(2));
+    assert.ok(line?.includes(`${name} (${time} s)`), `missing named time in always-visible reading aid: ${name}`);
+    assert.doesNotMatch(aid, /<details/i);
   });
   test(`combined chart: ${p.model} ${p.effort} reports, detected fraction and median seconds`, () => {
     const labels = JSON.parse(bars.match(/x-axis (\[.*\])/)[1]);
