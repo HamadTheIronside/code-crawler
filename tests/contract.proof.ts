@@ -53,8 +53,10 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     const { id: run } = JSON.parse(await cli("inspect-repository", "--repo", repo, "--check", seed.id));
     await cli("select-repository", "--repo", repo);
     assert.deepEqual(JSON.parse(await cli("get-selection")), { repo });
+    const { stdout: committedSource } = await exec("git", ["cat-file", "blob", `${fixture.revision}:pricing.ts`],
+      { cwd: fixture.directory });
     assert.deepEqual(JSON.parse(await cli("get-source", "--revision", fixture.revision, "--path", "pricing.ts")), {
-      revision: fixture.revision, path: "pricing.ts", text: readFileSync(join(fixture.directory, "pricing.ts"), "utf8") });
+      revision: fixture.revision, path: "pricing.ts", text: committedSource });
     assert.equal(JSON.parse(await cli("get-source-diff", "--revision", fixture.revision, "--path", "pricing.ts")).status, "no-parent");
     const [tracked] = JSON.parse(await cli("list-issues", "--tag", "needs review"));
     assert.equal(tracked.finding.key, "id-0");
