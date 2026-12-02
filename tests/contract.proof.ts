@@ -168,14 +168,19 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
       try {
         let owner;
         const signal = AbortSignal.timeout(30000);
-        while (!owner) {
+         while (!owner) {
           try { owner = await lifecycle("status"); }
           catch { await delay(50, undefined, { signal }); }
-        }
-        assert.deepEqual(await lifecycle("start"), owner);
-        const [watch] = JSON.parse((await installed(["list-watches"], env)).stdout);
-        const { stdout: restored } = await installed(["list-issues", "--repo", watch.repo], env);
-        assert.ok(JSON.parse(restored).some((i: { finding: { claim: { kind: string } } }) => i.finding.claim.kind === "stale-comment"));
+         }
+         assert.notEqual(owner.pid, started[0].pid);
+         assert.deepEqual(await lifecycle("start"), owner);
+         const [watch] = JSON.parse((await installed(["list-watches"], env)).stdout);
+         assert.equal(watch.head, fixture.revision);
+         const { stdout: restored } = await installed(["list-issues", "--repo", watch.repo], env);
+         assert.ok(JSON.parse(restored).some((i: { finding: { claim: { kind: string }; evidence: {revision: string}[] } }) =>
+           i.finding.claim.kind === "stale-comment" && i.finding.evidence.length > 0 &&
+           i.finding.evidence.every(c => c.revision === fixture.revision)));
+         console.log(JSON.stringify({ nativeStartup: process.platform, ownerPid: owner.pid, restoredRevision: watch.head }));
         await lifecycle("stop");
       } finally { await cleanup(); }
     });

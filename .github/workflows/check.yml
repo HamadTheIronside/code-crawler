@@ -1,5 +1,5 @@
 name: Local crawler proofs
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,34 @@ jobs:
       - run: npm run typecheck
       - run: npx playwright install --with-deps firefox
       - run: npm test
-      - run: npm run test:contract
       - run: npm run test:design
       - run: node --test tests/web.proof.ts
+  packaged-native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CRAWLER_TEST_NATIVE_STARTUP: '1'
+      PI_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox
+      - name: Start the Linux runner's systemd user manager
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Check macOS GUI bootstrap domain for the LaunchAgent
+        if: runner.os == 'macOS'
+        run: launchctl print "gui/$(id -u)" >/dev/null
+      - name: Pack, install, exercise Firefox and require real user startup
+        run: npm run test:contract
