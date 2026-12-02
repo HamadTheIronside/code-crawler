@@ -6,6 +6,7 @@ import { backup, DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { corpus, makeFixture, strictSupport } from "../no-ai-slop/assessment.mjs";
+import { packetId, scoreFindings } from "../no-ai-slop/results.mjs";
 import { compareFeedback, compareFindings, stableFeedback } from "./submission-comparison.mjs";
 import { entries, replaySkill, toolResults, toolTurns, withRecordedPeer } from "./replay-peer.mjs";
 
@@ -90,6 +91,7 @@ async function recheck({raw,unit,state,calls,originalDir,expectedKey}) {
           const {key,...data} = finding, {key:oldKey,...oldData} = raw.findings[0];
           assert(same(data,oldData),"Recheck changed evidence");
           assert.equal(issue.finding.key,key);
+          assert.equal(key,oldKey,"The unambiguous historical issue lost its persisted key");
           proof[phase] = {issueId:issue.id,persistedKey:key,rawCandidateKey:expectedKey,oldKey,
             lastRun:issue.lastRun,tags:issue.finding.tags,status:issue.status,historicalRun:raw.run.id};
         } finally { await worker.close(); }
@@ -137,7 +139,15 @@ for (const [i,t] of trials.entries()) {
     const keyOutcome = compareFindings(raw.findings,r.inspection.findings);
     if (side === "before") assert.notEqual(keyOutcome,"changed");
     if (t.strict) assert(strictSupport(unit,raw.revision,r.inspection.findings[0].evidence));
+    const decisions = new Map(raw.findings.map(f => {
+      const id = packetId(unit,f);
+      return [id,json(join(historical,"decisions",id+".json")).decision];
+    }));
+    const score = scoreFindings(unit,raw.revision,r.inspection.findings,t.status,decisions);
+    for (const [field,value] of Object.entries(score)) assert(same(t[field],value),"Frozen score changed");
+    const withoutKey = ({key,...fields}) => fields;
     comparisons.push({keyOutcome,key:r.inspection.findings[0]?.key ?? null,prompt:r.promptDigest,
+      observationBytesEqual:JSON.stringify(raw.findings.map(withoutKey))===JSON.stringify(r.inspection.findings.map(withoutKey)),
       feedbackBytesEqual:JSON.stringify(stableFeedback(responses))===JSON.stringify(stableFeedback(r.responses))});
   }
   assert.equal(comparisons[0].prompt,comparisons[1].prompt,"Ordinary instructions or tool declarations changed");
