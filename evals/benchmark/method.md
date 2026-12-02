@@ -75,6 +75,9 @@ transcripts, credentials or account IDs.
 # BASE_STATE is the absolute directory holding the original two pinned plans.
 node evals/benchmark/resume-selected.mjs --checkout "$BASE_SNAPSHOT_CHECKOUT" --state "$BASE_STATE" --jobs 3
 node evals/benchmark/resume-selected.mjs --checkout "$BASE_HISTORY_CHECKOUT" --state "$BASE_STATE" --scope history --jobs 2
+# Frozen offline export of the full original plans, retaining all superseded cells.
+node "$BASE_SNAPSHOT_CHECKOUT/evals/benchmark/matrix.mjs" export --state "$BASE_STATE" --out "$BASE_STATE/results.public.json"
+node "$BASE_HISTORY_CHECKOUT/evals/benchmark/matrix.mjs" export --scope history --state "$BASE_STATE" --out "$BASE_STATE/history.public.json"
 ```
 
 The defaults schedule every accepted distinct profile and every unit.
