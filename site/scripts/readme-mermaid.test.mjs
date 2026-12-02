@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // Presentation-only proof against the published summaries, independent of the
-// renderer. No new crawler trials. Before revision: d1cbb3f.
+// renderer. No new crawler trials. Combined-chart baseline: 85d4dc8.
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const readme = read('README.md');
 const section = readme.split('<!-- snapshot-matrix -->')[1].split('<!-- /snapshot-matrix -->')[0];
@@ -12,33 +12,48 @@ const profiles = ['evals/benchmark/results.json', 'evals/benchmark/sol-6.2/resul
   .flatMap(file => JSON.parse(read(file)).profiles).filter(p => p.model !== 'gpt-6.1-sol');
 const order = ['none','low','medium','high','xhigh','max'];
 
-test('both native figures compare all 16 settings together, outside collapsed details', () => {
-  const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
-  assert.equal([...visible.matchAll(/```mermaid\n/g)].length, 2, 'two default-visible head-to-head figures');
-  assert.equal(blocks.length, 2);
-  assert.equal(profiles.length, 16);
-  const names = {'gpt-6.2-astra':'Astra', 'gpt-6.1-terra':'Terra', 'gpt-6.2-sol':'Sol'};
-  const rows = order.flatMap(e => Object.keys(names).flatMap(model => profiles.filter(p => p.effort === e && p.model === model)));
-  const labels = rows.map(p => `"${p.effort} · ${names[p.model]}"`);
-  assert.equal(new Set(labels).size,16);
-  for (const [index,axis,values] of [
-    [0,'"Bugs found (of 17)" 0 --> 17',rows.map(p=>p.summary.bugsDetected)],
-    [1,'"Median seconds" 0 --> 75',rows.map(p=>Number((p.summary.medianElapsedMs/1000).toFixed(2)))],
-  ]) {
-    const block = blocks[index];
-    assert.ok(block.includes('xychart-beta horizontal\n'));
-    assert.ok(block.includes(`x-axis [${labels.join(', ')}]`));
-    assert.ok(block.includes(`y-axis ${axis}`));
-    assert.ok(block.includes(`bar [${values.join(', ')}]`));
-    assert.equal(block.match(/^\s+(bar|line) \[/gm).length,1);
+const names = {'gpt-6.2-astra':'Astra', 'gpt-6.1-terra':'Terra', 'gpt-6.2-sol':'Sol'};
+const rows = order.flatMap(e => Object.keys(names).flatMap(model => profiles.filter(p => p.effort === e && p.model === model)));
+const reportCount = p => p.trials.reduce((n, t) => n + t.findings, 0);
+
+test('frozen control: 413 accepted entries across 544 unique completed first inspections', () => {
+  assert.equal(rows.length, 16);
+  for (const p of rows) {
+    assert.equal(p.trials.length, 34);
+    assert.equal(new Set(p.trials.map(t => t.caseId)).size, 34);
+    assert.ok(p.trials.every(t => t.status === 'completed' && Number.isSafeInteger(t.findings) && t.findings >= 0));
   }
+  assert.equal(rows.reduce((n, p) => n + reportCount(p), 0), 413);
 });
+
+test('one visible combined chart, with a single linear axis for accepted reports', () => {
+  const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
+  assert.equal([...visible.matchAll(/```mermaid\n/g)].length, 1);
+  assert.equal(blocks.length, 1);
+  assert.match(blocks[0], /xychart-beta horizontal\n/);
+  assert.match(blocks[0], /y-axis "Accepted reports" 0 --> 37\n/);
+  assert.match(blocks[0], /showDataLabel: true/);
+  assert.equal(blocks[0].match(/^\s+(bar|line) \[/gm).length, 1);
+  assert.equal(JSON.parse(blocks[0].match(/x-axis (\[.*\])/)[1]).length, rows.length);
+  assert.equal(JSON.parse(blocks[0].match(/bar (\[.*\])/)[1]).length, rows.length);
+});
+
+for (const [i, p] of rows.entries()) {
+  test(`combined chart: ${p.model} ${p.effort} reports, detected fraction and median seconds`, () => {
+    const labels = JSON.parse(blocks[0].match(/x-axis (\[.*\])/)[1]);
+    const counts = JSON.parse(blocks[0].match(/bar (\[.*\])/)[1]);
+    const s = p.summary;
+    assert.equal(labels[i], `${p.effort} ${names[p.model]} · ${s.bugsDetected}/${s.bugsEvaluated} · ${Number((s.medianElapsedMs / 1000).toFixed(2))}s`);
+    assert.equal(counts[i], reportCount(p));
+  });
+}
 
 test('all 16 table rows match the frozen counts, denominators, medians and sample sizes', () => {
   const rows = section.split('\n').filter(line=>line.startsWith('| gpt-'));
   assert.equal(rows.length, 16);
-  for (const {model,effort,summary:s} of profiles) {
-    const row = [model,effort,`${s.bugsDetected}/${s.bugsEvaluated}`,`${s.bugsSupported}/${s.bugsEvaluated}`,
+  for (const p of profiles) {
+    const {model, effort, summary:s} = p;
+    const row = [model,effort,reportCount(p),`${s.bugsDetected}/${s.bugsEvaluated}`,`${s.bugsSupported}/${s.bugsEvaluated}`,
       `${s.controlsFlagged}/${s.controlsEvaluated}`,`${Number((s.medianElapsedMs/1000).toFixed(2))} (n=${s.timed})`,
       `${s.medianTokens.toLocaleString('en-US')} (n=${s.metered})`];
     assert.ok(rows.includes(`| ${row.join(' | ')} |`),`${model} ${effort}`);
