@@ -55,7 +55,7 @@ async function one(plan) {
   // The committed public corpus includes the eight original local-only test fixtures.
   // Only this explicit matrix path opts into the chosen remote investigator for those inputs.
   const row = await observe(caseDirectory, unit.id, "matched-snapshot", plan.build.crawler,
-    getProfile(profile), true, plan.build.corpusVersion, state => { reason = providerFailure(state); });
+    getProfile(profile), true, plan.build.corpusVersion, state => { reason = providerFailure(state); }, false);
   if (reason) atomicJSON(join(location, "failure.json"), { reason });
   atomicJSON(join(location, "record.json"), row);
 }

@@ -19,7 +19,7 @@ import type { ListWatches200Item } from "../packages/protocol/client.ts";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
 export async function observe(cases: string, caseId: string, phase: string, buildId: string, profile?: EvalProfile,
-  allowRemoteLocalCases = false, corpusVersion?: string, preserveFailure?: (state: string) => void): Promise<RecordV1> {
+  allowRemoteLocalCases = false, corpusVersion?: string, preserveFailure?: (state: string) => void, allowRegistry?: boolean): Promise<RecordV1> {
   const directory = join(cases, caseId);
   const label = loadSnapshotCase(directory);
   const trial = prepareFixture(join(directory, "snapshot"));
@@ -28,7 +28,7 @@ export async function observe(cases: string, caseId: string, phase: string, buil
     // Keep the worker's temporary checkout/control state outside the subject.
     const checks = profile ? [await piCheck(trial.root, undefined, profile, label.localOnly && !allowRemoteLocalCases)] : sourceChecks;
     const target = profile ? checks[0].id : label.check;
-    const worker = await startWorker(join(trial.root, "worker.sqlite"), 0, checks, !label.localOnly);
+    const worker = await startWorker(join(trial.root, "worker.sqlite"), 0, checks, allowRegistry ?? !label.localOnly);
     try {
       async function api(route: string, body?: unknown) {
         const response = await fetch(worker.url + route, body === undefined ? {} : {
@@ -74,35 +74,35 @@ export async function observe(cases: string, caseId: string, phase: string, buil
 }
 
 async function main() {
-const { values } = parseArgs({ options: {
-  cases: { type: "string", default: join(project, "evals/cases") }, phase: { type: "string", default: "trial" },
-  out: { type: "string" }, profiles: { type: "string" }, profile: { type: "string" }, "allow-remote-local-cases": { type: "boolean" },
-} });
-if (!!values.profiles !== !!values.profile) throw new Error("Supply both --profiles FILE and --profile NAME to run a Pi profile");
-const profile = values.profiles && values.profile ? loadProfile(values.profiles, values.profile) : undefined;
-const rows: RecordV1[] = [];
-const buildId = crawlerBuild();
-const corpusVersion = snapshotCorpusVersion(values.cases!);
-const available = readdirSync(values.cases!, { withFileTypes: true })
-  .filter(e => e.isDirectory() && existsSync(join(values.cases!, e.name, "case.json"))).map(e => e.name).sort();
-const cases = profile?.cases ?? available;
-for (const id of cases) if (!available.includes(id)) throw new Error(`Unknown case: ${id}`);
-if (!cases.length) throw new Error("No case directories found");
-const out = resolve(values.out ?? (profile ? `.local/eval-${Date.now()}.jsonl` : ".local/eval.jsonl"));
-mkdirSync(dirname(out), { recursive: true, mode: 0o700 });
-if (profile) writeFileSync(out, "", { flag: "wx", mode: 0o600 });
-for (const caseId of cases) {
-  const row = await observe(values.cases!, caseId, values.phase!, buildId, profile, values["allow-remote-local-cases"], corpusVersion);
-  rows.push(row);
-  if (profile) appendFileSync(out, JSON.stringify(row) + "\n");
-  console.log(JSON.stringify({ case: row.caseId, revision: row.revision, check: row.run.check,
-    run: row.run.id, contract: row.contractTest.status, ...row.score }));
-}
-if (!profile) writeFileSync(out, rows.map(r => JSON.stringify(r)).join("\n") + "\n", { mode: 0o600 });
-console.log(`History: ${out}`);
-if (rows.some(r => r.contractTest.status !== 0 || r.score.incomplete || ("needsAdjudication" in r.score &&
-    Array.isArray(r.score.needsAdjudication) && r.score.needsAdjudication.length) || r.score.missed.length ||
-    r.score.falseAlarms.length || r.score.duplicates.length || r.score.unsupported.length)) process.exitCode = 1;
+  const { values } = parseArgs({ options: {
+    cases: { type: "string", default: join(project, "evals/cases") }, phase: { type: "string", default: "trial" },
+    out: { type: "string" }, profiles: { type: "string" }, profile: { type: "string" }, "allow-remote-local-cases": { type: "boolean" },
+  } });
+  if (!!values.profiles !== !!values.profile) throw new Error("Supply both --profiles FILE and --profile NAME to run a Pi profile");
+  const profile = values.profiles && values.profile ? loadProfile(values.profiles, values.profile) : undefined;
+  const rows: RecordV1[] = [];
+  const buildId = crawlerBuild();
+  const corpusVersion = snapshotCorpusVersion(values.cases!);
+  const available = readdirSync(values.cases!, { withFileTypes: true })
+    .filter(e => e.isDirectory() && existsSync(join(values.cases!, e.name, "case.json"))).map(e => e.name).sort();
+  const cases = profile?.cases ?? available;
+  for (const id of cases) if (!available.includes(id)) throw new Error(`Unknown case: ${id}`);
+  if (!cases.length) throw new Error("No case directories found");
+  const out = resolve(values.out ?? (profile ? `.local/eval-${Date.now()}.jsonl` : ".local/eval.jsonl"));
+  mkdirSync(dirname(out), { recursive: true, mode: 0o700 });
+  if (profile) writeFileSync(out, "", { flag: "wx", mode: 0o600 });
+  for (const caseId of cases) {
+    const row = await observe(values.cases!, caseId, values.phase!, buildId, profile, values["allow-remote-local-cases"], corpusVersion);
+    rows.push(row);
+    if (profile) appendFileSync(out, JSON.stringify(row) + "\n");
+    console.log(JSON.stringify({ case: row.caseId, revision: row.revision, check: row.run.check,
+      run: row.run.id, contract: row.contractTest.status, ...row.score }));
+  }
+  if (!profile) writeFileSync(out, rows.map(r => JSON.stringify(r)).join("\n") + "\n", { mode: 0o600 });
+  console.log(`History: ${out}`);
+  if (rows.some(r => r.contractTest.status !== 0 || r.score.incomplete || ("needsAdjudication" in r.score &&
+      Array.isArray(r.score.needsAdjudication) && r.score.needsAdjudication.length) || r.score.missed.length ||
+      r.score.falseAlarms.length || r.score.duplicates.length || r.score.unsupported.length)) process.exitCode = 1;
 }
 
 if (import.meta.main) await main();
