@@ -28,7 +28,7 @@ function moduleCheck(id: string, modules: Modules, directory: string, signal: Ab
   if (!Object.hasOwn(modules, "index.mjs")) return unavailable(id, "Missing index.mjs");
   const hash = createHash("sha256");
   for (const path of Object.keys(modules).sort()) hash.update(JSON.stringify([path, modules[path]]));
-  return { apiVersion: 1, id, version: `modules-1:${hash.digest("hex")}`, triggers: ["snapshot"],
+  return { apiVersion: 1, id, version: `modules-2:${hash.digest("hex")}`, triggers: ["snapshot"],
     async inspect(s) {
       const file = import.meta.url.endsWith(".ts") ? "./runner.ts" : "./runner.js";
       const worker = new Worker(new URL(file, import.meta.url), {

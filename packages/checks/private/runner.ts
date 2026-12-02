@@ -1,10 +1,19 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { getQuickJS } from "quickjs-emscripten";
 import { snapshot } from "../../git/snapshot.ts";
-import type { Inspection } from "../../plugin-api/index.ts";
+import type { Citation, Inspection } from "../../plugin-api/index.ts";
 
 const { id, modules, directory, revision } = workerData;
 const source = snapshot(directory, revision);
+function validateEvidence(evidence: Citation[]) {
+  if (!Array.isArray(evidence)) throw new Error("Invalid evidence");
+  for (const c of evidence) {
+    if (c.revision !== revision || !Number.isInteger(c.start) || !Number.isInteger(c.end) ||
+        c.start < 1 || c.end < c.start || typeof c.role !== "string") throw new Error("Invalid citation");
+    const lines = source.read(c.path).split("\n");
+    if (c.end > lines.length || c.excerpt !== lines.slice(c.start - 1, c.end).join("\n")) throw new Error("Invalid excerpt");
+  }
+}
 const vm = (await getQuickJS()).newContext();
 try {
   vm.runtime.setModuleLoader(name => {
@@ -34,17 +43,20 @@ try {
     for (const f of result.findings) {
       if (typeof f.key !== "string" || keys.has(f.key) || typeof f.summary !== "string" ||
           !Array.isArray(f.tags) || !f.tags.every(tag => typeof tag === "string") || typeof f.claim?.kind !== "string" ||
-          typeof f.claim.subject?.path !== "string" || typeof f.claim.subject.symbol !== "string" || !Array.isArray(f.evidence)) throw new Error();
+          typeof f.claim.subject?.path !== "string" || typeof f.claim.subject.symbol !== "string") throw new Error();
       keys.add(f.key);
-      for (const c of f.evidence) {
-        if (c.revision !== revision || !Number.isInteger(c.start) || !Number.isInteger(c.end) ||
-            c.start < 1 || c.end < c.start || typeof c.role !== "string") throw new Error();
-        const lines = source.read(c.path).split("\n");
-        if (c.end > lines.length || c.excerpt !== lines.slice(c.start - 1, c.end).join("\n")) throw new Error();
-      }
+      validateEvidence(f.evidence);
       delete f.testEvidence;
     }
-    parentPort!.postMessage({ status: result.status, examined: result.examined, diagnostics: result.diagnostics, findings: result.findings });
+    const { status, examined, diagnostics, findings, corrections } = result;
+    if (corrections !== undefined) {
+      if (!Array.isArray(corrections)) throw new Error("Invalid corrections");
+      for (const correction of corrections) {
+        if (typeof correction.key !== "string") throw new Error("Invalid correction key");
+        validateEvidence(correction.evidence);
+      }
+    }
+    parentPort!.postMessage({ status, examined, diagnostics, findings, corrections });
   } finally { evaluation.dispose(); }
 } catch (e) {
   const reason = (e as Error).message === "Incompatible check API" ? "Incompatible check API" : "Check failed or returned an invalid inspection";
