@@ -24,20 +24,6 @@ Open the loopback `url` it prints and choose **Watch a repository**.
 `node apps/cli/main.mjs stop` shuts down the worker.
 [See a finding and its Memory map](site/src/content/docs/docs/guides/results/README.md).
 
-In the checkout from [PR #1](https://github.com/HamadTheIronside/code-crawler/pull/1),
-choose **Settings → Skill checks** to run a Markdown review skill such as
-[No AI Slop](https://github.com/petergyang/no-ai-slop) through your configured Pi model.
-[Install a pinned skill, preview its file scope, and enable it on a watch](site/src/content/docs/docs/guides/checks/README.md).
-The [skill evaluation](evals/no-ai-slop/README.md) uses writing fixtures separate from the code benchmark below.
-
-Choose **Usage** for the selected repository's saved inspections and model usage.
-The same report is available with `node apps/cli/main.mjs get-usage --repo <id>`
-and `GET /v1/usage?repo=<id>`. Optional `--from` and `--to` dates (`YYYY-MM-DD`)
-are inclusive UTC dates. All time includes undated work. A Pi investigation is a
-revision and check version; each saved retry is an attempt. Counts of assistant
-turns and token totals come from recorded responses, not estimates of HTTP
-requests or account billing. Reading usage never starts an inspection.
-
 <a name="model-and-effort-comparison"></a>
 <a name="model-comparison"></a>
 
@@ -120,21 +106,6 @@ First attempts only. Reports include repeated findings. Strict detections requir
 Astra 6.2 high did not report tokens for `lost-update-clean`. Luna 6.2 was unavailable on this Codex account.
 
 </details>
-
-```mermaid
----
-config:
-  xyChart:
-    width: 410
-    height: 548
-    showDataLabel: true
----
-xychart-beta horizontal
-    title "Findings by setting"
-    x-axis ["none Terra · 9/17 · 9.22s", "low Astra · 6/17 · 21.24s", "low Terra · 10/17 · 8.22s", "low Sol · 10/17 · 11.91s", "medium Astra · 6/17 · 20.06s", "medium Terra · 9/17 · 10.35s", "medium Sol · 7/17 · 13.45s", "high Astra · 7/17 · 22.08s", "high Terra · 9/17 · 10.65s", "high Sol · 8/17 · 16.57s", "xhigh Astra · 7/17 · 32.78s", "xhigh Terra · 11/17 · 12.87s", "xhigh Sol · 8/17 · 20.61s", "max Astra · 8/17 · 73.32s", "max Terra · 8/17 · 44.57s", "max Sol · 8/17 · 39.12s"]
-    y-axis "Accepted reports" 0 --> 37
-    bar [23, 23, 16, 24, 22, 17, 27, 22, 20, 29, 27, 21, 35, 37, 37, 33]
-```
 
 Data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/) · [Replay](https://github.com/HamadTheIronside/code-crawler/blob/2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md). Other evaluations: [Commit histories](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories) · [No AI Slop](https://github.com/HamadTheIronside/code-crawler/blob/68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md).
 <!-- /snapshot-matrix -->

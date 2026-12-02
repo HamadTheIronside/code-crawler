@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { benchmarkInputs, seconds } from './benchmark-data.mjs';
+import { benchmarkInputs } from './benchmark-data.mjs';
 import { snapshotView, models } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -82,19 +82,6 @@ function quadrantChart(rows, maxSeconds, bugs) {
     ...points, '```'].join('\n');
 }
 
-function comparisonChart(rows) {
-  const labels = rows.map(({ model, effort, matched }) => {
-    const name = models.find(m => m.id === model).short;
-    const time = matched.time.n ? `${seconds(matched.time.value)}s` : 'time unknown';
-    return `"${effort} ${name} · ${matched.detected}/${matched.bugs} · ${time}"`;
-  });
-  const counts = rows.map(p => p.matched.reports);
-  return ['```mermaid', '---', 'config:', '  xyChart:', '    width: 410',
-    `    height: ${100 + rows.length * 28}`, '    showDataLabel: true', '---',
-    'xychart-beta horizontal', '    title "Findings by setting"', `    x-axis [${labels.join(', ')}]`,
-    `    y-axis "Accepted reports" 0 --> ${Math.max(1, ...counts)}`, `    bar [${counts.join(', ')}]`, '```'].join('\n');
-}
-
 const { report } = benchmarkInputs();
 const output = [];
 if (report && report.measured.length && report.commonBugs > 0) {
@@ -116,7 +103,7 @@ if (view) {
     table(view.table),
     'First attempts only. Reports include repeated findings. Strict detections require supporting source evidence; flagged controls are clean revisions with at least one report.',
     [view.missing, 'Luna 6.2 was unavailable on this Codex account.'].filter(Boolean).join(' '),
-    '</details>', comparisonChart(view.rows),
+    '</details>',
     `Data: [Astra and Terra](evals/benchmark/results.json) · [Sol 6.2](evals/benchmark/sol-6.2/results.json) · [Scoring](${methods}) · [Replay](${source}2430e2b827d474066fd1d5afa26de89eb20d6129/evals/benchmark/report.md). Other evaluations: [Commit histories](${methods}#lifecycle-eight-repository-histories) · [No AI Slop](${source}68ea3a9e7c865bd41881107c25e9adbec9488e3a/evals/no-ai-slop/README.md).`);
 } else {
   output.push('No shared, scored bug/control pairs are available in this checkout.');

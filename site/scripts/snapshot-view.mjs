@@ -3,9 +3,9 @@ import { ratio, seconds, tokens } from './benchmark-data.mjs';
 
 export const effortOrder = ['none', 'low', 'medium', 'high', 'xhigh', 'max'];
 export const models = [
-  { id: 'gpt-6.2-astra', name: 'Astra 6.2', short: 'Astra', color: '#0072B2' },
-  { id: 'gpt-6.1-terra', name: 'Terra 6.1', short: 'Terra', color: '#C75B12' },
-  { id: 'gpt-6.2-sol', name: 'Sol 6.2', short: 'Sol', color: '#008466' },
+  { id: 'gpt-6.2-astra', name: 'Astra 6.2', color: '#0072B2' },
+  { id: 'gpt-6.1-terra', name: 'Terra 6.1', color: '#C75B12' },
+  { id: 'gpt-6.2-sol', name: 'Sol 6.2', color: '#008466' },
 ];
 
 export function snapshotView(report) {
