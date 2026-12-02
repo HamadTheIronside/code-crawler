@@ -18,7 +18,6 @@ const names = {'gpt-6.2-astra':'Astra', 'gpt-6.1-terra':'Terra', 'gpt-6.2-sol':'
 const rows = order.flatMap(e => Object.keys(names).flatMap(model => profiles.filter(p => p.effort === e && p.model === model)));
 const reportCount = p => p.trials.reduce((n, t) => n + t.findings, 0);
 const quadrant = blocks.find(block => block.includes('\nquadrantChart\n')) ?? '';
-const bars = blocks.find(block => block.includes('\nxychart-beta horizontal\n'));
 
 test('frozen control: 413 accepted entries across 544 unique completed first inspections', () => {
   assert.equal(rows.length, 16);
@@ -30,10 +29,11 @@ test('frozen control: 413 accepted entries across 544 unique completed first ins
   assert.equal(rows.reduce((n, p) => n + reportCount(p), 0), 413);
 });
 
-test('both native charts are visible by default and the quadrant retains its square data area', () => {
+test('the quadrant is the only README diagram and is visible by default', () => {
   const visible = section.replace(/<details\b[\s\S]*?<\/details>/gi, '');
-  assert.deepEqual([...visible.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map(m => m[1]), [quadrant, bars]);
-  assert.equal(blocks.length, 2);
+  assert.equal([...readme.matchAll(/^```mermaid$/gm)].length, 1);
+  assert.deepEqual([...visible.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map(m => m[1]), [quadrant]);
+  assert.doesNotMatch(readme, /Findings by setting/);
   assert.match(visible, /### Quadrant plot\n/);
   assert.doesNotMatch(visible, /\b[ATS][0-5]\b|Point key/);
   assert.equal(quadrant.match(/: \[[^\]]+\] radius: \d+/g).length, rows.length);
@@ -71,12 +71,12 @@ test('one keyboard action beneath the quadrant reveals the full-size results tab
   assert.equal(await table.isVisible(), false);
 });
 
-test('exact-value companion retains one linear axis for accepted reports', () => {
-  assert.match(bars, /y-axis "Accepted reports" 0 --> 37\n/);
-  assert.match(bars, /showDataLabel: true/);
-  assert.equal(bars.match(/^\s+(bar|line) \[/gm).length,1);
-  assert.equal(JSON.parse(bars.match(/x-axis (\[.*\])/)[1]).length, rows.length);
-  assert.equal(JSON.parse(bars.match(/bar (\[.*\])/)[1]).length, rows.length);
+test('Run locally omits the former skill-check and usage walkthroughs', () => {
+  for (const phrase of ['In the checkout from [PR #1]', 'Settings → Skill checks',
+    'writing fixtures separate from the code benchmark below', 'Choose **Usage**',
+    'get-usage --repo', 'Reading usage never starts an inspection']) {
+    assert.ok(!readme.includes(phrase), `unexpected README text: ${phrase}`);
+  }
 });
 
 test('all setting captions render near 8.5 px on desktop without rescaling the quadrant or its axes', () => {
@@ -90,7 +90,7 @@ test('all setting captions render near 8.5 px on desktop without rescaling the q
   assert.ok(Math.abs(captionPx - 8.5) <= 0.1, `projected caption size: ${captionPx.toFixed(2)} px`);
 });
 
-for (const [i, p] of rows.entries()) {
+for (const p of rows) {
   test(`quadrant: direct name, model color, coordinates and area for ${p.model} ${p.effort}`, () => {
     const version = p.model.split('-')[1];
     const name = `${names[p.model]} ${version} · ${p.effort}`;
@@ -102,13 +102,6 @@ for (const [i, p] of rows.entries()) {
     assert.equal(Number(point[4]), Math.round(100*Math.sqrt(reportCount(p))));
     assert.ok(Math.abs((Number(point[4])/100)**2 / reportCount(p) - 1) < 0.0025);
     assert.equal(point[5], {Astra:'#0072B2', Terra:'#C75B12', Sol:'#008466'}[names[p.model]]);
-  });
-  test(`combined chart: ${p.model} ${p.effort} reports, detected fraction and median seconds`, () => {
-    const labels = JSON.parse(bars.match(/x-axis (\[.*\])/)[1]);
-    const counts = JSON.parse(bars.match(/bar (\[.*\])/)[1]);
-    const s = p.summary;
-    assert.equal(labels[i], `${p.effort} ${names[p.model]} · ${s.bugsDetected}/${s.bugsEvaluated} · ${Number((s.medianElapsedMs / 1000).toFixed(2))}s`);
-    assert.equal(counts[i], reportCount(p));
   });
 }
 
