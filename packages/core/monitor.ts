@@ -199,6 +199,7 @@ export class Monitor {
       }
     } catch { diagnostic ??= "Could not complete pending inspection"; }
     const now = Date.now();
+    if (diagnostic && this.abort.signal.aborted) diagnostic = "Poll interrupted by worker shutdown";
     this.db.prepare("UPDATE watches SET diagnostic=?,lastGit=?,nextGit=? WHERE repo=?")
       .run(diagnostic, now, this.configDirty.delete(repo) ? 0 : now + getSettings(this.db).gitPollSeconds * 1000, repo);
   }
@@ -208,8 +209,6 @@ export class Monitor {
   private async stopPolling() {
     clearTimeout(this.timer);
     this.abort.abort();
-    await Promise.allSettled(this.active.values());
-    await Promise.allSettled(this.runningChecks.values());
-    await this.releases?.close();
+    await Promise.allSettled([this.releases?.close(), ...this.active.values(), ...this.runningChecks.values()]);
   }
 }

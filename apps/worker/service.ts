@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { getSettings, openStore, updateSettings } from "../../packages/core/store.ts";
 import { usageReader, validUsageDate } from "../../packages/core/usage.ts";
 import { resolve, dirname } from "node:path";
@@ -20,17 +20,6 @@ class RequestError extends Error {
   constructor(status: number, detail: string) { super(detail); this.status = status; }
 }
 
-async function body(req: IncomingMessage) {
-  if (req.headers["content-type"]?.split(";")[0] !== "application/json") throw new RequestError(415, "Expected application/json");
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  try {
-    const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString());
-    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
-  } catch { /* Return a single validation error for invalid bodies. */ }
-  throw new RequestError(400, "Expected a JSON object");
-}
-
 export async function startWorker(database: string, port = 0, checks?: readonly Check[], allowRegistry = true) {
   const configured = checks ?? [...sourceChecks, await ratchetCheck(), await (await import("../../packages/agent/inspect.ts")).piCheck(dirname(database))];
   const reserved = new Set([...configured.map(c => c.id), "pi-review", "package-releases", "repo-config", "operator-config"]);
@@ -39,13 +28,34 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
   const monitor = new Monitor(db, dirname(database), configured, allowRegistry);
   const instance = randomUUID();
   const closing = new AbortController();
+  const requireOpen = () => {
+    if (closing.signal.aborted) throw new RequestError(503, "Worker is stopping");
+  };
+  async function body(req: IncomingMessage) {
+    if (req.headers["content-type"]?.split(";")[0] !== "application/json") throw new RequestError(415, "Expected application/json");
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    requireOpen();
+    try {
+      const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString());
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+    } catch { /* Return a single validation error for invalid bodies. */ }
+    throw new RequestError(400, "Expected a JSON object");
+  }
   const cursor = () => `${instance}:${db.prepare("SELECT total_changes() AS n").get()!.n}`;
-  const server = createServer(async (req, res) => {
+  const requests = new Set<Promise<void>>();
+  const server = createServer((req, res) => {
+    // A disconnected socket can close before its handler finishes using the store.
+    const request = handle(req, res).finally(() => requests.delete(request));
+    requests.add(request);
+  });
+  async function handle(req: IncomingMessage, res: ServerResponse) {
     const send = (status: number, value: unknown) => {
       res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
       res.end(JSON.stringify(value));
     };
     try {
+      requireOpen();
       const host = `127.0.0.1:${(server.address() as { port: number }).port}`;
       if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`) ||
           req.headers["sec-fetch-site"] === "cross-site") throw new RequestError(403, "Local clients only");
@@ -180,13 +190,21 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
       }
       throw new RequestError(404, "Unknown operation");
     } catch (e) { send(e instanceof RequestError ? e.status : 500, { error: e instanceof RequestError ? e.message : "Worker operation failed" }); }
-  });
+  }
   try {
     await new Promise<void>((ok, fail) => server.once("error", fail).listen(port, "127.0.0.1", ok));
   } catch (e) { await monitor.close(); db.close(); throw e; }
+  let stopping: Promise<void> | undefined;
+  async function stop() {
+    const drained = new Promise<Error | undefined>(resolve => server.close(resolve));
+    closing.abort();
+    await Promise.all([monitor.close(), Promise.allSettled(requests)]);
+    const err = await drained;
+    db.close();
+    if (err) throw err;
+  }
   return {
     url: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
-    close: () => { closing.abort(); return new Promise<void>((ok, fail) =>
-      server.close(async err => { await monitor.close(); db.close(); if (err) fail(err); else ok(); })); },
+    close: () => stopping ??= stop(),
   };
 }

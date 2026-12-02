@@ -45,8 +45,8 @@ async function main() {
     startup.close();
     if (process.send) process.send(status);
     else console.log(worker.url);
-    process.once("SIGTERM", shutdown);
-    process.once("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+    process.on("SIGINT", shutdown);
   } catch (e) { await worker.close(); lease.close(); throw e; }
 }
 main().catch(e => {
