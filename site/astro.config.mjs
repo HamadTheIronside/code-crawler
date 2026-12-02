@@ -22,7 +22,7 @@ export default defineConfig({
           'docs', 'docs/guides/getting-started', 'docs/guides/repositories', 'docs/guides/results',
         ] },
         { label: 'Checks and evaluation', items: [
-          'docs/guides/pi', 'docs/guides/evals', 'docs/guides/checks',
+          'docs/guides/pi', 'docs/guides/benchmark', 'docs/guides/evals', 'docs/guides/checks',
         ] },
       ],
     }),

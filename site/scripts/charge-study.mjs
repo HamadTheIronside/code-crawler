@@ -1,12 +1,29 @@
 // Reproduce the historical chart from public synthetic observations only.
 // Run with the crawler's root npm dependencies installed, not in the Pages build.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { score, scorerVersion } from '../../evals/score.ts';
+import { registerHooks } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../', import.meta.url);
 const file = (path) => new URL(path, root);
 const read = (path) => readFileSync(file(path), 'utf8');
+// Read the v4 scorer and its project TS imports from the same Git tree, even
+// after the live suite changes. Node still resolves npm packages normally.
+const revision = 'd3242d9a68e8490f385c2c80c45eb0496a38289d';
+const hook = registerHooks({
+  load(url, context, next) {
+    const path = url.startsWith(root.href) && url.slice(root.href.length);
+    if (path && /^(evals|packages)\/.*\.ts$/.test(path)) {
+      return { format: 'module-typescript', shortCircuit: true,
+        source: execFileSync('git', ['show', `${revision}:${path}`], { cwd: fileURLToPath(root), encoding: 'utf8' }) };
+    }
+    return next(url, context);
+  },
+});
+const { score, scorerVersion } = await import('../../evals/score.ts');
+hook.deregister();
 const records = (side) => read(`evals/history/${side}.jsonl`).trim().split('\n').map(JSON.parse);
 const before = records('red');
 const after = records('green');

@@ -21,6 +21,7 @@ connecting a remote.
 
 ## Work on checks
 
+- [Model and effort benchmark](./guides/benchmark/) — compare the frozen crawler on matched cases, inspect the blind historical pair, and read lifecycle mistakes separately.
 - [Run and write evals](./guides/evals/) — measure what the worker actually reported against a labeled fixture and a clean control.
 - [Add a private check](./guides/checks/) — load JavaScript checks from a local folder or a watched repository.
 

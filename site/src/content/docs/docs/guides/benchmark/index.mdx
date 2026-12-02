@@ -1,0 +1,226 @@
+---
+title: Model and effort benchmark
+description: What the same crawler found across operator-selected models and reasoning efforts, and how to read a miss, an unsupported citation or an incomplete trial.
+slug: docs/guides/benchmark
+---
+import BenchmarkSummary from '../../../../../components/BenchmarkSummary.astro';
+import BenchmarkCases from '../../../../../components/BenchmarkCases.astro';
+import LifecycleResults from '../../../../../components/LifecycleResults.astro';
+
+How often does Code Crawler identify the bug, how often does its cited source
+support the claim under the rubric, and how often does it flag the clean
+version? The comparison changes the operator's model and effort while holding
+the crawler, prompt, source revisions, labels and scorer fixed. The corpus
+doesn't establish a general pass rate for TypeScript repositories.
+
+## Snapshot results
+
+<BenchmarkSummary />
+
+The matched comparison uses only cases that **every measured setting completed
+on its first attempt**. Each bug contributes its labeled issues; each control
+contributes one yes/no observation. The full coverage table includes settings
+with no completed attempts. The per-setting totals may use different cases,
+so don't use those totals to rank models.
+
+## What the investigator sees
+
+Each snapshot is a separate Git fixture. The stock `pi-review` investigator
+can inspect committed source, including tests if present, query the code
+graph, and submit a review. It cannot run commands or tests. The evaluator
+runs the contracts independently. For the designed behavioral pairs and the
+historical pair the executable oracle and expected result are outside the
+investigator's repository. A passing oracle means the label describes the
+fixture, not that anyone found the bug.
+
+The four original pairs cover a stale fee comment, a named constant obscuring
+a fee discrepancy, an unused private route helper, and a caller reading a
+removed return property. Twelve more pairs cover pagination, zero-valued
+configuration, partial batches, retries, out-of-order completions, cache
+keys, overlapping updates, CLI exit status, saved-format upgrades, time units
+across packages, dependency order and lock cleanup. A seventeenth pair comes
+from [a real change to Git fetching](#blind-case-a-shallow-git-source).
+All 34 snapshots materialized and each passed its independent label check.
+
+## Reading the numbers
+
+- **Detected:** a persisted finding matches the labeled issue's claim at the
+  right subject. A generic suspicion or a correct line number alone does not
+  establish the claim.
+- **Strictly supported:** a detection also satisfies the frozen evidence rubric:
+  the cited excerpts match the pinned revision and meet the label's source
+  anchors. A citation outside the rubric is different from a claim contradicted
+  by the source. Strict results are a subset of detections; don't add them.
+- **Controls flagged:** completed clean snapshots with **any** persisted finding,
+  divided by completed controls. Multiple findings on a single control count
+  once. A quiet control must have a completed investigation.
+- **Coverage:** a completed trial can be scored even if it found nothing.
+  Incomplete coverage, a failed request, an unsupported setting and a case that
+  hasn't run are different states. An `unverified` trial (`route-not-confirmed`)
+  did not confirm the requested model and effort, even if a capability probe
+  succeeded. None of these states counts as a miss or a quiet control.
+- **Time and tokens:** elapsed time is worker inspection time, excluding queue,
+  fixture setup and the external oracle. Tokens are summed only when every
+  turn has a reported meter. Medians use completed first attempts with a reported
+  value for that metric. Each median has its own sample size; for an even
+  sample, use the midpoint of the two central values. A dash means no
+  measurement or denominator. These are elapsed times and reported tokens,
+  not bills. A retry never replaces the first attempt.
+- **Pending adjudication:** the worker reviewed the case, but the scorer could
+  not determine the direction of an otherwise well-targeted claim. A clear
+  denial is not ambiguous. The full planned case counts retain these records;
+  pending trials enter neither the automatic quality nor the median samples.
+  They are not confirmed misses, false alarms, quiet controls or transport
+  failures. Any subsequent review must apply the same written rule to every
+  flagged record, blind to model, effort and totals. Report its verdict and
+  supporting reason separately from the original first attempt.
+  The pending count is distinct issue IDs per case, not candidate findings.
+  It can overlap an automated hit if another finding confirms the same issue.
+
+## Which settings were available?
+
+<BenchmarkCases section="settings" />
+
+The operator replaced Sol 6.1 with Sol 6.2. The table covers accepted active
+settings and unavailable selections; it excludes probes for superseded Sol 6.1.
+The original records retain their model names. Sol 6.2 first attempts can join
+the active comparison only when their frozen inputs match the original cohort.
+That gives 16 active settings (11 Astra/Terra, five Sol 6.2): **544 planned
+snapshot cells** and, separately, **128 planned history cells**. The five
+superseded Sol 6.1 settings are not added to either total.
+
+“Accepted” means Pi sent the selected model and the stated provider effort to
+Codex and received a successful response with no conflicting model ID. No
+independent server model ID was returned. Terra 6.2 was unavailable in this
+runtime; the operator's fallback was Terra 6.1. Pi `off` maps to provider
+`none` there. `minimal` mapped to `low` on all three accepted models; `ultra`
+was not selectable. No default was guessed. These probes are excluded from
+all case denominators, times and tokens.
+
+## Per-case results
+
+<BenchmarkCases section="cases" />
+
+## Blind case: a shallow Git source
+
+This is a past bug in this project's Apache-2.0
+[`packages/git/remote.ts` before the fix](https://github.com/HamadTheIronside/code-crawler/blob/8ec12a9f4e9c2f70adbd0f319492b7e7e747b709/packages/git/remote.ts).
+The evaluator used that exact file and the corresponding
+[fixed version](https://github.com/HamadTheIronside/code-crawler/blob/0324caa40b4eb2d7d4eaa4bca37caa410d14c667/packages/git/remote.ts).
+Upstream commit IDs identify the original history; the fixture revisions
+below identify the isolated inputs the crawler reads.
+
+| Input | Upstream file blob | Fixture revision | Oracle: full source | Oracle: shallow source |
+| --- | --- | --- | --- | --- |
+| Pre-fix | `a3a99e36d21e` | `f94b7941f95a` | HEAD retained | Fetched ref missing |
+| Fixed | `68c99c530752` | `19bbe4f86fd2` | HEAD retained | HEAD retained |
+
+Both sources advertise a HEAD. Before the fix a fetch from a shallow source
+could leave the local tracking ref missing; the next `rev-parse` then failed
+and the worker couldn't retain that HEAD. The fix passed `--update-shallow`
+to Git. The same external oracle exercised both full and shallow sources
+on both revisions and checked the retained commit. This tests one specific
+failure mode, not every remote configuration.
+
+Each investigator receives one source snapshot. It sees neither the other
+side, the upstream commit message, the oracle's output, nor the private
+label. A detection must identify the shallow source and the resulting
+missing ref or failed retention; strict credit also requires evidence for
+the fetch and the later use of the tracking ref. Blinding what is sent
+cannot establish whether a model encountered this public code during training.
+
+**Deterministic worker outcome: missed before, quiet after.** The shipped
+`return-contract` checker completed both inspections. It did not report the
+shallow-fetch bug and returned no finding on the fixed control. Across the
+full deterministic snapshot suite the original four issues were detected
+and strictly supported; the 12 designed issues and this historical one were
+missed. All 17 controls stayed quiet. This measures the stock source checks;
+the model-backed investigation is a different check.
+
+<BenchmarkCases section="historical" />
+
+## Lifecycle: eight repository histories
+
+These are sequences of commits and polls, scored separately from the 34
+snapshots. A run can correctly find a regression yet attribute it to the
+wrong revision, duplicate an open issue, close an issue that still exists,
+or repeat work on an unchanged HEAD. Adding those mistakes to snapshot
+detection counts would answer neither question.
+
+The histories use real Git and the worker. The deterministic branch uses the
+shipped return-contract checker without inference. The orchestration scripts
+the edits, polls and restarts, including a process kill in the recovery case.
+Only rows marked `pi-worker` measure a model-backed lifecycle investigation.
+
+<LifecycleResults />
+
+For the deterministic checker, a rename failed both the identity and
+attribution checks; in the chain, the fix and reintroduction failed the
+resolution and reinstatement checks. The recovery and unchanged-HEAD
+scenarios passed. On four unchanged polls or restarts in the idle scenario,
+the check-entry counter did not advance: no investigation was launched.
+These observations refer to the deterministic replay, not to the quality of
+a model's answers.
+
+**Follow-up for a future build:** use the rename history to test whether an
+open issue keeps its identity across a file move; use the chain to test
+closing and reopening the same issue at the correct revisions. Keep those
+changes and their results separate from the frozen benchmark.
+
+## Earlier results: strict scoring and independent review
+
+### Superseded Sol 6.1 matrix
+
+These are retained first attempts from the original frozen plan. They do
+not supply rows, comparison cases or measurements to the active model chart.
+Read an unrun cell as unobserved, even if another model completed that case.
+
+<BenchmarkCases section="superseded" />
+
+### Legacy four-pair evaluation
+
+An earlier `gpt-6.1-sol` high-effort run detected **4/4** labeled issues, earned
+v4 strict credit on **2/4**, and left **4/4** completed controls quiet. An
+independent verifier checked the other two reports against pinned source.
+In `unused-route` and `return-contract` all material claims and citations
+were supported. Both included legitimate extra citations outside the finite
+anchor lists; the strict scorer rejected those citations. This adjudication
+explains the discrepancy and leaves the automated scores unchanged.
+
+In the route case, the exported handler and its test help explain why a
+private helper went unused; the label anchored only the helper declaration.
+In the return-contract case, `due()` reads `amount` from a return object
+containing `cents`. The additional test citation checks the returned value,
+not the property name. Neither extra citation is evidence that the diagnosis
+was false.
+
+For comparison, inspect the original
+[route label and source](https://github.com/HamadTheIronside/code-crawler/tree/7f1ec5d/evals/cases/unused-route)
+and [return-contract label and source](https://github.com/HamadTheIronside/code-crawler/tree/7f1ec5d/evals/cases/return-contract).
+The [historical deterministic comparison](../evals/#matched-fixture-comparison)
+instead compares **two versions of one source check** on four fixtures with
+one scorer. Neither older study contributes observations to the frozen matrix.
+
+## Reproduce the public report
+
+The [frozen case manifest](https://github.com/HamadTheIronside/code-crawler/blob/df0ed12/evals/snapshot-manifest.json)
+identifies each pair. The public exports contain case identifiers, revisions,
+label digests and metrics rather than private investigator histories. The
+README and project page use the same report generator. To check for chart or
+caption drift without contacting a model:
+
+```sh
+node site/scripts/profile-chart.mjs --check
+npm run build --prefix site
+```
+
+Public sources: [capability probes](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/benchmark/capabilities.json),
+[Sol 6.2 capability probes](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/benchmark/sol-6.2/capabilities.json),
+[frozen-input equivalence receipt](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/benchmark/sol-6.2/equivalence.json),
+[deterministic lifecycle receipts](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/lifecycle/results/deterministic.json),
+[blind adjudication rules](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/benchmark/review.md),
+and [runner replay and export instructions](https://github.com/HamadTheIronside/code-crawler/blob/main/evals/benchmark/method.md).
+
+See [Run and write evals](../evals/) for local setup, profile selection and
+comparison commands. Changes motivated by this benchmark belong in a later
+build with its own results; they do not retroactively alter this comparison.

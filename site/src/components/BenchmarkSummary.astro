@@ -1,0 +1,31 @@
+---
+import ResultTable from './ResultTable.astro';
+import { base } from '../../location.mjs';
+import { matchedTable, ownTable, coverageTable, automatedTable } from '../../scripts/benchmark-data.mjs';
+import { report, missingReplacement } from '../data/benchmark.mjs';
+---
+<p>The active Sol series is <code>gpt-6.2-sol</code>. Superseded <code>gpt-6.1-sol</code> observations are excluded from this comparison.{report && missingReplacement && ' No equivalent Sol 6.2 quality export is included yet.'}</p>
+{!report ? <p>No reviewed snapshot measurements are included in this checkout. A successful provider probe verifies a setting, not a finding.</p> : <>
+  {report.measured.length > 0 && <>
+    <p>These {report.measured.length} settings completed at least one first attempt. Their shared cases contain <strong>{report.commonBugs} labeled bugs and {report.commonControls} clean controls</strong>. A strictly supported finding also counts as detected.</p>
+    {report.commonBugs > 0 && <figure class="comparison-chart">
+      <img src={`${base}profile-comparison.svg`} alt="Shared first-attempt cases by model and effort. Exact values appear in the matched outcomes table." loading="lazy" />
+    </figure>}
+    <details><summary>Matched outcomes by model and effort</summary>
+      <ResultTable title="Only cases completed by every measured setting" table={matchedTable(report)} />
+    </details>
+  </>}
+  <details><summary>Coverage and first-attempt costs</summary>
+    <ResultTable title="Coverage on the full planned matrix" table={coverageTable(report)} />
+    <p>These are counts against the entire plan, including observations awaiting adjudication. A pending issue may also have a hit from a different finding; the columns do not add up to a total. Unobserved cases are not confirmed misses or quiet controls.</p>
+    <ResultTable title="First automatic verdicts against all planned labels and controls" table={automatedTable(report)} />
+    <p>Below, each setting has its own completed subset. These denominators need not match. Medians use known first-attempt measurements only; n is the number of measurements.</p>
+    <ResultTable title="Each setting’s completed cases" table={ownTable(report)} />
+  </details>
+</>}
+<style>
+  .comparison-chart { margin-block: 1.25rem; }
+  .comparison-chart img { display: block; width: min(100%, 28rem); height: auto; }
+  details { margin-block: .75rem; min-width: 0; }
+  summary { cursor: pointer; color: var(--sl-color-text-accent, var(--green)); font-weight: 640; }
+</style>

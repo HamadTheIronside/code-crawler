@@ -1,0 +1,86 @@
+---
+import assert from 'node:assert/strict';
+import { ratio, seconds, tokens, settingName } from '../../scripts/benchmark-data.mjs';
+import { lifecycle } from '../data/benchmark.mjs';
+import manifest from '../../../evals/lifecycle/manifest.json';
+import ResultTable from './ResultTable.astro';
+
+const { deterministic, live, superseded } = lifecycle;
+const { scenarios } = manifest;
+const ids = scenarios.map(s => s.id);
+if (live) {
+  assert.equal(live.schemaVersion, 1);
+  assert.deepEqual(live.history.scenarios.map(s => s.id).sort(), [...ids].sort());
+}
+const groups = [];
+const deterministicVerdicts = deterministic && Object.groupBy(deterministic, row => row.status);
+if (deterministic) {
+  assert.deepEqual(deterministic.map(r => r.scenario).sort(), [...ids].sort());
+  assert.ok(deterministic.every(r => r.origin === 'deterministic-worker' && r.profile === null));
+  groups.push({ name: 'Deterministic worker', modelBacked: false, cells: deterministic.map(result => ({
+    id: result.scenario, first: { status: 'observed', reason: null, result },
+  })) });
+}
+for (const p of [...(live?.profiles ?? []), ...(superseded?.profiles ?? [])]) {
+  assert.deepEqual(p.scenarios.map(s => s.id).sort(), [...ids].sort());
+  for (const cell of p.scenarios) {
+    if (cell.first.status === 'observed') assert.equal(cell.first.result.origin, 'pi-worker');
+  }
+  groups.push({ name: `${p.model === 'gpt-6.1-sol' ? 'Superseded: ' : ''}${settingName(p)}`, modelBacked: true, cells: p.scenarios });
+}
+
+function summary(cells) {
+  return {
+    columns: ['History', 'Attempt', 'Replay finished', 'Oracle verdict', 'Covered / watched SHAs', 'Failed / scored assertions', 'Incomplete assertions', 'Idle model calls'],
+    rows: cells.map(({ id, first }) => {
+      const r = first.status === 'observed' ? first.result : null;
+      if (!r) return [id, [first.status, first.reason].filter(Boolean).join(': '), '—', '—', '—', '—', '—', '—'];
+      const values = Object.values(r.metrics);
+      const sum = key => values.reduce((n, m) => n + m[key], 0);
+      return [id, first.status, r.completed ? 'Yes' : 'No', r.status,
+        ratio(r.counts.coveredRevisions, r.counts.watchedRevisions),
+        ratio(sum('failed'), sum('passed') + sum('failed')), sum('incomplete'), r.counts.idleModelCalls ?? '—'];
+    }),
+  };
+}
+function dimensions(cells) {
+  return {
+    columns: ['History', 'Dimension', 'Failed / scored', 'Incomplete'],
+    rows: cells.filter(c => c.first.status === 'observed').flatMap(c => Object.entries(c.first.result.metrics)
+      .filter(([, m]) => m.failed + m.passed + m.incomplete > 0)
+      .map(([dimension, m]) => [c.id, dimension, ratio(m.failed, m.passed + m.failed), m.incomplete])),
+  };
+}
+---
+<details><summary>What each history exercises</summary>
+  <ResultTable title={`Corpus ${manifest.corpusVersion}`} table={{
+    columns: ['History', 'Sequence'], rows: scenarios.map(s => [s.id, s.title]),
+  }} />
+</details>
+<p>“Replay finished” means the runner reached every scripted stage. The oracle separately checks coverage, evidence, changes in issue state and unnecessary calls. Failed assertions are shown out of passed plus failed; incomplete assertions are listed separately. A dash means no scored denominator or no observation. A deliberately skipped revision can finish its replay with incomplete coverage.</p>
+{!deterministic && <p>No reviewed deterministic lifecycle results are included in this checkout.</p>}
+{deterministicVerdicts && <p><strong>Deterministic worker:</strong> {deterministic.filter(r => r.completed).length}/{scenarios.length} replays reached every stage.
+  {' '}{deterministicVerdicts.passed?.length ?? 0} histories passed, {deterministicVerdicts.failed?.length ?? 0} failed, and {deterministicVerdicts.incomplete?.length ?? 0} were incomplete under the lifecycle rubric.</p>}
+{!live && <p>No reviewed model-backed lifecycle results are included in this checkout.</p>}
+{live && <p>Model-backed elapsed time, tokens and assistant turns in the export cover unique durable worker runs only. A killed attempt may be missing or overlap its retry’s transcript; these are not total charged usage.</p>}
+{groups.map(g => <details open={!g.modelBacked}>
+  <summary>{g.name}</summary>
+  <ResultTable title={`${g.name}: first attempt per history`} table={summary(g.cells)} />
+  <details><summary>Which assertions failed?</summary>
+    <ResultTable title="Individual dimensions with at least one assertion" table={dimensions(g.cells)} />
+  </details>
+  {g.modelBacked && <details><summary>Durable worker runs and reported usage</summary>
+    <ResultTable title="Unique durable runs from observed first attempts" table={{
+      columns: ['History', 'Interrupted attempts', 'Completed runs', 'Incomplete runs', 'Assistant turns', 'Seconds', 'Tokens'],
+      rows: g.cells.filter(c => c.first.status === 'observed').map(c => {
+        const {counts, observed} = c.first.result;
+        return [c.id, counts.interruptedAttempts, counts.completedRuns, counts.incompleteRuns, counts.observedAssistantTurns ?? '—', seconds(observed.elapsedMs), tokens(observed.tokens)];
+      }),
+    }} />
+  </details>}
+  {g.modelBacked && g.cells.some(c => c.attempts > 1) && <ResultTable title="Retried histories: attempt order" table={{
+    columns: ['History', 'Attempt', 'Collection status', 'Reason', 'Oracle verdict'],
+    rows: g.cells.filter(c => c.attempts > 1).flatMap(c => c.attemptHistory.map((a, i) =>
+      [c.id, i + 1, a.status, a.reason ?? '—', a.status === 'observed' ? a.result.status : '—'])),
+  }} />}
+</details>)}

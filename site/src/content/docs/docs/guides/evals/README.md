@@ -7,6 +7,9 @@ An eval asks what the worker actually reported at a known commit. Each trial
 gets a fresh Git repository and SQLite database. The scorer reads the recorded
 run and findings over the worker's API; labels are outside the investigator.
 
+For measured model-and-effort comparisons, per-case outcomes, the blind Git
+regression and lifecycle coverage, see the [benchmark report](../benchmark/).
+
 ## Run the deterministic suite
 
 From a checkout with `npm ci` complete:

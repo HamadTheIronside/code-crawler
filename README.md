@@ -22,7 +22,34 @@ Open the loopback `url` it prints and choose **Watch a repository**.
 `node apps/cli/main.mjs stop` shuts down the worker.
 [See a finding and its Memory map](site/src/content/docs/docs/guides/results/README.md).
 
-## Fixture comparison
+## Model and effort comparison
+
+The expanded benchmark measures the **same crawler and prompt** under the
+operator’s selected models and reasoning efforts. It uses 17 bug/control
+pairs. [Read the benchmark and per-case results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/).
+
+<!-- snapshot-matrix -->
+No reviewed snapshot measurements are included in this checkout. Capability probes are not case results.
+
+The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.
+
+<details><summary>Which model and effort settings were available?</summary>
+
+16 distinct selections returned a successful response on this Codex account. 3 additional probes mapped Pi’s `minimal` to an already counted `low`. The requests identify the outgoing model and effort; no independent server model ID was returned.
+
+| Requested model | Accepted settings (Pi → Codex) | Aliases | Unavailable in Pi |
+| --- | --- | --- | --- |
+| gpt-6.2-astra | low, medium, high, xhigh, max | minimal → low | off, ultra |
+| gpt-6.2-terra | — | — | off, minimal, low, medium, high, xhigh, max, ultra |
+| gpt-6.1-terra | off → none, low, medium, high, xhigh, max | minimal → low | ultra |
+| gpt-6.2-sol | low, medium, high, xhigh, max | minimal → low | off, ultra |
+
+</details>
+
+**Separate lifecycle evidence:** The deterministic worker finished 8/8 scripted histories. 2 passed, 4 failed a lifecycle assertion, and 2 had incomplete evidence. [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).
+<!-- /snapshot-matrix -->
+
+## Historical deterministic check comparison
 
 ![Grounded findings for two versions of the documented-charge check. Counts follow.](site/public/charge-comparison.svg)
 

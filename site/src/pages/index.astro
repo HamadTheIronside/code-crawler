@@ -1,7 +1,10 @@
 ---
 import Arrow from '../components/Arrow.astro';
+import BenchmarkSummary from '../components/BenchmarkSummary.astro';
 import finding from '../assets/finding.webp';
 import study from '../data/charge-study.json';
+import { lifecycle } from '../data/benchmark.mjs';
+import { lifecycleCaption } from '../../scripts/benchmark-data.mjs';
 import '../styles/landing.css';
 import { base, docsBase, repositoryUrl } from '../../location.mjs';
 
@@ -66,10 +69,19 @@ const guides = [
           <figcaption>The local Findings view, inspecting the fee-policy fixture. <a class="word-link" href={finding.src}>View full size</a></figcaption>
         </figure>
       </div></section>
+      <section id="model-comparison" class="shell benchmark-section" aria-labelledby="matrix-title">
+        <div class="guide-intro">
+          <h2 class="guide-heading" id="matrix-title">Which findings survive a change of model or effort?</h2>
+          <p>One crawler, one prompt, 17 bug/control pairs. The model-backed check reads committed source. External tests verify the labels; the model cannot run those tests.</p>
+          <p><a class="word-link" href={`${docsBase}guides/benchmark/`}>Read the per-case results and lifecycle evidence</a></p>
+        </div>
+        <BenchmarkSummary />
+        <p>{lifecycleCaption(lifecycle.deterministic)} <a class="word-link" href={`${docsBase}guides/benchmark/#lifecycle-eight-repository-histories`}>See which transitions failed.</a></p>
+      </section>
       <section id="fixture-comparison" class="shell guide-layout study" aria-labelledby="study-title">
         <div class="guide-intro">
           <h2 class="guide-heading" id="study-title">What changed when the check learned constants?</h2>
-          <p>One fixture hides a flat fee behind a named constant. The earlier check missed the stale comment; the revised check followed the binding to its definition.</p>
+          <p>This older comparison changes a deterministic check, not a model. One fixture hides a flat fee behind a named constant. The revised check followed the binding to its definition.</p>
           <p><a class="word-link" href={`${docsBase}guides/evals/#matched-fixture-comparison`}>See the cases and scoring method</a></p>
         </div>
         <figure>

@@ -1,0 +1,64 @@
+---
+import ResultTable from './ResultTable.astro';
+import { seconds, tokens, settingName, trialOutcome, coverageTable, ownTable, automatedTable } from '../../scripts/benchmark-data.mjs';
+import { capabilities as probes, report as activeReport, supersededReport, sources } from '../data/benchmark.mjs';
+import manifest from '../../../evals/snapshot-manifest.json';
+import { repositoryUrl } from '../../location.mjs';
+
+const { section } = Astro.props;
+const superseded = section === 'superseded';
+const report = superseded ? supersededReport : activeReport;
+const measuredCases = report?.commonCases.length ?? 0;
+const inventory = {
+  columns: ['Pair', 'Bug snapshot', 'Clean control'],
+  rows: manifest.pairs.map(p => [p.family, p.bug, p.control]),
+};
+---
+{section === 'settings' && <>
+  <p>{probes.exact.length + probes.aliases.length} provider probes succeeded. They establish {probes.exact.length} distinct selections on this account; the other {probes.aliases.length} were aliases. The {manifest.pairs.length} pairs yield {manifest.pairs.length * 2 * probes.exact.length} planned first attempts.</p>
+  <ResultTable title="Frozen Pi runtime and operator account" table={probes.table} />
+</>}
+{section === 'cases' &&
+  <details><summary>Fixture identifiers for all {manifest.pairs.length} pairs</summary>
+    <ResultTable title={`Corpus ${manifest.corpusVersion}`} table={inventory} />
+  </details>
+}
+{(section === 'cases' || superseded) && <>
+  {superseded && (!report ? <p>No reviewed superseded matrix rows are included in this checkout.</p> : <>
+    <ResultTable title="Superseded Sol 6.1 coverage" table={coverageTable(report)} />
+    <ResultTable title="Superseded Sol 6.1 automatic outcomes, full plan" table={automatedTable(report)} />
+    <ResultTable title="Superseded Sol 6.1 scored first attempts" table={ownTable(report)} />
+  </>)}
+  {report && <>
+    <dl class="pins">
+      <dt>Frozen crawler fingerprint</dt><dd><code>{report.build.crawler}</code></dd>
+      <dt>Common prompt</dt><dd><code>{report.build.promptVersion}</code></dd>
+      <dt>Scorer</dt><dd><code>{report.build.scorerVersion}</code></dd>
+    </dl>
+    {!superseded && <ul>{sources.map(s => <li><a href={`${repositoryUrl}/blob/main/${s.path}`}>{s.label}</a> — collector revision <code>{s.revision}</code></li>)}</ul>}
+    <p>{!superseded && `${measuredCases}/${report.cases.length} snapshots completed across all measured active settings. `}Expand a setting for every first attempt. Seconds and tokens, where known, belong to that attempt even if it did not complete.</p>
+    {report.settings.map(s => <details><summary>{settingName(s)} — {s.own.completed}/{report.cases.length} complete</summary>
+      <p>Provider: {s.provider}. Pi requested <code>{s.requestedEffort}</code>; provider effort <code>{s.effort}</code>. A dash in the response-model column means the provider did not return an independent model ID.</p>
+      <ResultTable title={`${settingName(s)}: first attempt per snapshot`} table={{
+        columns: ['Snapshot', 'Kind', 'First attempt', 'Observed effort', 'Response model', 'Seconds', 'Tokens', 'Attempts'],
+        rows: s.trials.map(t => [t.id, t.kind, trialOutcome(t), t.observedEffort ?? '—', t.responseModel ?? '—', seconds(t.elapsedMs), tokens(t.tokens), t.attempts]),
+      }} />
+      {s.retries > 0 && <ResultTable title="Attempt history for retried cases (in order)" table={{
+        columns: ['Snapshot', 'Attempt', 'Status', 'Reason', 'Seconds', 'Tokens'],
+        rows: s.trials.filter(t => t.attempts > 1).flatMap(t => t.history.map((a, i) => [
+          t.id, i + 1, a.status, a.reason ?? '—', seconds(a.elapsedMs), tokens(a.tokens),
+        ])),
+      }} />}
+    </details>)}
+  </>}
+</>}
+{section === 'historical' && (report ?
+  <ResultTable title="Blind historical pair: each setting’s first attempt" table={{
+    columns: ['Model · effort', 'Pre-fix: detected; strict', 'Post-fix control'],
+    rows: report.settings.map(s => [settingName(s), trialOutcome(s.trials.find(t => t.id === 'historical')), trialOutcome(s.trials.find(t => t.id === 'historical-clean'))]),
+  }} /> :
+  <p><strong>Crawler outcome:</strong> no reviewed model trials have been exported for this pair. The Git test establishes the label; it does not establish a detection or a miss.</p>)}
+<style>
+  .pins dd { overflow-wrap: anywhere; }
+  .pins dt { font-weight: 650; }
+</style>
