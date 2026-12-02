@@ -7,5 +7,5 @@ const files = import.meta.glob([
   '../../../evals/benchmark/sol-6.2/{results,lifecycle,capabilities,equivalence}.json',
   '../../../evals/lifecycle/results/deterministic.json',
 ], { eager: true, import: 'default' });
-export const { report, supersededReport, capabilities, lifecycle, missingReplacement, sources } =
+export const { report, supersededReport, capabilities, lifecycle, sources } =
   benchmarkInputs(path => files[`../../../${path}`] ?? null);

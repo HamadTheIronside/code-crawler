@@ -10,6 +10,8 @@ export const capabilityPath = 'evals/benchmark/capabilities.json';
 export const lifecyclePath = 'evals/lifecycle/results/deterministic.json';
 const replacementDir = 'evals/benchmark/sol-6.2';
 const originalLivePath = 'evals/benchmark/lifecycle.json';
+const replacementSnapshotPath = `${replacementDir}/results.json`;
+const replacementLivePath = `${replacementDir}/lifecycle.json`;
 const statuses = ['completed', 'pending', 'incomplete', 'failed', 'unverified', 'unsupported', 'unrun'];
 
 function optionalJson(path) {
@@ -159,57 +161,52 @@ function checkPlan(input, phase, proof, side) {
   assert.equal(digest(JSON.stringify(plan, null, 2) + '\n'), proof[`${side}PlanDigest`], `${side} ${phase} plan fingerprint mismatch`);
   if (phase === 'history') {
     assert.deepEqual(input.build, plan.build);
-    assert.deepEqual(input.profiles.map(({ scenarios, ...selection }) => selection), plan.profiles);
+    assert.deepEqual(input.profiles.map(({ scenarios, ...selection }) => selection), plan.profiles,
+      `${side} history export must include all pinned profiles in plan order`);
   }
 }
 
 // Keep both exports immutable. Only project the requested model versions; an
 // unsupported/missing replacement cannot silently reactivate the old model.
 function partition(original, replacement, equivalence, history = false) {
-  if (!original) return { active: null, superseded: null, missingReplacement: true };
   const active = original.profiles.filter(p => activeOriginalModels.has(p.model));
   const superseded = original.profiles.filter(p => p.model === supersededModel);
   assert.equal(active.length + superseded.length, original.profiles.length, 'Unexpected model in original cohort');
-  if (replacement) {
-    assert.ok(equivalence?.verified === true && equivalence.schemaVersion === 1 && equivalence.kind === 'replacement-cohort',
-      'Sol 6.2 replacement needs the runner’s verified frozen-input attestation');
-    assert.deepEqual(equivalence.supersededModels, [supersededModel]);
-    assert.deepEqual(new Set([...active.map(p => p.model), 'gpt-6.2-sol']), new Set(equivalence.activeModels));
-    assert.deepEqual(replacement.profiles.map(p => p.id), equivalence.replacementProfiles);
-    assert.equal(replacement.schemaVersion, original.schemaVersion);
-    const phase = history ? 'history' : 'snapshot';
-    const proof = equivalence[phase];
-    checkPlan(original, phase, proof, 'original');
-    checkPlan(replacement, phase, proof, 'replacement');
-    for (const key of ['crawler', 'promptVersion', 'tools']) {
-      assert.ok(original.build[key]);
-      assert.deepEqual(original.build[key], replacement.build[key], `Sol 6.2 changed ${key}`);
-      assert.deepEqual(original.build[key], equivalence.snapshot[key]);
-    }
-    if (history) {
-      for (const key of ['fingerprint', 'corpusVersion', 'scorerVersion', 'scenarios']) {
-        assert.ok(original.history[key]);
-        assert.deepEqual(original.history[key], replacement.history[key], `Sol 6.2 changed history ${key}`);
-        assert.deepEqual(key === 'scenarios' ? original.history.scenarios.map(s => s.id) : original.history[key], proof[key]);
-      }
-    } else {
-      for (const key of ['corpusVersion', 'scorerVersion', 'scorerDigest']) {
-        assert.ok(original.build[key]);
-        assert.equal(original.build[key], replacement.build[key], `Sol 6.2 changed snapshot ${key}`);
-      }
-      assert.deepEqual(original.cases, replacement.cases, 'Sol 6.2 changed case/label/oracle identity');
-      assert.equal(original.cases.length, proof.cases);
-      assert.equal(digest(JSON.stringify(original.cases)), proof.caseManifestDigest);
-      assert.equal(original.build.scorerDigest, proof.scorerDigest);
-      assert.equal(original.build.corpusVersion, proof.corpusVersion);
-    }
-    assert.ok(replacement.profiles.every(p => p.model === 'gpt-6.2-sol'));
-    active.push(...replacement.profiles);
+  assert.deepEqual(equivalence.supersededModels, [supersededModel]);
+  assert.deepEqual(new Set([...active.map(p => p.model), 'gpt-6.2-sol']), new Set(equivalence.activeModels));
+  assert.deepEqual(replacement.profiles.map(p => p.id), equivalence.replacementProfiles);
+  assert.equal(replacement.schemaVersion, original.schemaVersion);
+  const phase = history ? 'history' : 'snapshot';
+  const proof = equivalence[phase];
+  checkPlan(original, phase, proof, 'original');
+  checkPlan(replacement, phase, proof, 'replacement');
+  for (const key of ['crawler', 'promptVersion', 'tools']) {
+    assert.ok(original.build[key]);
+    assert.deepEqual(original.build[key], replacement.build[key], `Sol 6.2 changed ${key}`);
+    assert.deepEqual(original.build[key], equivalence.snapshot[key]);
   }
+  if (history) {
+    for (const key of ['fingerprint', 'corpusVersion', 'scorerVersion', 'scenarios']) {
+      assert.ok(original.history[key]);
+      assert.deepEqual(original.history[key], replacement.history[key], `Sol 6.2 changed history ${key}`);
+      assert.deepEqual(key === 'scenarios' ? original.history.scenarios.map(s => s.id) : original.history[key], proof[key]);
+    }
+  } else {
+    for (const key of ['corpusVersion', 'scorerVersion', 'scorerDigest']) {
+      assert.ok(original.build[key]);
+      assert.equal(original.build[key], replacement.build[key], `Sol 6.2 changed snapshot ${key}`);
+    }
+    assert.deepEqual(original.cases, replacement.cases, 'Sol 6.2 changed case/label/oracle identity');
+    assert.equal(original.cases.length, proof.cases);
+    assert.equal(digest(JSON.stringify(original.cases)), proof.caseManifestDigest);
+    assert.equal(original.build.scorerDigest, proof.scorerDigest);
+    assert.equal(original.build.corpusVersion, proof.corpusVersion);
+  }
+  assert.ok(replacement.profiles.every(p => p.model === 'gpt-6.2-sol'));
+  active.push(...replacement.profiles);
   unique(active, 'id');
   return {
     active: { ...original, profiles: active }, superseded: { ...original, profiles: superseded },
-    missingReplacement: !replacement,
   };
 }
 
@@ -219,19 +216,29 @@ export function benchmarkInputs(get = optionalJson) {
   assert.ok(original.probes.every(p => activeOriginalModels.has(p.model) || p.model === supersededModel));
   assert.ok(!replacement || (replacement.provider === original.provider && replacement.probes.every(p => p.model === 'gpt-6.2-sol')));
   const probes = [...original.probes.filter(p => activeOriginalModels.has(p.model)), ...(replacement?.probes ?? [])];
+  const capabilities = capabilityReport({ ...original, probes });
+  const deterministic = get(lifecyclePath);
+  const paths = [snapshotPath, originalLivePath, replacementSnapshotPath, replacementLivePath];
+  const inputs = new Map(paths.map(path => [path, get(path)]));
+  const missing = paths.filter(path => inputs.get(path) == null);
+  if (missing.length === paths.length) {
+    return { capabilities, report: null, supersededReport: null, sources: [], lifecycle: { deterministic, live: null, superseded: null } };
+  }
+  assert.ok(!missing.length, `Incomplete benchmark release: supply all four reviewed exports. Missing: ${missing.join(', ')}`);
   const equivalence = get(`${replacementDir}/equivalence.json`);
-  const firstResults = get(snapshotPath);
-  const replacementResults = get(`${replacementDir}/results.json`);
+  assert.ok(equivalence?.verified === true && equivalence.schemaVersion === 1 && equivalence.kind === 'replacement-cohort',
+    'Sol 6.2 replacement needs the runner’s verified frozen-input attestation');
+  const firstResults = inputs.get(snapshotPath);
+  const replacementResults = inputs.get(replacementSnapshotPath);
   const snapshot = partition(firstResults, replacementResults, equivalence);
-  const history = partition(get(originalLivePath), get(`${replacementDir}/lifecycle.json`), equivalence, true);
+  const history = partition(inputs.get(originalLivePath), inputs.get(replacementLivePath), equivalence, true);
   return {
-    capabilities: capabilityReport({ ...original, probes }), report: snapshotReport(snapshot.active),
-    supersededReport: snapshotReport(snapshot.superseded), missingReplacement: snapshot.missingReplacement,
+    capabilities, report: snapshotReport(snapshot.active), supersededReport: snapshotReport(snapshot.superseded),
     sources: [
-      ...(firstResults ? [{ label: 'Original snapshot cohort', path: snapshotPath, revision: firstResults.build.revision }] : []),
-      ...(replacementResults ? [{ label: 'Sol 6.2 snapshot cohort', path: `${replacementDir}/results.json`, revision: replacementResults.build.revision }] : []),
+      { label: 'Original snapshot cohort', path: snapshotPath, revision: firstResults.build.revision },
+      { label: 'Sol 6.2 snapshot cohort', path: replacementSnapshotPath, revision: replacementResults.build.revision },
     ],
-    lifecycle: { deterministic: get(lifecyclePath), live: history.active, superseded: history.superseded },
+    lifecycle: { deterministic, live: history.active, superseded: history.superseded },
   };
 }
 

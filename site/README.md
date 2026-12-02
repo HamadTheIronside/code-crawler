@@ -17,15 +17,18 @@ work against the files in `site/dist` without server rewrites. Test search
 against the production preview; the index is generated at build time.
 From `site/`, `npx astro preview stop` stops the preview server.
 
-The README and landing page share a snapshot chart sourced from
-`evals/benchmark/results.json` and its `sol-6.2/` replacement export under
-the same directory. The original Sol 6.1 receipts remain superseded; only
-Astra, Terra and the verified Sol 6.2 cohort can enter the active chart.
-The guide also reads public capability and
-lifecycle projections. The generator needs no model access. When the matrix
-owner provides a reviewed export, run `node site/scripts/profile-chart.mjs`,
-then `node site/scripts/profile-chart.mjs --check` before building. With no
-export, the site states that no reviewed scores are available.
+The README chart, landing page and guide use four reviewed public exports:
+`evals/benchmark/{results,lifecycle}.json` and
+`evals/benchmark/sol-6.2/{results,lifecycle}.json`. Keep **every original
+profile**, including superseded Sol 6.1, in both root files, in pinned plan
+order. The site verifies the original and replacement plans against
+`sol-6.2/equivalence.json` and separates the superseded rows for display.
+
+With none of the four exports, the site shows capability probes and
+deterministic evidence only. A partial set blocks chart generation and the
+site build. Stage the complete set from the runner after review, then run
+`node site/scripts/profile-chart.mjs` and `node site/scripts/profile-chart.mjs
+--check` before building. The generator needs no model access.
 `node --test site/scripts/profile-contract.test.mjs` exercises the real
 exporter and site reader with temporary test receipts; run it with root
 dependencies installed. It never writes measurements into the public inputs.

@@ -2,9 +2,9 @@
 import ResultTable from './ResultTable.astro';
 import { base } from '../../location.mjs';
 import { matchedTable, ownTable, coverageTable, automatedTable } from '../../scripts/benchmark-data.mjs';
-import { report, missingReplacement } from '../data/benchmark.mjs';
+import { report } from '../data/benchmark.mjs';
 ---
-<p>The active Sol series is <code>gpt-6.2-sol</code>. Superseded <code>gpt-6.1-sol</code> observations are excluded from this comparison.{report && missingReplacement && ' No equivalent Sol 6.2 quality export is included yet.'}</p>
+<p>The active Sol series is <code>gpt-6.2-sol</code>. Superseded <code>gpt-6.1-sol</code> observations are excluded from this comparison.</p>
 {!report ? <p>No reviewed snapshot measurements are included in this checkout. A successful provider probe verifies a setting, not a finding.</p> : <>
   {report.measured.length > 0 && <>
     <p>These {report.measured.length} settings completed at least one first attempt. Their shared cases contain <strong>{report.commonBugs} labeled bugs and {report.commonControls} clean controls</strong>. A strictly supported finding also counts as detected.</p>

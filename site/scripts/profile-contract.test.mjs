@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { digest } from '../../evals/benchmark/freeze.mjs';
+import { publicHistory } from '../../evals/benchmark/history-summary.mjs';
 import { cellDir, publicSnapshot } from '../../evals/benchmark/summary.mjs';
 import { score, scorerVersion } from '../../evals/score.ts';
 import { automatedTable, benchmarkInputs, matchedTable, snapshotReport, trialOutcome } from './benchmark-data.mjs';
@@ -68,7 +69,7 @@ test('unverified and pending first attempts survive export without promoting a r
   assert.deepEqual(s.own.usage, { n: 0, value: null });
 });
 
-test('superseded Sol cannot enter current scores, even without a replacement export', t => {
+test('publication requires all four exports and retains the complete original plans', t => {
   const dir = mkdtempSync(join(tmpdir(), 'site-cohort-contract-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const makeProfile = model => ({ id: `${model}-high`, model, provider: 'openai-codex',
@@ -81,18 +82,28 @@ test('superseded Sol cannot enter current scores, even without a replacement exp
   const original = publicSnapshot(plan, dir);
   const replacementPlan = { ...plan, build: { ...build, revision: 'new-wrapper' }, profiles: [makeProfile('gpt-6.2-sol')] };
   const replacement = publicSnapshot(replacementPlan, dir);
+  const historyPlan = cohort => ({ revision: cohort.build.revision, build: cohort.build, profiles: cohort.profiles,
+    fingerprint: 'same-history', scorerVersion: 'history-scorer', corpusVersion: 'history-corpus', scenarios: [{ id: 'idle' }] });
+  const firstHistoryPlan = historyPlan(plan);
+  const newHistoryPlan = historyPlan(replacementPlan);
+  const firstHistory = publicHistory(firstHistoryPlan, dir, firstHistoryPlan);
+  const newHistory = publicHistory(newHistoryPlan, dir, newHistoryPlan);
   const cap = profiles => ({ schemaVersion: 1, provider: 'openai-codex', probes: profiles });
   const files = {
-    'evals/benchmark/results.json': original,
     'evals/benchmark/capabilities.json': cap(original.profiles),
     'evals/benchmark/sol-6.2/capabilities.json': cap(replacement.profiles),
   };
-  const read = () => benchmarkInputs(key => files[key] ?? null);
-  assert.deepEqual(read().report.settings.map(s => s.model), ['gpt-6.2-astra']);
-  assert.deepEqual(read().supersededReport.settings.map(s => s.model), ['gpt-6.1-sol']);
+  const read = (exports = {}) => benchmarkInputs(key => exports[key] ?? files[key] ?? null);
+  const exports = {
+    'evals/benchmark/results.json': original,
+    'evals/benchmark/lifecycle.json': firstHistory,
+    'evals/benchmark/sol-6.2/results.json': replacement,
+    'evals/benchmark/sol-6.2/lifecycle.json': newHistory,
+  };
+  assert.equal(read().report, null);
+  assert.equal(read().lifecycle.live, null);
   assert.deepEqual(read().capabilities.exact.map(s => s.model), ['gpt-6.2-astra', 'gpt-6.2-sol']);
-  files['evals/benchmark/sol-6.2/results.json'] = replacement;
-  assert.throws(read, /attestation/);
+  assert.throws(() => read(exports), /attestation/);
   const planDigest = p => digest(JSON.stringify(p, null, 2) + '\n');
   files['evals/benchmark/sol-6.2/equivalence.json'] = {
     schemaVersion: 1, verified: true, kind: 'replacement-cohort',
@@ -101,9 +112,25 @@ test('superseded Sol cannot enter current scores, even without a replacement exp
     snapshot: { ...build, originalRevision: plan.build.revision, replacementRevision: replacementPlan.build.revision,
       originalPlanDigest: planDigest(plan), replacementPlanDigest: planDigest(replacementPlan),
       cases: plan.cases.length, caseManifestDigest: digest(JSON.stringify(plan.cases)) },
+    history: { ...firstHistoryPlan, originalRevision: firstHistoryPlan.revision, replacementRevision: newHistoryPlan.revision,
+      originalPlanDigest: planDigest(firstHistoryPlan), replacementPlanDigest: planDigest(newHistoryPlan), scenarios: ['idle'] },
   };
-  assert.deepEqual(read().report.settings.map(s => s.model), ['gpt-6.2-astra', 'gpt-6.2-sol']);
-  assert.equal(read().report.measured.length, 0);
-  files['evals/benchmark/sol-6.2/results.json'] = { ...replacement, cases: [{ ...plan.cases[0], revision: 'different-source' }] };
-  assert.throws(read, /plan fingerprint mismatch/);
+  const ready = read(exports);
+  assert.deepEqual(ready.report.settings.map(s => s.model), ['gpt-6.2-astra', 'gpt-6.2-sol']);
+  assert.deepEqual(ready.supersededReport.settings.map(s => s.model), ['gpt-6.1-sol']);
+  assert.deepEqual(ready.lifecycle.live.profiles.map(s => s.model), ['gpt-6.2-astra', 'gpt-6.2-sol']);
+  assert.deepEqual(ready.lifecycle.superseded.profiles.map(s => s.model), ['gpt-6.1-sol']);
+  assert.equal(ready.report.measured.length, 0);
+
+  const entries = Object.entries(exports);
+  for (let mask = 1; mask < 2 ** entries.length - 1; mask++) {
+    const subset = Object.fromEntries(entries.filter((_, i) => mask & (1 << i)));
+    assert.throws(() => read(subset), /Incomplete benchmark release/, `Partial inputs: ${Object.keys(subset)}`);
+  }
+  for (const [path, original] of entries.slice(0, 2)) {
+    const filtered = { ...original, profiles: original.profiles.filter(p => p.model !== 'gpt-6.1-sol') };
+    assert.throws(() => read({ ...exports, [path]: filtered }), /original snapshot plan fingerprint mismatch|original history export must include all pinned profiles/);
+  }
+  const changed = { ...replacement, cases: [{ ...plan.cases[0], revision: 'different-source' }] };
+  assert.throws(() => read({ ...exports, 'evals/benchmark/sol-6.2/results.json': changed }), /plan fingerprint mismatch/);
 });

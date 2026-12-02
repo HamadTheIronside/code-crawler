@@ -53,7 +53,7 @@ function chart(report) {
 `;
 }
 
-const { report, capabilities: probes, missingReplacement, lifecycle } = benchmarkInputs();
+const { report, capabilities: probes, lifecycle } = benchmarkInputs();
 const output = [];
 if (report && report.measured.length && report.commonBugs > 0) {
   update(asset, chart(report));
@@ -72,8 +72,7 @@ if (report) {
 } else {
   output.push('No reviewed snapshot measurements are included in this checkout. Capability probes are not case results.');
 }
-output.push('The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.' +
-  (report && missingReplacement ? ' No equivalent Sol 6.2 quality export is included yet.' : ''));
+output.push('The active Sol series is `gpt-6.2-sol`. Earlier `gpt-6.1-sol` observations are superseded and excluded from active scores.');
 output.push(`<details><summary>Which model and effort settings were available?</summary>\n\n${probes.exact.length} distinct selections returned a successful response on this Codex account. ${probes.aliases.length} additional probes mapped Pi’s \`minimal\` to an already counted \`low\`. The requests identify the outgoing model and effort; no independent server model ID was returned.\n\n${table(probes.table)}\n\n</details>`);
 output.push(`**Separate lifecycle evidence:** ${lifecycleCaption(lifecycle.deterministic)} [Read the lifecycle results](https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/#lifecycle-eight-repository-histories).`);
 const old = readFileSync(readme, 'utf8');
