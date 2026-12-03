@@ -1,0 +1,19 @@
+{
+  "version": "scan-changes-v1",
+  "before": "e8305f6fa5bdec38ab6071926298c632dbd96be4",
+  "sourceFingerprint": "sha256:b5c6b9b22d953e02abcc8504379717eb2f3c68146567c332ffe99798a6896efd",
+  "profiles": {
+    "gpt-6.2-astra": ["low", "medium", "high", "xhigh", "max"],
+    "gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max"],
+    "gpt-6.1-terra": ["none", "low", "medium", "high", "xhigh", "max"]
+  },
+  "scenarios": ["chain", "rename", "partial", "preexisting", "independent", "skipped", "recovery", "idle"],
+  "cases": {
+    "saved-refs": "The current and previous distinct watched SHA and per-check run IDs match the saved protocol receipts; a first scan has no previous run.",
+    "transitions": "Compare completed receipts for the same check/version only. New means first reported canonical key; seen-again is a known returning key absent in the previous receipt; still-open is reported in both. Report an omission as unconfirmed, never a correction. For first/partial coverage do not emit transitions.",
+    "evidence": "Show each compared issue's saved identity and the exact code citations from the applicable observations; an explicit correction has evidence on the corrected SHA. Preserve saved tags.",
+    "repeat-read": "Two reads return identical comparison data; job attempt and receipt counts are unchanged.",
+    "existing-reads": "The old list-issues, get-check-run and list-findings operations can retrieve the actual canonical records.",
+    "documented-charge": "Shared real Git/worker control: duplicate workspaces + real documented charge; one fixes policy, one disappears, one remains open, one new. Tag, restart, rewind, pending/incomplete/check-version change and retry explicitly exercised."
+  }
+}
