@@ -156,6 +156,10 @@ test("operator screens keep repo-scoped reads and edits, share settings, and exp
   const browser = await firefox.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const issues = async (id: string) => (await fetch(worker.url + "/v1/issues?repo=" + id)).json();
+  const navigate = async (name:string) => {
+    if (page.viewportSize()!.width < 768) await page.getByRole("button",{name:"Toggle navigation",exact:true}).click();
+    await page.getByRole("button",{name,exact:true}).click();
+  };
   const capture = async (screen: string) => {
     mkdirSync(".local/design", { recursive: true });
     for (const width of [1280, 360]) {
@@ -176,6 +180,7 @@ test("operator screens keep repo-scoped reads and edits, share settings, and exp
     await page.keyboard.press("Tab");
     assert.ok(await page.evaluate(() => document.activeElement?.matches(":focus-visible")));
     await page.getByRole("button", { name: /fee documents/ }).click();
+    await page.getByRole("button", { name:"Edit tags",exact:true }).click();
     await page.getByLabel("Tag name", { exact: true }).fill("triaged");
     const sent = Promise.withResolvers<string>(), release = Promise.withResolvers<void>();
     await page.route("**/v1/tags", async route => {
@@ -196,7 +201,7 @@ test("operator screens keep repo-scoped reads and edits, share settings, and exp
     const switcher = page.getByLabel("Repository", { exact: true });
     await switcher.selectOption(ids.a); await held.promise; await switcher.selectOption(ids.b); finish.resolve();
     await page.getByText(/^No findings recorded/).waitFor();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await navigate("Settings");
     const gitInterval = page.getByLabel("Git polling interval (seconds)");
     await gitInterval.fill("413");
     const cli = promisify(execFile);
@@ -210,7 +215,7 @@ test("operator screens keep repo-scoped reads and edits, share settings, and exp
     await page.goto(worker.url + "/?repo=" + ids.a);
     await page.getByLabel("Tag", { exact: true }).selectOption("triaged");
     await page.getByRole("button", { name: /fee documents/ }).waitFor();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await navigate("Settings");
     await page.waitForFunction(() => document.querySelector("input[type=number]")?.getAttribute("value") === "413");
     assert.equal(await page.getByLabel("Release polling interval (seconds)").inputValue(), "1250");
     await capture("settings");
@@ -221,12 +226,12 @@ test("operator screens keep repo-scoped reads and edits, share settings, and exp
     git(a.directory, ["add", "pricing.test.ts", "caller.ts"]);
     git(a.directory, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "Rename pricing source"]);
     await poll(a.directory);
-    await page.getByRole("button", { name: "Findings", exact: true }).click();
+    await navigate("Findings");
     await page.getByLabel("Status", { exact: true }).selectOption("needs recheck");
     await page.getByRole("button", { name: /fee documents/ }).click();
     await page.getByRole("button", { name: `Read source at ${a.revision.slice(0, 9)}` }).first().click();
     assert.match(await page.getByLabel("Source of pricing.ts").innerText(), /return 500/);
-    await page.getByRole("button", { name: "Memory", exact: true }).click();
+    await navigate("Memory");
     const selector = page.getByLabel("Feature", { exact: true });
     await selector.selectOption("charge.ts#fee");
     const explanation = page.getByRole("heading", { name: "Explanation and evidence" }).locator("..");

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { benchmarkInputs } from './benchmark-data.mjs';
-import { snapshotView, models } from './snapshot-view.mjs';
+import { snapshotView, snapshotQuadrant } from './snapshot-view.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readme = new URL('README.md', root);
@@ -54,7 +54,7 @@ function chart(report) {
 `;
 }
 
-function quadrantChart(rows, maxSeconds, bugs) {
+function quadrantChart(rows, bugs) {
   // Mermaid accepts only integer radii. Use hundredths for every SVG length
   // so rounding a radius doesn't collapse adjacent report counts.
   const scale = 100;
@@ -65,21 +65,15 @@ function quadrantChart(rows, maxSeconds, bugs) {
     yAxisLabelFontSize: 15, yAxisLabelPadding: 4, pointLabelFontSize: 5, pointTextPadding: 7,
     quadrantInternalBorderStrokeWidth: 0.7, quadrantExternalBorderStrokeWidth: 1,
   };
-  const points = rows.map(({ model, effort, matched }) => {
-    assert.ok(matched.time.n, `No median inspection time to plot for ${model} ${effort}`);
-    const { name, color } = models.find(m => m.id === model);
-    const x = matched.time.value / (maxSeconds * 1000);
-    const y = matched.detected / bugs;
-    const radius = Math.round(scale * Math.sqrt(matched.reports));
-    return `    "${name} · ${effort}": [${x}, ${y}] radius: ${radius}, color: ${color}`;
-  });
+  const { points } = snapshotQuadrant(rows, bugs);
   return ['```mermaid', '---', 'config:', '  quadrantChart:',
     ...Object.entries(layout).map(([key, value]) => `    ${key}: ${value * scale}`),
     '    xAxisPosition: bottom', '---', 'quadrantChart', '    title Speed and bug detection',
     '    accTitle: Speed and bug detection by model and effort',
     `    accDescr: Each circle is labeled with its model, version and effort. Left is faster, up means more of ${bugs} bugs detected, and area shows accepted report count. Color identifies the model. Where names overlap, read the named settings and median seconds immediately below.`,
     '    x-axis Faster --> Slower', '    y-axis Fewer bugs --> More bugs',
-    ...points, '```'].join('\n');
+    ...points.map(p => `    "${p.label}": [${p.x}, ${p.y}] radius: ${p.radius}, color: ${p.color}`),
+    '```'].join('\n');
 }
 
 const { report } = benchmarkInputs();
@@ -94,10 +88,9 @@ const source = 'https://github.com/HamadTheIronside/code-crawler/blob/';
 const methods = 'https://hamadtheironside.github.io/code-crawler/docs/guides/benchmark/';
 if (view) {
   const bugs = report.commonBugs;
-  const maxSeconds = Math.max(5, 5 * Math.ceil(Math.max(...view.rows.map(p => p.matched.time.value)) / 5000));
   output.push('### Quadrant plot',
     `Each setting inspected ${bugs} seeded bugs and ${report.commonControls} matched clean revisions. Left is faster; higher means more bugs detected. Larger bubbles mean more findings reported.`,
-    quadrantChart(view.rows, maxSeconds, bugs),
+    quadrantChart(view.rows, bugs),
     '<a name="exact-values"></a>',
     `<details>\n<summary>Exact results for all ${view.rows.length} settings</summary>`,
     table(view.table),

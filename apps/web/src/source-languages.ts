@@ -12,5 +12,5 @@ export function language(path: string) {
   return ext && Object.hasOwn(aliases, ext) ? aliases[ext] : undefined;
 }
 
-export interface Token { content: string; color?: string }
+export interface Token { content: string; light?: string; dark?: string }
 export interface SyntaxFile { text: string; lang: string }

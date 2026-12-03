@@ -179,6 +179,7 @@ export default {id:"install-proof",version:"1",apiVersion:1,triggers:["snapshot"
         assert.deepEqual([preview.revision, preview.eligibleFiles], [fixture.revision, 0]);
         await installed(["enable-skill-check", ...params], env);
         await installedPage.getByRole("button", { name: "Settings", exact: true }).click();
+        await installedPage.getByRole("button", { name: "Manage skill checks", exact: true }).click();
         await installedPage.getByRole("button", { name: "manual-docs · completed", exact: true }).click();
         await installedPage.getByText("installed:glossary · 0 of 0 scoped files read", { exact: true }).waitFor();
         const catalog = async () => JSON.parse((await installed(["list-installed-skills"], env)).stdout)[0];

@@ -14,6 +14,8 @@ test("the watched Findings page explains scan changes and opens both saved revis
       const page = await browser.newPage({ viewport: { width, height: 850 } });
       await page.goto(`${f.url()}/?repo=${f.repo}`);
       await page.getByRole("heading", { name: "Findings", exact: true }).waitFor();
+      if (width < 768) await page.getByRole("button", {name:"Toggle navigation", exact:true}).click();
+      await page.getByRole("button", {name:"Scan changes",exact:true}).click();
       const summary = page.getByRole("region", { name: "Since the previous scan" });
       await summary.getByText("1 new", { exact: true }).waitFor({ timeout: 5000 });
       await summary.getByText("1 still open", { exact: true }).waitFor();

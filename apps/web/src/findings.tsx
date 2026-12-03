@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowLeft, ChevronRight, Circle, CircleCheck, CircleDashed, ListFilter, Search, Tag } from "lucide-react";
 import { editTag, type FindingClaim, type Issue } from "../../../packages/protocol/client.ts";
-import { FindingRow } from "./components.tsx";
+import { useLocation, visit } from "./navigation.ts";
 import { CopyFinding } from "./copy-finding.tsx";
 import { Evidence } from "./evidence.tsx";
 import { result } from "./data.ts";
@@ -10,7 +11,7 @@ function TagEditor({ issue, refresh }: { issue: Issue; refresh: () => void }) {
   const [action, setAction] = useState<"add" | "rename" | "remove">("add");
   const [tag, setTag] = useState(""), [replacement, setReplacement] = useState("");
   const [error, setError] = useState(""), [pending, setPending] = useState(false);
-  const tags = issue.finding.tags;
+  const tags = issue.finding.tags ?? [];
   const selectedTag = action === "add" ? tag : tags.includes(tag) ? tag : tags[0] ?? "";
   return <form className="stack" onSubmit={async e => {
     e.preventDefault(); setPending(true); setError("");
@@ -25,7 +26,7 @@ function TagEditor({ issue, refresh }: { issue: Issue; refresh: () => void }) {
       <select aria-label="Tag action" value={action} onChange={e => { setAction(e.target.value as typeof action); setTag(""); }}>
         <option value="add">Add tag</option><option value="remove">Remove tag</option><option value="rename">Rename tag</option>
       </select>
-      {action === "add" ? <Input aria-label="Tag name" required value={tag} onChange={e => setTag(e.target.value)} /> :
+      {action === "add" ? <Input aria-label="Tag name" autoFocus required value={tag} onChange={e => setTag(e.target.value)} /> :
         <select aria-label="Existing tag" value={selectedTag} onChange={e => setTag(e.target.value)}>{tags.map(t => <option key={t}>{t}</option>)}</select>}
       {action === "rename" && <Input aria-label="New tag name" required value={replacement} onChange={e => setReplacement(e.target.value)}/>}
       <button className="button" disabled={pending || !selectedTag.trim() || (action === "rename" && !replacement.trim())}>Save tag</button>
@@ -49,10 +50,10 @@ function ReleaseDetails({ claim }: { claim: FindingClaim }) {
   </section>;
 }
 
-function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => void; jump: number }) {
+function IssueDetail({ issue, jump }: { issue: Issue; jump: number }) {
   const { finding, repo } = issue, test = finding.testEvidence;
   const citations = finding.evidence ?? [];
-  return <div className="detail panel-inset section-stack">
+  return <div className="detail section-stack">
     <CopyFinding key={JSON.stringify([issue.id, issue.lastRun, issue.status, issue.correctedAt, issue.resolutionEvidence])}
       repo={repo} issue={issue.id}/>
     <section className="stack"><h4>Evidence</h4><p className="field-hint">{issue.check} · last observed at <code>{issue.lastSeen}</code></p>
@@ -70,32 +71,90 @@ function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => vo
       <details><summary>Test output and diff</summary><pre>{test.output}</pre><pre>{test.diff}</pre></details>
     </section>}
     {finding.claim?.kind === "package-release" && <ReleaseDetails claim={finding.claim}/>}
-    <details><summary>Recorded claim</summary>
-      <pre>{JSON.stringify(finding.claim, null, 2)}</pre></details>
-    <TagEditor issue={issue} refresh={refresh}/>
+    {finding.claim && <details><summary>Recorded claim</summary>
+      <pre>{JSON.stringify(finding.claim, null, 2)}</pre></details>}
   </div>;
 }
 
-export function Findings({ issues, focus, refresh, children }: { issues: Issue[]; focus?: string; refresh: () => void; children?: ReactNode }) {
-  const [search, setSearch] = useState(""), [tag, setTag] = useState(""), [status, setStatus] = useState("all");
-  const [open, setOpen] = useState(focus);
-  const [jump, setJump] = useState(0);
-  const tags = [...new Set(issues.flatMap(i => i.finding.tags))].sort();
-  const visible = issues.filter(i => (status === "all" || i.status === status || (status === "active" && i.status !== "corrected")) && (!tag || i.finding.tags.includes(tag)) &&
-    [i.finding.summary, i.finding.claim?.subject?.path, i.finding.claim?.subject?.symbol, ...i.finding.tags].join(" ").toLowerCase().includes(search.toLowerCase()));
-  return <section className="section-stack"><header className="stack"><h1>Findings</h1>
-    <p className="muted">{issues.length} recorded {issues.length === 1 ? "issue" : "issues"} in this repository</p></header>
-    {children}
-    <div className="wrap controls"><label className="field">Search findings<Input type="search" value={search} onChange={e => setSearch(e.target.value)}/></label>
-      <div className="field"><label htmlFor="finding-tag">Tag</label><select id="finding-tag" value={tag} onChange={e => setTag(e.target.value)}><option value="">All tags</option>{tags.map(t => <option key={t}>{t}</option>)}</select></div>
-      <div className="field"><label htmlFor="finding-status">Status</label><select id="finding-status" value={status} onChange={e => setStatus(e.target.value)}>
-        <option value="all">All statuses</option><option value="active">Open and needs recheck</option>
-        {["open", "needs recheck", "corrected"].map(s => <option key={s}>{s}</option>)}</select></div></div>
-    {visible.length ? <ul className="panel finding-list">{visible.map(i => <li key={i.id}>
-      <FindingRow summary={i.finding.summary} source={[i.finding.claim?.subject?.path, i.finding.claim?.subject?.symbol].filter(Boolean).join(" · ") || "Location not recorded"}
-        tags={i.finding.tags} status={i.status} open={open === i.id} onOpen={() => { setOpen(open === i.id ? undefined : i.id); setJump(0); }}
-        onSource={i.finding.evidence?.length ? () => { setOpen(i.id); setJump(value => value + 1); } : undefined}/>
-      {open === i.id && <IssueDetail issue={i} refresh={refresh} jump={jump}/>}
-    </li>)}</ul> : <p className="panel panel-inset">{issues.length ? "No findings match these filters." : "No findings recorded. Check Settings to see which inspections have completed."}</p>}
+const statusNames: Record<string,string> = {open:"Open", "needs recheck":"Needs recheck", corrected:"Corrected", active:"Open and needs recheck", all:"All statuses"};
+function StatusMark({status}: {status:string}) {
+  const Icon = status === "corrected" ? CircleCheck : status === "needs recheck" ? CircleDashed : Circle;
+  return <Icon className="status-mark" aria-hidden="true"/>;
+}
+function Tags({tags}: {tags:string[]}) {
+  return <ul className="finding-tags" aria-label="Tags">{tags.map(tag=><li key={tag}><span/>{tag}</li>)}</ul>;
+}
+function IssueProperties({issue,refresh}:{issue:Issue;refresh:()=>void}) {
+  const [editing,setEditing] = useState(false);
+  return <><div className="reader-properties">
+    <span><StatusMark status={issue.status}/>{statusNames[issue.status]??issue.status}</span>
+    <Tags tags={issue.finding.tags??[]}/><button className="text-action" aria-expanded={editing}
+      onClick={()=>setEditing(!editing)}>{editing ? "Close tag editor" : "Edit tags"}</button>
+  </div>{editing && <div className="tag-editor"><TagEditor issue={issue} refresh={refresh}/></div>}</>;
+}
+export function Findings({ issues, repo, refresh }: { issues: Issue[]; repo:string; refresh: () => void }) {
+  const params = useLocation(), id = params.get("issue"), search = params.get("q") ?? "", tag = params.get("tag") ?? "";
+  const rawStatus = params.get("status"), status = rawStatus && Object.hasOwn(statusNames,rawStatus) ? rawStatus : "open";
+  const selected = issues.find(i=>i.id===id);
+  const heading = useRef<HTMLHeadingElement>(null), list = useRef<HTMLUListElement>(null), last = useRef<string|null>(null);
+  const tags = [...new Set(issues.flatMap(i => i.finding.tags ?? []))].sort();
+  const visible = issues.filter(i => {
+    const labels = i.finding.tags ?? [], subject = i.finding.claim?.subject;
+    return (status === "all" || i.status === status || (status === "active" && i.status !== "corrected")) &&
+      (!tag || labels.includes(tag)) && [i.finding.summary, subject?.path, subject?.symbol, i.check, ...labels]
+        .join(" ").toLowerCase().includes(search.trim().toLowerCase());
+  });
+  const filter = (key:string,value:string) => visit({[key]:value}, {keep:true, replace:true});
+  const select = (issue:string, source=false) => visit({repo,issue,source:source?"1":undefined}, {keep:true,fromList:true});
+  function close() {
+    if (history.state?.fromFindingList) history.back();
+    else visit({issue:undefined,source:undefined}, {keep:true,replace:true});
+  }
+  useLayoutEffect(()=>{
+    if (id) heading.current?.focus();
+    else if (last.current) list.current?.querySelector<HTMLButtonElement>(`[data-finding="${CSS.escape(last.current)}"] .row-title`)?.focus();
+    last.current=id;
+  },[id]);
+  function rowKey(e: KeyboardEvent<HTMLButtonElement>, index:number) {
+    const delta = e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;
+    if (!delta || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    list.current?.querySelectorAll<HTMLButtonElement>(".row-title")[index+delta]?.focus();
+  }
+  if (id) return <section className="issue-reader" onKeyDown={e=>{
+    if (e.key==="Escape" && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) {
+      e.preventDefault(); close();
+    }
+  }}>
+    <header className="reader-bar"><button onClick={close}><ArrowLeft/>Back to findings</button><h1 className="sr-only">Findings</h1></header>
+    {!selected ? <h2 tabIndex={-1} ref={heading}>Finding unavailable in this repository</h2> :
+      <article key={selected.id} className="reader-body"><IssueProperties issue={selected} refresh={refresh}/>
+        <h2 ref={heading} tabIndex={-1}>{selected.finding.summary}</h2>
+        <IssueDetail issue={selected} jump={params.get("source")==="1"?1:0}/>
+      </article>}
+  </section>;
+  return <section className="worklist">
+    <header className="list-heading"><ListFilter/><h1>Findings</h1></header>
+    <div role="search" aria-label="Filter findings" className="filter-bar">
+      <label className="filter-chip"><StatusMark status={status}/><span>Status</span><select aria-label="Status" value={status} onChange={e=>filter("status",e.target.value)}>
+        {Object.entries(statusNames).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+      <label className="filter-chip"><Tag/><select aria-label="Tag" value={tag} onChange={e=>filter("tag",e.target.value)}>
+        <option value="">All tags</option>{tag&&!tags.includes(tag)&&<option>{tag}</option>}{tags.map(t=><option key={t}>{t}</option>)}</select></label>
+      <label className="claim-search"><Search/><input aria-label="Search findings" type="search" placeholder="Search findings…" value={search} onChange={e=>filter("q",e.target.value)}/></label>
+    </div>
+    <div className="list-strip"><StatusMark status={status}/><strong>{statusNames[status]==="All statuses"?"All findings":statusNames[status]}</strong>
+      <span aria-live="polite">{visible.length}<span className="sr-only"> findings</span></span></div>
+    {visible.length ? <ul className="finding-list" ref={list}>{visible.map((i,index)=>{
+      const {finding} = i, subject = finding.claim?.subject;
+      const location = [subject?.path,subject?.symbol].filter(Boolean).join(" · ") || "Location not recorded";
+      return <li key={i.id} data-finding={i.id}><div className="finding-index" title={`${i.status} · ${i.id}`}>
+        <StatusMark status={i.status}/><span className="sr-only">{i.status}</span><code>{i.id.slice(0,7)}</code></div>
+        <div className="claim-cell"><button className="row-title" onKeyDown={e=>rowKey(e,index)} onClick={()=>select(i.id)}>{finding.summary}</button>
+          {finding.evidence?.length ? <button className="row-source" aria-label={`Open source evidence for ${location}`} onClick={()=>select(i.id,true)}>{location}</button>
+          : <code className="row-source">{location}</code>}</div>
+        <Tags tags={finding.tags??[]}/><ChevronRight className="row-chevron" aria-hidden="true"/>
+      </li>;
+    })}</ul> : <div className="list-empty"><p>{issues.length ? "No findings match these filters." : "No findings recorded. Open Checks to see which inspections have completed."}</p>
+      {!!issues.length && <button className="text-action" onClick={()=>visit({repo, view:"findings",status:"all"},{replace:true})}>Show all saved findings</button>}</div>}
   </section>;
 }

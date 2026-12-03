@@ -90,7 +90,8 @@ function Window({ count, anchor, row, label, diff, citation }: { count: number; 
           <span className="gutter">{line.at && <span className="sr-only">{diff ? "New line " : "Line "}</span>}{line.at}</span>
           {diff && <span className="change-sign" aria-label={kind}>{line.sign}</span>}
           <code>{cited && <span className="sr-only">Cited line: </span>}
-            {line.tokens ? line.tokens.map((token, i) => <span key={i} style={{ color: token.color }}>{token.content}</span>) : line.text}
+            {line.tokens ? line.tokens.map((token, i) => <span key={i}
+              style={{ color:`light-dark(${token.light ?? "inherit"}, ${token.dark ?? "inherit"})` }}>{token.content}</span>) : line.text}
           </code>
         </div>;
       })}

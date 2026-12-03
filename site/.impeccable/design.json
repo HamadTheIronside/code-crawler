@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T17:50:42.763317+00:00",
+  "title": "Design System: Code Crawler public homepage",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Dark field",
+        "canonical": "#101010",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Finding surface",
+        "canonical": "#1c1c1c",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Chalk ink",
+        "canonical": "#f5f5f5",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted copy",
+        "canonical": "#bcbcbc",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Line numbers",
+        "canonical": "#a3a3a3",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Panel seam",
+        "canonical": "#404040",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Table heading",
+        "canonical": "#303030",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Inspector stage",
+        "canonical": "#242424",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Interactive evidence links",
+        "canonical": "#b2cefa",
+        "tonalRamp": [
+          "oklch(15% 0.0234 258)",
+          "oklch(27% 0.0436 258)",
+          "oklch(38% 0.0570 258)",
+          "oklch(50% 0.0670 258)",
+          "oklch(62% 0.0670 258)",
+          "oklch(73% 0.0570 258)",
+          "oklch(84% 0.0436 258)",
+          "oklch(95% 0.0234 258)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Keyboard focus",
+        "canonical": "#85b5ff",
+        "tonalRamp": [
+          "oklch(15% 0.0388 258)",
+          "oklch(27% 0.0722 258)",
+          "oklch(38% 0.0944 258)",
+          "oklch(50% 0.1110 258)",
+          "oklch(62% 0.1110 258)",
+          "oklch(73% 0.0944 258)",
+          "oklch(84% 0.0722 258)",
+          "oklch(95% 0.0388 258)"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control outline",
+        "canonical": "#828282",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "purpose": "Hero headline",
+        "displayName": "Display"
+      },
+      "headline": {
+        "purpose": "Chapter headings",
+        "displayName": "Headline"
+      },
+      "body": {
+        "purpose": "Explanatory copy",
+        "displayName": "Body"
+      },
+      "source-label": {
+        "purpose": "File path and revision",
+        "displayName": "Source-Label"
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "compact-legend",
+        "value": "26rem"
+      },
+      {
+        "name": "stacked-navigation",
+        "value": "32rem"
+      },
+      {
+        "name": "compact-plot-image",
+        "value": "40rem"
+      },
+      {
+        "name": "pane-layout",
+        "value": "48rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Inspect a finding",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Fixture anchor",
+      "html": "<div class=\"ds-field\"><a class=\"ds-button-primary\" href=\"#finding\">Inspect a finding<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></svg></a></div>",
+      "css": ".ds-field{background:#101010;padding:.5rem}.ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;box-sizing:border-box;min-height:2.7rem;border:1px solid transparent;border-radius:.5rem;padding:.55rem 1rem;background:#f5f5f5;color:#101010;font:700 .9rem/1.6 Manrope,system-ui,sans-serif;text-decoration:none}.ds-button-primary:hover{background:#dedede}.ds-button-primary:focus-visible{outline:2px solid #85b5ff;outline-offset:3px}"
+    },
+    {
+      "name": "Get started",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Setup link",
+      "html": "<div class=\"ds-field\"><a class=\"ds-button-secondary\" href=\"#setup\">Get started</a></div>",
+      "css": ".ds-field{background:#101010;padding:.5rem}.ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;box-sizing:border-box;min-height:2.7rem;border:1px solid #828282;border-radius:.5rem;padding:.55rem 1rem;background:transparent;color:#f5f5f5;font:700 .9rem/1.6 Manrope,system-ui,sans-serif;text-decoration:none}.ds-button-secondary:hover{background:#1c1c1c}.ds-button-secondary:focus-visible{outline:2px solid #85b5ff;outline-offset:3px}"
+    },
+    {
+      "name": "Primary navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Quiet anchors on the page field.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><a href=\"#finding\">Finding</a><a href=\"#model-comparison\">Benchmark</a></nav>",
+      "css": ".ds-nav{background:#101010;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:.5rem}.ds-nav a{font:.9rem/1.6 Manrope,system-ui,sans-serif;color:#bcbcbc;text-decoration:none;text-underline-offset:.23em}.ds-nav a:hover{text-decoration:underline}.ds-nav a:focus-visible{outline:2px solid #85b5ff;outline-offset:3px}"
+    },
+    {
+      "name": "Checkout test",
+      "kind": "custom",
+      "refersTo": "test-reveal",
+      "description": "A native disclosure beside the source.",
+      "html": "<details class=\"ds-test\"><summary>What does the checkout test expect?</summary><code>assert.equal(fee(10_000), 500);</code><p>The test agrees with the function. It’s the comment that needs correcting.</p></details>",
+      "css": ".ds-test{background:#161616;border-top:1px solid #404040;padding:.55rem 1rem;color:#f5f5f5;font:.95rem/1.6 Manrope,system-ui,sans-serif}.ds-test summary{color:#b2cefa;font-size:.92rem;font-weight:650;padding:.4rem 0;cursor:pointer}.ds-test code{display:block;margin:.5rem 0;overflow-wrap:anywhere;font:.9rem ui-monospace,monospace}.ds-test p{color:#bcbcbc}.ds-test summary:focus-visible{outline:2px solid #85b5ff;outline-offset:3px}"
+    },
+    {
+      "name": "Project checkout",
+      "kind": "card",
+      "refersTo": "terminal",
+      "description": "Commands remain selectable and wrap on small screens.",
+      "html": "<div class=\"ds-terminal\"><span>Project checkout</span><pre>npm ci\nnpm run build -w @code-crawler/web\nnode apps/cli/main.mjs start</pre></div>",
+      "css": ".ds-terminal{border:1px solid #404040;border-radius:.65rem;background:#1c1c1c;color:#f5f5f5}.ds-terminal span{display:block;border-bottom:1px solid #404040;padding:.6rem 1.1rem;font:.85rem/1.6 Manrope,system-ui,sans-serif;color:#bcbcbc}.ds-terminal pre{margin:0;padding:1.3rem 1.1rem;font:.93rem/1.9 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}"
+    },
+    {
+      "name": "Setting inspector",
+      "kind": "input",
+      "refersTo": "setting-select",
+      "description": "Initial selected setting, with its three metrics and the source-support and matched clean-flag counts beneath them.",
+      "html": "<div class=\"ds-inspector\"><label for=\"ds-setting\">Inspect setting</label><select id=\"ds-setting\"><optgroup label=\"Terra 6.1\"><option>Terra 6.1 · low</option></optgroup></select><dl><div><dt>Median time</dt><dd>8.22 s</dd></div><div><dt>Bugs found</dt><dd>10 / 17</dd></div><div><dt>Reports</dt><dd>16</dd></div></dl><output for=\"ds-setting\" aria-label=\"Source support and clean controls\">3 of 10 detections met the strict evidence rule. 1 of 17 clean inspections raised a flag.</output></div>",
+      "css": ".ds-inspector{background:#242424;color:#bcbcbc;padding:1.25rem;font:400 .875rem/1.6 Manrope,system-ui,sans-serif}.ds-inspector label{font-weight:600}.ds-inspector select{display:block;margin-top:.35rem;width:100%;min-height:2.75rem;color-scheme:dark;background:#1c1c1c;color:#f5f5f5;border:1px solid #828282;border-radius:.3rem;padding:.4rem .55rem;font:650 1rem Manrope,system-ui,sans-serif}.ds-inspector select:focus-visible{outline:2px solid #85b5ff;outline-offset:3px}.ds-inspector dl{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1.25rem 0 0}.ds-inspector dt{font-size:.8125rem}.ds-inspector dd{margin:0;color:#f5f5f5;font:550 clamp(1.15rem,3vw,2rem)/1.3 ui-monospace,monospace;letter-spacing:-.03em}.ds-inspector output{display:block;margin-top:1.15rem;font-size:.875rem;line-height:1.55}@media(min-width:48rem){.ds-inspector dl{grid-template-columns:1fr;gap:1rem;margin-top:1.5rem}.ds-inspector dl>div{border-top:1px solid #404040;padding-top:.75rem}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The open finding",
+    "overview": "The public landing page gives the fee claim, its source lines and the independent checkout test a shared reading surface. The headline is centered; once the reader reaches the finding, text aligns to the left like the code beside it.\n\nPaseo is the reference for the continuous dark field, quiet navigation and light primary action. The identifying details belong to Code Crawler: its mark, saved finding, revision, benchmark and local commands.",
+    "keyCharacteristics": [
+      "One dark field from navigation through setup.",
+      "A light action above a quieter row of measured outcomes.",
+      "Evidence that opens in place."
+    ],
+    "rules": [
+      {
+        "name": "The series key rule",
+        "body": "In the benchmark, blue `#0072B2` means Astra, orange `#C75B12` means Terra and teal `#008466` means Sol. Keep each color paired with its model name; none is a verdict on a setting. Sol’s teal is a data color only, never a homepage UI color.",
+        "section": "colors"
+      },
+      {
+        "name": "The seam rule",
+        "body": "Separate the claim from the source with a one-pixel seam and a change of background. The seam turns horizontal when the panes stack. Neither pane needs a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep a fraction beside the words that explain what was counted.",
+      "Do show the source revision and link to the test that resolves the claim."
+    ],
+    "donts": [
+      "Don't use the chart's model colors to mean pass or fail.",
+      "Don't substitute a promotional illustration for the inspectable finding."
+    ]
+  }
+}

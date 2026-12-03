@@ -30,7 +30,7 @@ export function CopyFinding({ repo, issue }: { repo: string; issue: string }) {
   return <section className="stack" aria-label="Share finding">
     <button className="button secondary" onClick={copy} disabled={!markdown || outcome === "copying"}>Copy Markdown</button>
     <p className="field-hint" role="status">{outcome === "copied" ? "Markdown copied." : outcome === "manual" ?
-      "Clipboard unavailable. Copy the selected text below." : "Share this claim and its recorded evidence."}</p>
+      "Clipboard unavailable. Copy the selected text below." : "Includes the claim, revision and saved evidence."}</p>
     {outcome === "manual" && <label className="field">Finding Markdown
       <textarea ref={field} readOnly rows={8} value={markdown}/></label>}
     {error && <><p role="alert">Could not load finding Markdown: {error}</p>

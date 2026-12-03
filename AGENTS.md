@@ -64,6 +64,12 @@ shows the case format and `npm run eval` / `npm run compare` commands. The
 [benchmark replay notes](evals/benchmark/method.md) show how to pin live runs
 and export results without private transcripts.
 
+## Reuse before building
+
+Check existing components and dependencies first. Prefer a suitable maintained
+library or standard platform feature over reimplementing it; keep custom code
+for project-specific behavior the existing solution does not cover.
+
 ## Delivering to main
 
 Normally push verified work directly to `main` without a separate PR or approval.

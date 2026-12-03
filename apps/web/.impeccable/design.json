@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T17:53:32Z",
+  "title": "Design System: Code Crawler",
+  "extensions": {
+    "colorMeta": {
+      "primary": {"role":"primary","displayName":"Action Indigo","tonalRamp":["oklch(0.15 0.028 272)","oklch(0.26 0.071 272)","oklch(0.38 0.103 272)","oklch(0.49 0.123 272)","oklch(0.6 0.129 272)","oklch(0.72 0.097 272)","oklch(0.84 0.058 272)","oklch(0.95 0.016 272)"]},
+      "primary-dark": {"role":"primary","displayName":"Action Indigo · dark","tonalRamp":["oklch(0.15 0.023 278)","oklch(0.26 0.056 278)","oklch(0.38 0.082 278)","oklch(0.49 0.098 278)","oklch(0.6 0.103 278)","oklch(0.72 0.077 278)","oklch(0.84 0.046 278)","oklch(0.95 0.012 278)"]},
+      "primary-foreground": {"role":"primary","displayName":"On Indigo","tonalRamp":["oklch(.15 0 0)","oklch(.26 0 0)","oklch(.38 0 0)","oklch(.49 0 0)","oklch(.60 0 0)","oklch(.72 0 0)","oklch(.84 0 0)","oklch(.95 0 0)"]},
+      "primary-foreground-dark": {"role":"primary","displayName":"On Indigo · dark","tonalRamp":["oklch(0.15 0.001 271)","oklch(0.26 0.003 271)","oklch(0.38 0.005 271)","oklch(0.49 0.006 271)","oklch(0.6 0.006 271)","oklch(0.72 0.005 271)","oklch(0.84 0.003 271)","oklch(0.95 0.001 271)"]},
+      "ring": {"role":"primary","displayName":"Focus Indigo","tonalRamp":["oklch(0.15 0.031 273)","oklch(0.26 0.078 273)","oklch(0.38 0.113 273)","oklch(0.49 0.134 273)","oklch(0.6 0.141 273)","oklch(0.72 0.106 273)","oklch(0.84 0.064 273)","oklch(0.95 0.017 273)"]},
+      "ring-dark": {"role":"primary","displayName":"Focus Indigo · dark","tonalRamp":["oklch(0.15 0.024 277)","oklch(0.26 0.059 277)","oklch(0.38 0.086 277)","oklch(0.49 0.102 277)","oklch(0.6 0.108 277)","oklch(0.72 0.081 277)","oklch(0.84 0.048 277)","oklch(0.95 0.013 277)"]},
+      "secondary": {"role":"secondary","displayName":"Neutral Fill","tonalRamp":["oklch(0.15 0.001 286)","oklch(0.26 0.002 286)","oklch(0.38 0.003 286)","oklch(0.49 0.004 286)","oklch(0.6 0.004 286)","oklch(0.72 0.003 286)","oklch(0.84 0.002 286)","oklch(0.95 0.000 286)"]},
+      "secondary-dark": {"role":"secondary","displayName":"Neutral Fill · dark","tonalRamp":["oklch(0.15 0.002 277)","oklch(0.26 0.005 277)","oklch(0.38 0.007 277)","oklch(0.49 0.009 277)","oklch(0.6 0.009 277)","oklch(0.72 0.007 277)","oklch(0.84 0.004 277)","oklch(0.95 0.001 277)"]},
+      "secondary-foreground": {"role":"secondary","displayName":"Neutral Ink","tonalRamp":["oklch(0.15 0.003 275)","oklch(0.26 0.008 275)","oklch(0.38 0.011 275)","oklch(0.49 0.013 275)","oklch(0.6 0.014 275)","oklch(0.72 0.010 275)","oklch(0.84 0.006 275)","oklch(0.95 0.002 275)"]},
+      "secondary-foreground-dark": {"role":"secondary","displayName":"Neutral Ink · dark","tonalRamp":["oklch(0.15 0.002 279)","oklch(0.26 0.005 279)","oklch(0.38 0.007 279)","oklch(0.49 0.008 279)","oklch(0.6 0.008 279)","oklch(0.72 0.006 279)","oklch(0.84 0.004 279)","oklch(0.95 0.001 279)"]},
+      "diff-added": {"role":"tertiary","displayName":"Git Addition","tonalRamp":["oklch(0.15 0.004 155)","oklch(0.26 0.011 155)","oklch(0.38 0.016 155)","oklch(0.49 0.019 155)","oklch(0.6 0.020 155)","oklch(0.72 0.015 155)","oklch(0.84 0.009 155)","oklch(0.95 0.002 155)"]},
+      "diff-added-dark": {"role":"tertiary","displayName":"Git Addition · dark","tonalRamp":["oklch(0.15 0.008 159)","oklch(0.26 0.021 159)","oklch(0.38 0.031 159)","oklch(0.49 0.036 159)","oklch(0.6 0.038 159)","oklch(0.72 0.029 159)","oklch(0.84 0.017 159)","oklch(0.95 0.005 159)"]},
+      "destructive": {"role":"tertiary","displayName":"Error Red","tonalRamp":["oklch(.15 .03 18)","oklch(.26 .066 18)","oklch(.38 .105 18)","oklch(.49 .14 18)","oklch(.60 .145 18)","oklch(.72 .114 18)","oklch(.84 .065 18)","oklch(.95 .021 18)"]},
+      "destructive-dark": {"role":"tertiary","displayName":"Error Red · dark","tonalRamp":["oklch(.15 .03 18)","oklch(.26 .066 18)","oklch(.38 .105 18)","oklch(.49 .14 18)","oklch(.60 .145 18)","oklch(.72 .114 18)","oklch(.84 .065 18)","oklch(.95 .021 18)"]},
+      "background": {"role":"neutral","displayName":"Paper","tonalRamp":["oklch(.15 0 0)","oklch(.26 0 0)","oklch(.38 0 0)","oklch(.49 0 0)","oklch(.60 0 0)","oklch(.72 0 0)","oklch(.84 0 0)","oklch(.95 0 0)"]},
+      "background-dark": {"role":"neutral","displayName":"Graphite Ground","tonalRamp":["oklch(.15 .004 270)","oklch(.26 .007 270)","oklch(.38 .010 270)","oklch(.49 .012 270)","oklch(.60 .012 270)","oklch(.72 .010 270)","oklch(.84 .007 270)","oklch(.95 .003 270)"]},
+      "card": {"role":"neutral","displayName":"Evidence Paper","tonalRamp":["oklch(.15 0 0)","oklch(.26 0 0)","oklch(.38 0 0)","oklch(.49 0 0)","oklch(.60 0 0)","oklch(.72 0 0)","oklch(.84 0 0)","oklch(.95 0 0)"]},
+      "card-dark": {"role":"neutral","displayName":"Evidence Graphite","tonalRamp":["oklch(.15 .004 275)","oklch(.26 .007 275)","oklch(.38 .010 275)","oklch(.49 .012 275)","oklch(.60 .012 275)","oklch(.72 .010 275)","oklch(.84 .007 275)","oklch(.95 .003 275)"]},
+      "foreground": {"role":"neutral","displayName":"Graphite Ink","tonalRamp":["oklch(.15 .004 270)","oklch(.26 .007 270)","oklch(.38 .010 270)","oklch(.49 .012 270)","oklch(.60 .012 270)","oklch(.72 .010 270)","oklch(.84 .007 270)","oklch(.95 .003 270)"]},
+      "foreground-dark": {"role":"neutral","displayName":"Light Ink","tonalRamp":["oklch(.15 .004 285)","oklch(.26 .007 285)","oklch(.38 .010 285)","oklch(.49 .012 285)","oklch(.60 .012 285)","oklch(.72 .010 285)","oklch(.84 .007 285)","oklch(.95 .003 285)"]},
+      "muted-foreground": {"role":"neutral","displayName":"Metadata Ink","tonalRamp":["oklch(.15 .005 273)","oklch(.26 .009 273)","oklch(.38 .014 273)","oklch(.49 .017 273)","oklch(.60 .017 273)","oklch(.72 .014 273)","oklch(.84 .009 273)","oklch(.95 .004 273)"]},
+      "muted-foreground-dark": {"role":"neutral","displayName":"Metadata Ink · dark","tonalRamp":["oklch(.15 .005 280)","oklch(.26 .009 280)","oklch(.38 .014 280)","oklch(.49 .017 280)","oklch(.60 .017 280)","oklch(.72 .014 280)","oklch(.84 .009 280)","oklch(.95 .004 280)"]},
+      "border": {"role":"neutral","displayName":"Quiet Rule","tonalRamp":["oklch(.15 .004 280)","oklch(.26 .007 280)","oklch(.38 .010 280)","oklch(.49 .012 280)","oklch(.60 .012 280)","oklch(.72 .010 280)","oklch(.84 .007 280)","oklch(.95 .003 280)"]},
+      "border-dark": {"role":"neutral","displayName":"Quiet Rule · dark","tonalRamp":["oklch(.15 .004 275)","oklch(.26 .007 275)","oklch(.38 .010 275)","oklch(.49 .012 275)","oklch(.60 .012 275)","oklch(.72 .010 275)","oklch(.84 .007 275)","oklch(.95 .003 275)"]},
+      "input": {"role":"neutral","displayName":"Field Stroke","tonalRamp":["oklch(0.15 0.003 276)","oklch(0.26 0.008 276)","oklch(0.38 0.011 276)","oklch(0.49 0.013 276)","oklch(0.6 0.014 276)","oklch(0.72 0.010 276)","oklch(0.84 0.006 276)","oklch(0.95 0.002 276)"]},
+      "input-dark": {"role":"neutral","displayName":"Field Stroke · dark","tonalRamp":["oklch(.15 .005 275)","oklch(.26 .009 275)","oklch(.38 .014 275)","oklch(.49 .017 275)","oklch(.60 .017 275)","oklch(.72 .014 275)","oklch(.84 .009 275)","oklch(.95 .004 275)"]},
+      "muted": {"role":"neutral","displayName":"Group Strip","tonalRamp":["oklch(.15 .003 270)","oklch(.26 .005 270)","oklch(.38 .008 270)","oklch(.49 .009 270)","oklch(.60 .009 270)","oklch(.72 .008 270)","oklch(.84 .005 270)","oklch(.95 .003 270)"]},
+      "muted-dark": {"role":"neutral","displayName":"Group Strip · dark","tonalRamp":["oklch(.15 .004 275)","oklch(.26 .007 275)","oklch(.38 .010 275)","oklch(.49 .012 275)","oklch(.60 .012 275)","oklch(.72 .010 275)","oklch(.84 .007 275)","oklch(.95 .003 275)"]},
+      "accent": {"role":"neutral","displayName":"Ghost Hover","tonalRamp":["oklch(.15 .003 270)","oklch(.26 .005 270)","oklch(.38 .008 270)","oklch(.49 .009 270)","oklch(.60 .009 270)","oklch(.72 .008 270)","oklch(.84 .005 270)","oklch(.95 .003 270)"]},
+      "accent-dark": {"role":"neutral","displayName":"Ghost Hover · dark","tonalRamp":["oklch(.15 .004 270)","oklch(.26 .007 270)","oklch(.38 .010 270)","oklch(.49 .012 270)","oklch(.60 .012 270)","oklch(.72 .010 270)","oklch(.84 .007 270)","oklch(.95 .003 270)"]},
+      "sidebar": {"role":"neutral","displayName":"Cool Rail","tonalRamp":["oklch(.15 .003 285)","oklch(.26 .005 285)","oklch(.38 .008 285)","oklch(.49 .009 285)","oklch(.60 .009 285)","oklch(.72 .008 285)","oklch(.84 .005 285)","oklch(.95 .003 285)"]},
+      "sidebar-dark": {"role":"neutral","displayName":"Cool Rail · dark","tonalRamp":["oklch(.15 .003 270)","oklch(.26 .005 270)","oklch(.38 .008 270)","oklch(.49 .009 270)","oklch(.60 .009 270)","oklch(.72 .008 270)","oklch(.84 .005 270)","oklch(.95 .003 270)"]},
+      "sidebar-foreground": {"role":"neutral","displayName":"Rail Ink","tonalRamp":["oklch(.15 .004 270)","oklch(.26 .007 270)","oklch(.38 .010 270)","oklch(.49 .012 270)","oklch(.60 .012 270)","oklch(.72 .010 270)","oklch(.84 .007 270)","oklch(.95 .003 270)"]},
+      "sidebar-foreground-dark": {"role":"neutral","displayName":"Rail Ink · dark","tonalRamp":["oklch(.15 .004 280)","oklch(.26 .007 280)","oklch(.38 .010 280)","oklch(.49 .012 280)","oklch(.60 .012 280)","oklch(.72 .010 280)","oklch(.84 .007 280)","oklch(.95 .003 280)"]},
+      "sidebar-accent": {"role":"neutral","displayName":"Current Destination","tonalRamp":["oklch(.15 .004 275)","oklch(.26 .007 275)","oklch(.38 .010 275)","oklch(.49 .012 275)","oklch(.60 .012 275)","oklch(.72 .010 275)","oklch(.84 .007 275)","oklch(.95 .003 275)"]},
+      "sidebar-accent-dark": {"role":"neutral","displayName":"Current Destination · dark","tonalRamp":["oklch(.15 .004 275)","oklch(.26 .007 275)","oklch(.38 .010 275)","oklch(.49 .012 275)","oklch(.60 .012 275)","oklch(.72 .010 275)","oklch(.84 .007 275)","oklch(.95 .003 275)"]},
+      "sidebar-accent-foreground": {"role":"neutral","displayName":"Current Destination Ink","tonalRamp":["oklch(.15 .004 265)","oklch(.26 .007 265)","oklch(.38 .010 265)","oklch(.49 .012 265)","oklch(.60 .012 265)","oklch(.72 .010 265)","oklch(.84 .007 265)","oklch(.95 .003 265)"]},
+      "sidebar-accent-foreground-dark": {"role":"neutral","displayName":"Current Destination Ink · dark","tonalRamp":["oklch(.15 .003 270)","oklch(.26 .005 270)","oklch(.38 .008 270)","oklch(.49 .009 270)","oklch(.60 .009 270)","oklch(.72 .008 270)","oklch(.84 .005 270)","oklch(.95 .003 270)"]},
+      "sidebar-border": {"role":"neutral","displayName":"Rail Divider","tonalRamp":["oklch(.15 .004 270)","oklch(.26 .007 270)","oklch(.38 .010 270)","oklch(.49 .012 270)","oklch(.60 .012 270)","oklch(.72 .010 270)","oklch(.84 .007 270)","oklch(.95 .003 270)"]},
+      "sidebar-border-dark": {"role":"neutral","displayName":"Rail Divider · dark","tonalRamp":["oklch(.15 .004 280)","oklch(.26 .007 280)","oklch(.38 .010 280)","oklch(.49 .012 280)","oklch(.60 .012 280)","oklch(.72 .010 280)","oklch(.84 .007 280)","oklch(.95 .003 280)"]}
+    },
+    "typographyMeta": {
+      "title": {"displayName":"Findings Heading","purpose":"Names the worklist above its filters."},
+      "reader-title": {"displayName":"Reader Claim","purpose":"Sets the complete claim at the top of its evidence."},
+      "body": {"displayName":"Workspace Body","purpose":"Interface prose and finding detail."},
+      "row-title": {"displayName":"Worklist Claim","purpose":"The primary action in each finding row."},
+      "row-source": {"displayName":"Recorded Location","purpose":"Path and optional symbol beneath the claim."},
+      "label": {"displayName":"Field Label","purpose":"Names form controls independently of their values."},
+      "input": {"displayName":"Field Text","purpose":"Text and numeric values in full-size inputs."},
+      "code": {"displayName":"Code Pane","purpose":"Selectable source, diffs and gutters."}
+    },
+    "shadows": [
+      {"name":"sheet","value":"0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)","purpose":"Ambient separation for mobile navigation."}
+    ],
+    "motion": [
+      {"name":"sidebar-duration","value":"200ms","purpose":"Desktop rail width and position, and group label margin and opacity."},
+      {"name":"sidebar-easing","value":"linear","purpose":"Desktop rail transitions; sidebar and sheet motion are disabled under reduced motion."}
+    ],
+    "breakpoints": [
+      {"name":"stack-finding-properties-max","value":"900px"},
+      {"name":"sidebar-sheet-below","value":"768px"},
+      {"name":"wrap-evidence-below","value":"40rem"},
+      {"name":"compact-worklist-max","value":"600px"}
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Commits a local form action.",
+      "html": "<button class=\"ds-primary\">Save tag</button>",
+      "css": ".ds-primary { min-height: var(--spacing-control-height, 2.5rem); padding: 0 var(--spacing-control-inset, .75rem); border: 1px solid var(--color-primary, light-dark(#4555a5, #adb7ff)); border-radius: var(--radius-control, .375rem); background: var(--color-primary, light-dark(#4555a5, #adb7ff)); color: var(--color-primary-foreground, light-dark(#fff, #191a1d)); font: 500 .91rem/1.52 var(--font-sans, system-ui, sans-serif); cursor: pointer; } .ds-primary:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } .ds-primary:disabled { opacity: .6; cursor: default; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "An outlined action beside evidence.",
+      "html": "<button class=\"ds-secondary\">Copy Markdown</button>",
+      "css": ".ds-secondary { min-height: var(--spacing-control-height, 2.5rem); padding: 0 var(--spacing-control-inset, .75rem); border: 1px solid var(--color-input, light-dark(#858790, #777a86)); border-radius: var(--radius-control, .375rem); background: var(--color-card, light-dark(#fff, #1d1e22)); color: var(--color-foreground, light-dark(#25272c, #ececf1)); font: 500 .91rem/1.52 var(--font-sans, system-ui, sans-serif); cursor: pointer; } .ds-secondary:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } .ds-secondary:disabled { opacity: .6; cursor: default; }"
+    },
+    {
+      "name": "Navigation Toggle",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ghost icon button at the start of the breadcrumb.",
+      "html": "<button class=\"ds-toggle\" aria-label=\"Toggle navigation\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/></svg></button>",
+      "css": ".ds-toggle { display: inline-grid; place-items: center; padding: 0; width: 1.75rem; height: 1.75rem; border: 0; border-radius: var(--radius-md, .375rem); background: transparent; color: var(--color-foreground, light-dark(#25272c, #ececf1)); transition: all 150ms cubic-bezier(.4, 0, .2, 1); } .ds-toggle svg { width: 1rem; height: 1rem; stroke-width: 1.65; } .ds-toggle:hover { background: var(--color-accent, light-dark(#ecedf0, #2e3037)); } .ds-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring, light-dark(#5263bd, #a8b4ff)); } @media (prefers-color-scheme: dark) { .ds-toggle:hover { background: color-mix(in oklab, var(--color-accent, #2e3037) 50%, transparent); } } @media (prefers-reduced-motion: reduce) { .ds-toggle { transition: none; } }"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "refersTo": "text-action",
+      "description": "An underlined inline action for opening or moving through evidence.",
+      "html": "<button class=\"ds-text\">Jump to evidence</button>",
+      "css": ".ds-text { padding: 0; border: 0; background: transparent; color: var(--color-primary, light-dark(#4555a5, #adb7ff)); font: 500 .91rem/1.52 var(--font-sans, system-ui, sans-serif); text-align: left; text-decoration: underline 1px; text-underline-offset: 2px; cursor: pointer; } .ds-text:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } .ds-text:disabled { color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); text-decoration: none; cursor: default; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled, full-height input with a stronger neutral border.",
+      "html": "<label class=\"ds-label\">Tag name<input class=\"ds-input\" type=\"text\"></label>",
+      "css": ".ds-label { display: grid; gap: var(--spacing-tight, .25rem); color: var(--color-foreground, light-dark(#25272c, #ececf1)); font: 500 .875rem/1.428571 var(--font-sans, system-ui, sans-serif); } .ds-input { min-width: 0; height: var(--spacing-control-height, 2.5rem); padding: 0 var(--spacing-control-inset, .75rem); border: 1px solid var(--color-input, light-dark(#858790, #777a86)); border-radius: var(--radius-control, .375rem); background: var(--color-card, light-dark(#fff, #1d1e22)); color: inherit; caret-color: var(--color-primary, light-dark(#4555a5, #adb7ff)); font: 400 1rem/1.5 var(--font-sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-input::placeholder { color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); } .ds-input:focus-visible { border-color: var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } .ds-input[aria-invalid=true] { border-color: var(--color-destructive, light-dark(#a22d36, #ffa5af)); } .ds-input:disabled { opacity: .5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Sidebar Destination",
+      "kind": "nav",
+      "refersTo": "sidebar-item",
+      "description": "The expanded rail's neutral default and current states.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Repository\"><button class=\"ds-destination\" aria-current=\"page\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\"><path d=\"M4 7h16M7 12h10M10 17h4\"/></svg>Findings</button><button class=\"ds-destination\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4\"/></svg>Scan changes</button></nav>",
+      "css": ".ds-nav { display: grid; gap: 2px; padding: .5rem .65rem .8rem; background: var(--color-sidebar, light-dark(#f6f6f8, #141518)); } .ds-destination { display: flex; align-items: center; gap: .5rem; min-width: 0; height: 2rem; padding: .5rem; border: 0; border-radius: var(--radius-md, .375rem); background: transparent; color: var(--color-sidebar-foreground, light-dark(#383b43, #dadbe3)); font: 400 .855rem/1.428571 var(--font-sans, system-ui, sans-serif); text-align: left; cursor: pointer; } .ds-destination svg { width: 1rem; height: 1rem; flex: none; stroke-width: 1.65; } .ds-destination:is(:hover, :active, [aria-current=page]) { background: var(--color-sidebar-accent, light-dark(#e7e8ed, #2c2e35)); color: var(--color-sidebar-accent-foreground, light-dark(#21242a, #f2f3f6)); } .ds-destination[aria-current=page] svg { color: var(--color-primary, light-dark(#4555a5, #adb7ff)); } .ds-destination[aria-current=page] { font-weight: 600; } .ds-destination:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-sidebar-ring, var(--color-ring, light-dark(#5263bd, #a8b4ff))); }"
+    },
+    {
+      "name": "Status Filter",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Compact native select with a visible status label.",
+      "html": "<label class=\"ds-filter\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span>Status</span><select class=\"ds-filter-select\" aria-label=\"Status\"><option>Open</option><option>Needs recheck</option><option>Corrected</option><option>Open and needs recheck</option><option>All statuses</option></select></label>",
+      "css": ".ds-filter { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.95rem; min-width: 0; max-width: 100%; padding: 0 .5rem; border: 1px solid var(--color-border, light-dark(#dedfe4, #383a42)); border-radius: .38rem; color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); font: 500 .76rem/1.428571 var(--font-sans, system-ui, sans-serif); } .ds-filter svg { width: .84rem; height: .84rem; flex: none; color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); stroke-width: 1.65; } .ds-filter-select { appearance: auto; field-sizing: content; min-height: 1.9rem; max-width: 25ch; padding: 0 .13rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: .79rem; cursor: pointer; } .ds-filter-select:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } @media (max-width: 600px) { .ds-filter { min-height: 2.15rem; } .ds-filter-select { max-width: 44vw; } }"
+    },
+    {
+      "name": "Finding Tag",
+      "kind": "chip",
+      "refersTo": "finding-tag",
+      "description": "Wrapping, outlined metadata label whose dot inherits the label color.",
+      "html": "<span class=\"ds-tag\"><span aria-hidden=\"true\"></span>broken contract</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; padding: .08rem .5rem; border: 1px solid var(--color-border, light-dark(#dedfe4, #383a42)); border-radius: 1rem; color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); font: 400 .74rem/1.52 var(--font-sans, system-ui, sans-serif); overflow-wrap: anywhere; } .ds-tag > span { width: .4rem; height: .4rem; flex: none; border-radius: 50%; background: currentColor; }"
+    },
+    {
+      "name": "Committed Source Panel",
+      "kind": "card",
+      "refersTo": "source-panel",
+      "description": "A bordered code reader with path, revision, line numbers and a cited row.",
+      "html": "<section class=\"ds-source\" aria-label=\"Committed evidence\" tabindex=\"-1\"><header class=\"ds-source-header\"><strong><code>src/price.ts</code> · L3</strong><span>Recorded commit <code>20c3c4d0144ed4715e753f7bf4cc937ed6b94a20</code></span></header><div class=\"ds-code\" role=\"region\" aria-label=\"Source of src/price.ts\" tabindex=\"0\"><div class=\"ds-line\"><span class=\"ds-gutter\" aria-label=\"Line 2\">2</span><code>export function price() {</code></div><div class=\"ds-line\" data-cited><span class=\"ds-gutter\" aria-label=\"Cited line 3\">3</span><code>  return subtotal;</code></div><div class=\"ds-line\"><span class=\"ds-gutter\" aria-label=\"Line 4\">4</span><code>}</code></div></div></section>",
+      "css": ".ds-source, .ds-code { display: grid; min-width: 0; border: 1px solid var(--color-border, light-dark(#dedfe4, #383a42)); background: var(--color-card, light-dark(#fff, #1d1e22)); color: var(--color-foreground, light-dark(#25272c, #ececf1)); } .ds-source { gap: .5rem; padding: var(--spacing-panel-inset, 1.25rem); border-radius: var(--radius-panel, .375rem); font: 400 .91rem/1.52 var(--font-sans, system-ui, sans-serif); } .ds-source-header { display: grid; gap: .5rem; overflow-wrap: anywhere; } .ds-source-header > span, .ds-gutter { color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); } .ds-code { max-height: 24rem; overflow: auto; padding-block: .5rem; border-radius: var(--radius-control, .375rem); } .ds-code, .ds-code code { font: .875rem/1.428571 var(--font-mono, ui-monospace, monospace); } .ds-line { display: grid; grid-template-columns: minmax(5ch, auto) 1fr; min-width: 100%; width: max-content; align-items: baseline; } .ds-gutter { padding-inline: .25rem; text-align: right; font-variant-numeric: tabular-nums; user-select: none; } .ds-line > code { white-space: pre; padding-inline: .5rem; tab-size: 4; } .ds-line[data-cited] { background: var(--color-muted, light-dark(#f4f5f7, #222328)); } .ds-line[data-cited] .ds-gutter { background: var(--color-primary, light-dark(#4555a5, #adb7ff)); color: var(--color-primary-foreground, light-dark(#fff, #191a1d)); font-weight: 700; } .ds-source:focus-visible, .ds-code:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } @media (width < 40rem) { .ds-source { padding: .75rem; } .ds-line { width: 100%; grid-template-columns: 4ch minmax(0, 1fr); } .ds-line > code { white-space: pre-wrap; overflow-wrap: anywhere; } }"
+    },
+    {
+      "name": "Finding Row",
+      "kind": "custom",
+      "refersTo": "finding-row",
+      "description": "A full claim with location, status and a wrapping tag, separated by a rule.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-index\"><svg aria-label=\"Open\" role=\"img\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><code>8a91e2c</code></div><div class=\"ds-claim\"><button class=\"ds-claim-title\">The returned total omits the discount.</button><button class=\"ds-location\" aria-label=\"Open source evidence for src/price.ts · total\">src/price.ts · total</button></div><span class=\"ds-row-tag\"><span aria-hidden=\"true\"></span>broken contract</span><svg class=\"ds-chevron\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></div>",
+      "css": ".ds-row { position: relative; display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) fit-content(30%) 1rem; align-items: center; gap: .8rem; padding: .63rem 1.45rem; border-bottom: 1px solid var(--color-border, light-dark(#dedfe4, #383a42)); background: var(--color-background, light-dark(#fff, #191a1d)); color: var(--color-foreground, light-dark(#25272c, #ececf1)); font: 400 .91rem/1.52 var(--font-sans, system-ui, sans-serif); } .ds-row:is(:hover, :focus-within) { background: var(--color-muted, light-dark(#f4f5f7, #222328)); } .ds-index { display: flex; align-items: center; gap: .55rem; } .ds-index code, .ds-chevron, .ds-location, .ds-row-tag { color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); } .ds-index code { font: .73rem var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; } .ds-index svg { width: .9rem; height: .9rem; flex: none; stroke-width: 1.9; color: var(--color-muted-foreground, light-dark(#60636d, #b0b1bc)); } .ds-claim { display: grid; justify-items: start; gap: .13rem; } .ds-claim button { padding: 0; border: 0; background: transparent; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .ds-claim-title { color: inherit; font: 550 .89rem/1.36 var(--font-sans, system-ui, sans-serif); } .ds-claim-title::after { content: ''; position: absolute; inset: 0; } .ds-claim-title:hover { color: var(--color-primary, light-dark(#4555a5, #adb7ff)); text-decoration: underline; text-underline-offset: 2px; } .ds-location { position: relative; z-index: 1; font: .735rem/1.45 var(--font-mono, ui-monospace, monospace); } .ds-location:hover { color: var(--color-primary, light-dark(#4555a5, #adb7ff)); text-decoration: underline; } .ds-claim button:focus-visible { outline: 2px solid var(--color-ring, light-dark(#5263bd, #a8b4ff)); outline-offset: 2px; } .ds-row-tag { display: inline-flex; align-items: center; justify-self: end; gap: .35rem; min-width: 0; padding: .08rem .5rem; border: 1px solid var(--color-border, light-dark(#dedfe4, #383a42)); border-radius: 1rem; font-size: .74rem; overflow-wrap: anywhere; } .ds-row-tag > span { width: .4rem; height: .4rem; flex: none; border-radius: 50%; background: currentColor; } .ds-chevron { width: .85rem; height: .85rem; stroke-width: 2; } @media (max-width: 900px) { .ds-row { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .7rem; } .ds-claim { grid-area: 1 / 1 / 2 / -1; } .ds-index { grid-area: 2 / 2; justify-self: end; } .ds-row-tag { grid-area: 2 / 1; justify-self: start; } .ds-chevron { display: none; } } @media (max-width: 600px) { .ds-row { padding: .8rem 1rem; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Repository Worklist",
+    "overview": "Code Crawler takes its scan-and-open rhythm from Linear’s working issue list. Claims sit on white in light mode and graphite in dark mode. Indigo marks an action, keyboard focus or the item being inspected; it stays off the logo, tag dots and resting rows.",
+    "keyCharacteristics": [
+      "A neutral navigation rail and one continuous reading surface.",
+      "Compact, ruled rows with complete, wrapping claims.",
+      "Indigo for actions, focus and selection; monospace for recorded identifiers."
+    ],
+    "rules": [
+      {"name":"The Quiet Selection Rule","body":"Keep list and sidebar fills neutral. Put indigo on the selected icon, gutter or outline, and use the focus ring for keyboard navigation.","section":"colors"},
+      {"name":"The Recorded Detail Rule","body":"Set paths, symbols, revisions and code in monospace. Keep claims in sans and use tabular figures for counts and gutters.","section":"typography"},
+      {"name":"The Flat Workspace Rule","body":"Separate the sidebar, worklist and reader sections with tone and one-pixel rules. Give the mobile navigation sheet ambient depth and a 50% black scrim; keep rows and evidence panels flat.","section":"elevation"}
+    ],
+    "dos": [
+      "Do let claims, source locations, and tags wrap.",
+      "Do pair state colors with a label, marker shape, or diff sign.",
+      "Do use the recorded path and revision to identify evidence."
+    ],
+    "donts": [
+      "Don't turn the worklist into a card grid.",
+      "Don't use green or teal as a dashboard brand color, or tint the workspace blue to signal selection."
+    ]
+  }
+}

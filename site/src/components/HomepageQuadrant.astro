@@ -1,0 +1,131 @@
+---
+import { models } from '../../scripts/snapshot-view.mjs';
+import { plotSettings } from '../data/plot-settings.mjs';
+import { base } from '../../location.mjs';
+
+const data = plotSettings(Astro.props.rows, Astro.props.bugs);
+const { settings, bugs } = data;
+const first = settings.reduce((a, b) => a.x <= b.x ? a : b);
+const measuredModels = models.filter(m => settings.some(d => d.model === m.id));
+---
+<figure id="quadrant-plot" aria-label="Speed and bug detection by model and effort">
+  <benchmark-plot data-plot={JSON.stringify(data)}>
+    <div class="field">
+      <ul class="model-key" aria-label="Model colors">{measuredModels.map(m =>
+        <li><i style={`background:${m.color}`} aria-hidden="true"></i>{m.name}</li>)}</ul>
+      <p class="y-title">Seeded bugs detected <span>/ {bugs}</span></p>
+      <div class="plot-frame">
+        <picture>
+          <source media="(max-width: 40rem)" srcset={`${base}benchmark/compact.png`} />
+          <img src={`${base}benchmark/wide.png`} alt="Inspection time against bugs detected. Each bubble is one model and effort; full results follow in the exact table." />
+        </picture>
+        <canvas role="img" aria-label="Median inspection seconds and seeded bugs detected. Choose a setting to inspect its bubble."></canvas>
+      </div>
+    </div>
+    <div class="inspector">
+      <label for="plot-setting">Inspect setting</label>
+      <select id="plot-setting" disabled>{measuredModels.map(m =>
+        <optgroup label={m.name}>{settings.filter(d => d.model === m.id).map(d =>
+          <option value={d.name} selected={d === first}>{d.name}</option>)}</optgroup>)}</select>
+      <dl aria-live="polite" aria-atomic="true">
+        <div><dt>Median time</dt><dd>{Number(first.x.toFixed(2))} s</dd></div>
+        <div><dt>Bugs found</dt><dd>{first.y} / {bugs}</dd></div>
+        <div><dt>Reports</dt><dd>{first.reports}</dd></div>
+      </dl>
+      <output aria-label="Source support and clean controls" for="plot-setting">{first.evidence}</output>
+    </div>
+  </benchmark-plot>
+</figure>
+<script>
+  import { drawBenchmark } from './benchmark-canvas.mjs';
+
+  class BenchmarkPlot extends HTMLElement {
+    chart;
+    connectedCallback() {
+      if (this.chart) return;
+      const data = JSON.parse(this.dataset.plot!);
+      const select = this.querySelector('select')!;
+       const cells = this.querySelectorAll('dd');
+       const evidence = this.querySelector('output')!;
+      let selected = -1;
+      const inspect = (index: number) => {
+        if (index < 0 || index === selected) return;
+        selected = index;
+        const setting = data.settings[index];
+        select.value = setting.name;
+        cells[0].textContent = `${Number(setting.x.toFixed(2))} s`;
+        cells[1].textContent = `${setting.y} / ${data.bugs}`;
+         cells[2].textContent = String(setting.reports);
+         evidence.value = setting.evidence;
+        this.chart.setActiveElements([{datasetIndex: 0, index}]);
+        this.chart.draw();
+      };
+      const canvas = this.querySelector('canvas')!;
+      this.chart = drawBenchmark(canvas, data, true);
+      const dismiss = () => {
+        if (!this.chart.tooltip.getActiveElements().length) return;
+        this.chart.tooltip.setActiveElements([], {x: 0, y: 0});
+        this.chart.draw();
+      };
+      const inspectPoint = (event: MouseEvent) => {
+        const [hit] = this.chart.getElementsAtEventForMode(event, 'nearest', {intersect: true}, false);
+        if (!hit) return dismiss();
+        inspect(hit.index);
+        this.chart.tooltip.setActiveElements([hit], hit.element.getCenterPoint());
+        this.chart.draw();
+      };
+      canvas.onpointermove = event => { if (event.pointerType === 'mouse') inspectPoint(event); };
+      canvas.onpointerleave = event => { if (event.pointerType === 'mouse') dismiss(); };
+      canvas.onclick = inspectPoint;
+      select.onfocus = dismiss;
+      select.oninput = () => inspect(data.settings.findIndex(d => d.name === select.value));
+      select.disabled = false;
+      inspect(data.settings.findIndex(d => d.name === select.value));
+      this.dataset.ready = '';
+    }
+    disconnectedCallback() {
+      this.chart?.destroy();
+      this.chart = undefined;
+      delete this.dataset.ready;
+    }
+  }
+  customElements.define('benchmark-plot', BenchmarkPlot);
+</script>
+<style>
+  figure, .field { min-width: 0; }
+  benchmark-plot { display: grid; background: var(--surface); border-radius: .75rem; overflow: hidden; }
+  .field { padding: clamp(.85rem, 2.5vw, 2rem); }
+  .model-key { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: var(--panel); }
+  .model-key li { display: flex; align-items: center; gap: .4rem; font-size: .875rem; font-weight: 650; }
+  .model-key i { width: .68rem; height: .68rem; border-radius: 50%; }
+  .y-title { font-size: .875rem; font-weight: 650; }
+  .y-title span { font-weight: 400; color: var(--muted); }
+  .plot-frame { position: relative; height: clamp(18rem, 32vw, 24rem); }
+  .plot-frame canvas { position: absolute; inset: 0; visibility: hidden; }
+  picture, picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  [data-ready] canvas { visibility: visible; }
+  [data-ready] picture { display: none; }
+  .inspector { min-width: 0; padding: var(--panel); background: var(--stage); color: var(--stage-ink); }
+  .inspector label { display: block; margin-bottom: .35rem; font-weight: 600; font-size: .875rem; color: var(--stage-muted); }
+  select { width: 100%; min-height: 2.75rem; background: var(--surface); color: var(--ink); border: 1px solid var(--control-edge); border-radius: .3rem; padding: .4rem .55rem; font: 650 1rem var(--sans); }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--row); margin-top: var(--panel); }
+  dt { color: var(--stage-muted); font-size: .8125rem; }
+  output { display: block; margin-top: 1.15rem; color: var(--stage-muted); font-size: .875rem; line-height: 1.55; }
+  dl > div { display: flex; flex-direction: column; justify-content: space-between; }
+  dd { font: 550 clamp(1.15rem, 3vw, 2rem)/1.3 var(--mono); letter-spacing: -.03em; }
+  @media (min-width: 48rem) {
+    benchmark-plot { grid-template-columns: minmax(0, 1fr) minmax(14rem, 24%); }
+    .inspector { padding: clamp(1.25rem, 2vw, 1.75rem); }
+    dl { grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; }
+    dl > div { padding-top: .75rem; border-top: 1px solid var(--hairline); }
+  }
+  @media (max-width: 26rem) {
+    .model-key { column-gap: .85rem; }
+    .model-key li { font-size: .8125rem; }
+    .inspector { padding: 1rem; }
+  }
+  @media (scripting: none) {
+    benchmark-plot { grid-template-columns: minmax(0, 1fr); }
+    .inspector { display: none; }
+  }
+</style>

@@ -92,7 +92,7 @@ export default function Usage({ repo, generation }: { repo: string; generation: 
     invalid ? Promise.resolve(undefined) : result(getUsage({ repo, from: from || undefined, to: to || undefined }, { signal })));
   const total = data ? data.pi.attempts + data.worker.attempts : 0;
   return <section className="section-stack"><header className="stack"><h1>Usage</h1>
-    <p className="muted">Saved checks and model usage for the selected repository.</p></header>
+    <p className="muted">Review recorded attempts, elapsed time and model usage for this repository.</p></header>
     <div className="wrap controls"><label className="field">Time range
       <select value={range} onChange={e => setRange(e.target.value)}>
         <option value="all">All time</option><option value="1">Today (UTC)</option><option value="7">Last 7 days</option>

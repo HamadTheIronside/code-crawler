@@ -11,8 +11,12 @@
   "devDependencies": {
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/starlight": "0.43.2",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@napi-rs/canvas": "1.2.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
+    "chart.js": "4.6.2",
+    "chartjs-plugin-annotation": "3.1.0",
     "tailwindcss": "4.3.5"
   }
 }

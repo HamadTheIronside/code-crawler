@@ -41,3 +41,9 @@ The manual [Publish project site](../.github/workflows/pages.yml) workflow
 uses **Settings → Pages → Source: GitHub Actions**. It builds with the base
 URL reported by Pages and deploys only `site/dist`. Rebuild after changes to
 the public assets or guides, and dispatch the workflow to publish an update.
+
+The homepage links the original `src/assets/finding.webp` fixture screenshot;
+its adjacent `.webp.json` source record is emitted alongside the hashed image.
+The compact and wide PNG fallbacks embed the source benchmark paths as PNG
+text. The bundled chart libraries and Manrope font have notices in
+[`public/licenses/`](public/licenses/).
