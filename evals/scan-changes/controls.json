@@ -1,0 +1,223 @@
+{
+  "beforeProduct": "e8305f6fa5bdec38ab6071926298c632dbd96be4",
+  "evalRef": "a65894919a9e17f7d31ed9dcd3067d7c801256bc",
+  "afterProduct": "1d3b9b189b8900f867f2b1b9c2667b651fce3b3b",
+  "before": [
+    {
+      "stage": "first",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 1
+    },
+    {
+      "stage": "partial",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "needs recheck",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 2
+    },
+    {
+      "stage": "complete",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "unchanged",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "restart",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "rewind",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "needs recheck",
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "changed-version",
+      "http": 404,
+      "coverage": null,
+      "items": null,
+      "score": "absent",
+      "issues": [
+        "needs recheck",
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 4
+    }
+  ],
+  "after": [
+    {
+      "stage": "first",
+      "http": 200,
+      "coverage": "first",
+      "items": [],
+      "score": "pass",
+      "issues": [
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 1
+    },
+    {
+      "stage": "partial",
+      "http": 200,
+      "coverage": "partial",
+      "items": [],
+      "score": "pass",
+      "issues": [
+        "needs recheck",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 2
+    },
+    {
+      "stage": "complete",
+      "http": 200,
+      "coverage": "compared",
+      "items": [
+        "corrected",
+        "new",
+        "still-open",
+        "unconfirmed"
+      ],
+      "score": "pass",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "unchanged",
+      "http": 200,
+      "coverage": "compared",
+      "items": [
+        "corrected",
+        "new",
+        "still-open",
+        "unconfirmed"
+      ],
+      "score": "pass",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "restart",
+      "http": 200,
+      "coverage": "compared",
+      "items": [
+        "corrected",
+        "new",
+        "still-open",
+        "unconfirmed"
+      ],
+      "score": "pass",
+      "issues": [
+        "corrected",
+        "needs recheck",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "rewind",
+      "http": 200,
+      "coverage": "compared",
+      "items": [
+        "seen-again",
+        "seen-again",
+        "still-open",
+        "unconfirmed"
+      ],
+      "score": "pass",
+      "issues": [
+        "needs recheck",
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 3
+    },
+    {
+      "stage": "changed-version",
+      "http": 200,
+      "coverage": "partial",
+      "items": [],
+      "score": "pass",
+      "issues": [
+        "needs recheck",
+        "open",
+        "open",
+        "open"
+      ],
+      "entries": 4
+    }
+  ]
+}
