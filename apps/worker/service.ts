@@ -11,6 +11,7 @@ import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 import { editTag, listIssues } from "../../packages/core/issues.ts";
 import { scanChanges } from "../../packages/core/scan-changes.ts";
+import { findingMarkdown } from "../../packages/core/finding-markdown.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { serveWeb } from "./web.ts";
@@ -101,6 +102,16 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         const report = scanChanges(db, repo);
         if (!report) throw new RequestError(404, "Unknown repository");
         return send(200, report);
+      }
+      if (req.method === "GET" && url.pathname === "/v1/finding-markdown") {
+        const repo = url.searchParams.get("repo"), id = url.searchParams.get("issue");
+        if (!repo || !id) throw new RequestError(400, "Expected repo and issue");
+        const [issue] = listIssues(db, repo, null, null, id);
+        if (!issue) throw new RequestError(404, "Unknown repository finding");
+        const watch = db.prepare("SELECT source FROM watches WHERE repo=?").get(repo)!;
+        const text = findingMarkdown(issue, String(watch.source));
+        res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+        res.end(text); return;
       }
       if (req.method === "GET" && url.pathname === "/v1/issues") {
         const repo = url.searchParams.get("repo");

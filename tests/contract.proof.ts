@@ -61,6 +61,11 @@ test("packed CLI and generated Firefox client share filtering, validation and pe
     assert.equal(JSON.parse(await cli("get-source-diff", "--revision", fixture.revision, "--path", "pricing.ts")).status, "no-parent");
     const [tracked] = JSON.parse(await cli("list-issues", "--tag", "needs review"));
     assert.equal(tracked.finding.key, "id-0");
+    const markdown = await cli("get-finding-markdown", "--issue", tracked.id);
+    assert.match(markdown, /^## Finding\n/);
+    assert.ok(markdown.includes(fixture.revision) && markdown.includes("Client proof"));
+    assert.equal(markdown, await (await fetch(worker.url + "/v1/finding-markdown?" +
+      new URLSearchParams({ repo, issue: tracked.id }))).text());
     const { cursor } = JSON.parse(await cli("get-changes"));
     const change = cli("get-changes", "--since", cursor);
     await cli("edit-tag", "--repo", repo, "--issue", tracked.id, "--action", "add", "--tag", "triaged");

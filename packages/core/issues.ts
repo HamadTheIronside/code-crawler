@@ -31,19 +31,20 @@ export function recordIssues(db: DatabaseSync, run: CheckRun, findings: Finding[
   }
 }
 
-export function listIssues(db: DatabaseSync, repo: string, tag: string | null, search: string | null): Issue[] {
+export function listIssues(db: DatabaseSync, repo: string, tag: string | null, search: string | null, id?: string): Issue[] {
   const rows = db.prepare(`SELECT i.id,i.repo,i.checkId AS 'check',i.lastRun,i.lastSeen,
     CASE WHEN i.checked=w.head AND (i.checkId='package-releases' OR a.checkId IS NOT NULL) THEN i.status ELSE 'needs recheck' END AS status,
     i.correctedAt,i.resolutionEvidence,f.record FROM issues i JOIN watches w ON i.repo=w.repo
     LEFT JOIN active_checks a ON a.repo=i.repo AND a.checkId=i.checkId
-    JOIN findings f ON i.lastRun=f.run AND i.key=f.key WHERE i.repo=? ORDER BY i.rowid`).all(repo);
+    JOIN findings f ON i.lastRun=f.run AND i.key=f.key WHERE i.repo=? ${id === undefined ? "" : "AND i.id=?"}
+    ORDER BY i.rowid`).all(repo, ...(id === undefined ? [] : [id]));
   const edits = db.prepare("SELECT tag,present FROM tag_edits WHERE issue=? ORDER BY rowid");
   return rows.flatMap(r => {
     const finding: Finding = JSON.parse(String(r.record));
     const tags = new Set(finding.tags);
     for (const e of edits.all(r.id)) { if (e.present) tags.add(String(e.tag)); else tags.delete(String(e.tag)); }
     if (tag !== null && !tags.has(tag)) return [];
-    if (search && ![finding.summary, finding.claim.subject.path, finding.claim.subject.symbol, ...tags].join(" ")
+    if (search && ![finding.summary, finding.claim?.subject?.path, finding.claim?.subject?.symbol, ...tags].join(" ")
       .toLowerCase().includes(search.toLowerCase())) return [];
     return [{ id: String(r.id), repo, check: String(r.check), lastRun: String(r.lastRun), lastSeen: String(r.lastSeen),
       status: r.status as Issue["status"], correctedAt: r.correctedAt as string | null,

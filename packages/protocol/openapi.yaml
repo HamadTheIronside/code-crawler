@@ -327,6 +327,20 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Issue' } }
         default: { $ref: '#/components/responses/Error' }
+  /v1/finding-markdown:
+    get:
+      operationId: getFindingMarkdown
+      summary: Export one saved repository finding as Markdown
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+        - { name: issue, in: query, required: true, description: Persistent ID from list-issues, schema: { type: string } }
+      responses:
+        '200':
+          description: Markdown handoff with the recorded claim and commit-scoped evidence
+          content:
+            text/markdown:
+              schema: { type: string }
+        default: { $ref: '#/components/responses/Error' }
   /v1/tags:
     post:
       operationId: editTag
