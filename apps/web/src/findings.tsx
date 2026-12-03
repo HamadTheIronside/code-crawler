@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { editTag, type FindingClaim, type Issue } from "../../../packages/protocol/client.ts";
 import { FindingRow } from "./components.tsx";
+import { CopyFinding } from "./copy-finding.tsx";
 import { Evidence } from "./evidence.tsx";
 import { result } from "./data.ts";
 import { Input } from "./ui/input.tsx";
@@ -51,6 +52,8 @@ function ReleaseDetails({ claim }: { claim: FindingClaim }) {
 function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => void; jump: number }) {
   const { finding, repo } = issue, test = finding.testEvidence;
   return <div className="detail panel-inset section-stack">
+    <CopyFinding key={JSON.stringify([issue.id, issue.lastRun, issue.status, issue.correctedAt, issue.resolutionEvidence])}
+      repo={repo} issue={issue.id}/>
     <section className="stack"><h4>Evidence</h4><p className="field-hint">{issue.check} · last observed at <code>{issue.lastSeen}</code></p>
       <Evidence key={jump} repo={repo} citations={finding.evidence}
         initial={jump ? Math.max(0, finding.evidence.findIndex(c => c.path === finding.claim.subject.path)) : undefined}/>

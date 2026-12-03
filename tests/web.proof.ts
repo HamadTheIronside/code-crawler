@@ -10,6 +10,64 @@ import { prepareFixture } from "../evals/fixture.ts";
 import { sourceChecks } from "../packages/checks/index.ts";
 import { git } from "../packages/git/snapshot.ts";
 
+test("copy one finding in Firefox; a denied or unavailable clipboard leaves the same Markdown selected", async () => {
+  const trial = prepareFixture("evals/cases/fee-policy/snapshot");
+  const worker = await startWorker(join(trial.root, "worker.sqlite"), 0, sourceChecks, false);
+  const browser = await firefox.launch();
+  try {
+    const { id: repo } = await (await fetch(worker.url + "/v1/repositories", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ directory: trial.directory }) })).json();
+    const [issue] = await (await fetch(worker.url + "/v1/issues?repo=" + repo)).json();
+    const markdown = await (await fetch(worker.url + "/v1/finding-markdown?" + new URLSearchParams({ repo, issue: issue.id }))).text();
+    for (const [mode, width] of [["accepted", 1280], ["denied", 1280], ["insecure", 360]] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      const origin = mode === "insecure" ? "http://crawler-preview.invalid" : worker.url;
+      if (mode === "insecure") {
+        // Serve this worker's read-only preview under an untrusted HTTP origin,
+        // without exposing a LAN listener or changing the worker's Host guard.
+        await page.route(origin + "/**", async route => {
+          const url = new URL(route.request().url());
+          assert.equal(route.request().method(), "GET");
+          const response = await fetch(worker.url + url.pathname + url.search);
+          await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: Buffer.from(await response.arrayBuffer()) });
+        });
+      } else if (mode === "denied") await page.addInitScript(() => {
+        Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) });
+      });
+      try {
+        await page.goto(`${origin}/?repo=${repo}`);
+        if (mode === "insecure") assert.deepEqual(await page.evaluate(() => [window.isSecureContext, !!navigator.clipboard]), [false, false]);
+        await page.getByRole("button", { name: issue.finding.summary, exact: true }).click();
+        await page.getByRole("heading", { name: "Evidence", exact: true }).waitFor();
+        const copy = page.getByRole("button", { name: "Copy Markdown", exact: true });
+        assert.equal(await copy.count(), 1, "expanded finding offers Copy Markdown");
+        await page.waitForFunction(() => [...document.querySelectorAll("button")].some(b => b.textContent === "Copy Markdown" && !b.disabled));
+        await copy.focus(); await page.keyboard.press("Enter");
+        if (mode === "accepted") {
+          await page.getByText("Markdown copied.", { exact: true }).waitFor();
+          // Read the real Firefox clipboard using a user-initiated paste.
+          const paste = await page.evaluateHandle(() => document.body.appendChild(document.createElement("textarea")));
+          await paste.focus(); await page.keyboard.press(process.platform === "darwin" ? "Meta+v" : "Control+v");
+          assert.equal(await paste.inputValue(), markdown);
+          await paste.evaluate(el => el.remove());
+        } else {
+          const field = page.getByRole("textbox", { name: "Finding Markdown" });
+          await field.waitFor();
+          assert.equal(await field.inputValue(), markdown);
+          assert.ok(await field.evaluate(node => {
+            const el = node as HTMLTextAreaElement;
+            return el.readOnly && document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length;
+          }));
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (process.env.CRAWLER_MARKDOWN_PROOF) await copy.locator("..").screenshot({
+          path: join(process.env.CRAWLER_MARKDOWN_PROOF, `${mode}-${width}.png`) });
+        console.log(JSON.stringify({ client: `Firefox ${browser.version()}`, width, mode, revision: trial.revision, bytes: Buffer.byteLength(markdown) }));
+      } finally { await page.close(); }
+    }
+  } finally { await browser.close(); await worker.close(); trial.close(); }
+});
+
 test("Findings opens cited lines and a real first-parent diff in Firefox at desktop and mobile widths", async () => {
   const trial = prepareFixture("evals/cases/fee-policy/snapshot");
   const path = join(trial.directory, "pricing.ts");
