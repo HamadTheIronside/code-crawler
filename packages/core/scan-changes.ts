@@ -41,8 +41,9 @@ function changes(db: DatabaseSync, issues: Issue[], current: ScanReceipt, previo
       kind = "corrected"; after = evidence;
     } else if (issue.status === "needs recheck") kind = "unconfirmed";
     else continue;
+    const previousFinding = old ?? (now ? undefined : issue.finding);
     items.push({ issue: issue.id, kind, summary: issue.finding.summary, tags: issue.finding.tags,
-      before: old?.evidence ?? (now ? [] : issue.finding.evidence), after });
+      before: previousFinding?.evidence ?? [], after });
   }
   return items;
 }

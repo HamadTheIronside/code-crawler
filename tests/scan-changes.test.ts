@@ -1,8 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import { chargeHistory } from "../evals/scan-changes/fixture.ts";
+
+test("a corrected legacy finding without saved citations can still be compared and exported", async () => {
+  const f = await chargeHistory();
+  const db = new DatabaseSync(f.database);
+  try {
+    const issues = (await f.api(`issues?repo=${f.repo}`)).data;
+    const original = issues.find((i: any) => i.finding.claim.subject.path === "pricing.ts");
+    const { evidence, ...legacy } = original.finding;
+    assert.ok(evidence.length);
+    db.prepare("UPDATE findings SET record=? WHERE run=? AND key=?").run(JSON.stringify(legacy), original.lastRun, legacy.key);
+    const head = await f.next();
+    const report = (await f.api(`scan-changes?repo=${f.repo}`)).data;
+    const item = report.checks[0].items.find((i: any) => i.issue === original.id);
+    assert.equal(item.kind, "corrected");
+    assert.deepEqual(item.before, []);
+    assert.ok(item.after.length && item.after.every((c: any) => c.revision === head));
+    const res = await fetch(f.url() + "/v1/finding-markdown?" + new URLSearchParams({ repo: f.repo, issue: original.id }));
+    assert.equal(res.status, 200);
+    const text = await res.text();
+    for (const expected of [f.first, head, "No source citations recorded.", "Recorded correction"]) assert.ok(text.includes(expected));
+  } finally { db.close(); await f.close(); }
+});
 import { git } from "../packages/git/snapshot.ts";
 
 test("watched scan changes compare saved receipts, canonical issues and explicit corrections across retries, idle polls and restarts", async () => {
