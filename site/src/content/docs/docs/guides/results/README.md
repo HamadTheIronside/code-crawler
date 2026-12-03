@@ -52,10 +52,11 @@ You can change polling intervals here. Model selection belongs in Pi.
 
 ## Read the same records in the CLI
 
-Replace `ID`, `RUN_ID`, `SHA` and `PATH` with values from the watch and report.
+Replace `ID`, `ISSUE_ID`, `RUN_ID`, `SHA` and `PATH` with values from the watch and report.
 
 ```sh
 node apps/cli/main.mjs list-issues --repo ID
+node apps/cli/main.mjs get-finding-markdown --repo ID --issue ISSUE_ID > finding.md
 node apps/cli/main.mjs list-findings --run RUN_ID
 node apps/cli/main.mjs get-source --repo ID --revision SHA --path PATH
 node apps/cli/main.mjs get-memory --repo ID
@@ -63,6 +64,14 @@ node apps/cli/main.mjs get-memory --repo ID
 
 `list-issues` follows persistent findings across runs. `list-findings` reads an
 immutable inspection. Use `get-check-run --id RUN_ID` to read the run itself.
+
+To share one finding, expand it in **Findings** and choose **Copy Markdown**,
+or pass its `id` from `list-issues` to `get-finding-markdown`. Both give you the
+same claim, inspected commit and cited evidence. A known GitHub, GitLab or
+Bitbucket watch links to the recorded commit; local watches keep the path and
+lines as text. If the browser cannot write to the clipboard, the text is
+selected for manual copying. Nothing is posted to the repository.
+
 `get-changes --since CURSOR` waits for a new worker change cursor.
 `node apps/cli/main.mjs --help` lists operations from the shipped OpenAPI file,
 even when the worker is down. The browser uses a generated client for that

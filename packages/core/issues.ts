@@ -44,7 +44,7 @@ export function listIssues(db: DatabaseSync, repo: string, tag: string | null, s
     const tags = new Set(finding.tags);
     for (const e of edits.all(r.id)) { if (e.present) tags.add(String(e.tag)); else tags.delete(String(e.tag)); }
     if (tag !== null && !tags.has(tag)) return [];
-    if (search && ![finding.summary, finding.claim.subject.path, finding.claim.subject.symbol, ...tags].join(" ")
+    if (search && ![finding.summary, finding.claim?.subject?.path, finding.claim?.subject?.symbol, ...tags].join(" ")
       .toLowerCase().includes(search.toLowerCase())) return [];
     return [{ id: String(r.id), repo, check: String(r.check), lastRun: String(r.lastRun), lastSeen: String(r.lastSeen),
       status: r.status as Issue["status"], correctedAt: r.correctedAt as string | null,

@@ -51,24 +51,25 @@ function ReleaseDetails({ claim }: { claim: FindingClaim }) {
 
 function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => void; jump: number }) {
   const { finding, repo } = issue, test = finding.testEvidence;
+  const citations = finding.evidence ?? [];
   return <div className="detail panel-inset section-stack">
     <CopyFinding key={JSON.stringify([issue.id, issue.lastRun, issue.status, issue.correctedAt, issue.resolutionEvidence])}
       repo={repo} issue={issue.id}/>
     <section className="stack"><h4>Evidence</h4><p className="field-hint">{issue.check} · last observed at <code>{issue.lastSeen}</code></p>
-      <Evidence key={jump} repo={repo} citations={finding.evidence}
-        initial={jump ? Math.max(0, finding.evidence.findIndex(c => c.path === finding.claim.subject.path)) : undefined}/>
-      {!finding.evidence.length && <p>No local source citations in this report.</p>}
+      <Evidence key={jump} repo={repo} citations={citations}
+        initial={jump ? Math.max(0, citations.findIndex(c => c.path === finding.claim?.subject?.path)) : undefined}/>
+      {!citations.length && <p>No local source citations in this report.</p>}
     </section>
     {issue.correctedAt && <section className="stack"><h4>Confirmed corrected at <code>{issue.correctedAt.slice(0, 9)}</code></h4>
       <Evidence repo={repo} citations={issue.resolutionEvidence}/></section>}
     {test && <section className="stack"><h4>Local regression test · {test.status}</h4>
       <p>Expected <code>{test.expected}</code>; observed <code>{test.actual ?? "unverified"}</code>.</p>
       <p className="field-hint">Base <code>{test.base}</code> · tip <code>{test.tip ?? "unavailable"}</code></p>
-      <code>{test.branch}</code><pre>{test.command.join(" ")}</pre>
-      {test.setup && <p>Setup: {test.setup.command.join(" ")} · {test.setup.status}</p>}
+      <code>{test.branch}</code><pre>{test.command?.join(" ")}</pre>
+      {test.setup && <p>Setup: {test.setup.command?.join(" ")} · {test.setup.status}</p>}
       <details><summary>Test output and diff</summary><pre>{test.output}</pre><pre>{test.diff}</pre></details>
     </section>}
-    {finding.claim.kind === "package-release" && <ReleaseDetails claim={finding.claim}/>}
+    {finding.claim?.kind === "package-release" && <ReleaseDetails claim={finding.claim}/>}
     <details><summary>Recorded claim</summary>
       <pre>{JSON.stringify(finding.claim, null, 2)}</pre></details>
     <TagEditor issue={issue} refresh={refresh}/>
@@ -81,7 +82,7 @@ export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: 
   const [jump, setJump] = useState(0);
   const tags = [...new Set(issues.flatMap(i => i.finding.tags))].sort();
   const visible = issues.filter(i => (status === "all" || i.status === status || (status === "active" && i.status !== "corrected")) && (!tag || i.finding.tags.includes(tag)) &&
-    [i.finding.summary, i.finding.claim.subject.path, i.finding.claim.subject.symbol, ...i.finding.tags].join(" ").toLowerCase().includes(search.toLowerCase()));
+    [i.finding.summary, i.finding.claim?.subject?.path, i.finding.claim?.subject?.symbol, ...i.finding.tags].join(" ").toLowerCase().includes(search.toLowerCase()));
   return <section className="section-stack"><header className="stack"><h1>Findings</h1>
     <p className="muted">{issues.length} recorded {issues.length === 1 ? "issue" : "issues"} in this repository</p></header>
     <div className="wrap controls"><label className="field">Search findings<Input type="search" value={search} onChange={e => setSearch(e.target.value)}/></label>
@@ -90,9 +91,9 @@ export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: 
         <option value="all">All statuses</option><option value="active">Open and needs recheck</option>
         {["open", "needs recheck", "corrected"].map(s => <option key={s}>{s}</option>)}</select></div></div>
     {visible.length ? <ul className="panel finding-list">{visible.map(i => <li key={i.id}>
-      <FindingRow summary={i.finding.summary} source={`${i.finding.claim.subject.path} · ${i.finding.claim.subject.symbol}`}
+      <FindingRow summary={i.finding.summary} source={[i.finding.claim?.subject?.path, i.finding.claim?.subject?.symbol].filter(Boolean).join(" · ") || "Location not recorded"}
         tags={i.finding.tags} status={i.status} open={open === i.id} onOpen={() => { setOpen(open === i.id ? undefined : i.id); setJump(0); }}
-        onSource={i.finding.evidence.length ? () => { setOpen(i.id); setJump(value => value + 1); } : undefined}/>
+        onSource={i.finding.evidence?.length ? () => { setOpen(i.id); setJump(value => value + 1); } : undefined}/>
       {open === i.id && <IssueDetail issue={i} refresh={refresh} jump={jump}/>}
     </li>)}</ul> : <p className="panel panel-inset">{issues.length ? "No findings match these filters." : "No findings recorded. Check Settings to see which inspections have completed."}</p>}
   </section>;

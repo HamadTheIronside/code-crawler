@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startWorker } from "../apps/worker/service.ts";
 import { openStore } from "../packages/core/store.ts";
+import { findingMarkdown } from "../packages/core/finding-markdown.ts";
+import type { Issue } from "../packages/protocol/client.ts";
 
 test("one saved issue exports safe Markdown with separately attributed observation and correction", async () => {
   const root = mkdtempSync(join(tmpdir(), "crawler-md-")), file = join(root, "store.sqlite");
@@ -44,4 +46,33 @@ test("one saved issue exports safe Markdown with separately attributed observati
     assert.doesNotMatch(stale, /https:\/\/|OPERATOR/);
     assert.ok(stale.includes(observed) && !stale.includes("c".repeat(40)));
   } finally { db.close(); await worker.close(); rmSync(root, { recursive: true }); }
+});
+
+test("legacy exports link the inspected commit without citations; untrusted remotes and credentials stay private", () => {
+  const revision = "1".repeat(64), path = "src/two  spaces.ts";
+  const issue: Issue = { id: "saved", repo: "repo", check: "fixture", lastRun: "run", lastSeen: revision,
+    status: "needs recheck", correctedAt: null, resolutionEvidence: [],
+    finding: { key: "key", tags: [], claim: { kind: "legacy", subject: { path, symbol: "value" } },
+      summary: "Old claim", evidence: [] } };
+  for (const [source, link] of [
+    ["https://github.com/acme/demo.git", "https://github.com/acme/demo/commit/"],
+    ["ssh://git@gitlab.com/acme/team/demo.git", "https://gitlab.com/acme/team/demo/-/commit/"],
+    ["git@bitbucket.org:acme/demo.git", "https://bitbucket.org/acme/demo/commits/"],
+  ]) {
+    const text = findingMarkdown(issue, source);
+    assert.ok(text.includes(link + revision), "the commit remains browsable when no excerpts were saved");
+    assert.ok(text.includes(path), "preserve exact internal spaces in the repository path");
+    assert.match(text, /No source citations/);
+  }
+  issue.finding.evidence = [{ path, role: "example", start: 5, end: 9, revision,
+    excerpt: "Example AWS ID AKIAIOSFODNN7EXAMPLE\nExample session eyJ0eXAiOiJKV1QifQ.eyJpc3MiOiJ0ZXN0In0.signature\nRead //HOST/private/file" }];
+  for (const source of ["https://token@github.com/org/demo", "https://github.com.evil.invalid/org/demo",
+    "https://github.com/org/demo?token=x", "https://github.com:org/demo", "/private/mirror"]) {
+    const text = findingMarkdown(issue, source);
+    assert.doesNotMatch(text, /https?:\/\/|AKIAIOS|eyJ0eX|HOST\/private/);
+    assert.ok(text.includes(path + ":5–9"));
+  }
+  for (const [source, suffix] of [["git@gitlab.com:acme/team/demo.git", "#L5-9"], ["git@bitbucket.org:acme/demo.git", "#lines-5:9"]]) {
+    assert.ok(findingMarkdown(issue, source).includes("/src/two%20%20spaces.ts" + suffix + ")"));
+  }
 });

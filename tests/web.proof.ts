@@ -9,6 +9,7 @@ import { startWorker } from "../apps/worker/service.ts";
 import { prepareFixture } from "../evals/fixture.ts";
 import { sourceChecks } from "../packages/checks/index.ts";
 import { git } from "../packages/git/snapshot.ts";
+import { openStore } from "../packages/core/store.ts";
 
 test("copy one finding in Firefox; a denied or unavailable clipboard leaves the same Markdown selected", async () => {
   const trial = prepareFixture("evals/cases/fee-policy/snapshot");
@@ -58,14 +59,40 @@ test("copy one finding in Firefox; a denied or unavailable clipboard leaves the 
             const el = node as HTMLTextAreaElement;
             return el.readOnly && document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length;
           }));
+          assert.equal(await field.evaluate(el => el.scrollTop), 0, "the selected preview opens at the claim");
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (process.env.CRAWLER_MARKDOWN_PROOF) await copy.locator("..").screenshot({
-          path: join(process.env.CRAWLER_MARKDOWN_PROOF, `${mode}-${width}.png`) });
+        if (process.env.CRAWLER_MARKDOWN_PROOF) await page.screenshot({
+          path: join(process.env.CRAWLER_MARKDOWN_PROOF, `${mode}-${width}.png`), mask: [page.getByLabel("Repository", { exact: true })] });
         console.log(JSON.stringify({ client: `Firefox ${browser.version()}`, width, mode, revision: trial.revision, bytes: Buffer.byteLength(markdown) }));
       } finally { await page.close(); }
     }
   } finally { await browser.close(); await worker.close(); trial.close(); }
+});
+
+test("the Findings detail remains usable for incomplete saved records", async () => {
+  const trial = prepareFixture("evals/cases/fee-policy/snapshot");
+  const database = join(trial.root, "worker.sqlite");
+  const worker = await startWorker(database, 0, sourceChecks, false);
+  const db = openStore(database), browser = await firefox.launch();
+  try {
+    const { id } = await (await fetch(worker.url + "/v1/repositories", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ directory: trial.directory }) })).json();
+    const [issue] = await (await fetch(worker.url + "/v1/issues?repo=" + id)).json();
+    const update = db.prepare("UPDATE findings SET record=? WHERE run=? AND key=?");
+    const page = await browser.newPage();
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+    for (const evidence of [undefined, [{ path: "pricing.ts", role: "example", excerpt: "saved excerpt" }]]) {
+      update.run(JSON.stringify({ key: issue.finding.key, summary: "Old saved observation", evidence }), issue.lastRun, issue.finding.key);
+      await page.goto(worker.url + "/?repo=" + id);
+      await page.getByRole("button", { name: "Old saved observation", exact: true }).click({ timeout: 5000 });
+      await page.getByRole("button", { name: "Copy Markdown", exact: true }).click();
+      const markdown = await page.getByRole("textbox", { name: "Finding Markdown" }).inputValue();
+      assert.ok(markdown.includes("Old saved observation") && markdown.includes(trial.revision));
+      assert.ok(evidence ? markdown.includes("saved excerpt") : markdown.includes("No source citations"));
+      assert.doesNotMatch(markdown, /undefined|null/);
+    }
+  } finally { await browser.close(); db.close(); await worker.close(); trial.close(); }
 });
 
 test("Findings opens cited lines and a real first-parent diff in Firefox at desktop and mobile widths", async () => {

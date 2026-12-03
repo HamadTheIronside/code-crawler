@@ -9,9 +9,14 @@ export function CopyFinding({ repo, issue }: { repo: string; issue: string }) {
   const { data: markdown, error } = useRead(issue, attempt, signal => result(getFindingMarkdown({ repo, issue }, { signal })));
   const [outcome, setOutcome] = useState<"idle" | "copying" | "copied" | "manual">("idle");
   const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (outcome === "manual") { field.current?.focus(); field.current?.select(); }
-  }, [outcome]);
+  function selectText() {
+    const el = field.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(0, el.value.length, "backward");
+    el.scrollTop = 0;
+  }
+  useEffect(() => { if (outcome === "manual") selectText(); }, [outcome]);
   async function copy() {
     if (!markdown) return;
     if (navigator.clipboard?.writeText) {
@@ -20,7 +25,7 @@ export function CopyFinding({ repo, issue }: { repo: string; issue: string }) {
       catch { /* Permission denied: offer the same text for manual copying. */ }
     }
     setOutcome("manual");
-    field.current?.select();
+    selectText();
   }
   return <section className="stack" aria-label="Share finding">
     <button className="button secondary" onClick={copy} disabled={!markdown || outcome === "copying"}>Copy Markdown</button>
