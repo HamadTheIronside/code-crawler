@@ -548,6 +548,12 @@ export type ListIssuesParams = {
   search?: string;
 };
 
+export type GetFindingMarkdownParams = {
+  repo: string;
+  /** Persistent ID from list-issues */
+  issue: string;
+};
+
 export type EditTagBodyAction = typeof EditTagBodyAction[keyof typeof EditTagBodyAction];
 
 
@@ -1595,6 +1601,63 @@ export const listIssues = async (params: ListIssuesParams, options?: RequestInit
 
   const data: listIssuesResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as listIssuesResponse
+}
+
+
+
+export type getFindingMarkdownResponse200 = {
+  data: string
+  status: 200
+}
+
+export type getFindingMarkdownResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFindingMarkdownResponseSuccess = (getFindingMarkdownResponse200) & {
+  headers: Headers;
+};
+export type getFindingMarkdownResponseError = (getFindingMarkdownResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFindingMarkdownResponse = (getFindingMarkdownResponseSuccess | getFindingMarkdownResponseError)
+
+export const getGetFindingMarkdownUrl = (params: GetFindingMarkdownParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/finding-markdown?${stringifiedParams}` : `/v1/finding-markdown`
+}
+
+/**
+ * @summary Export one saved repository finding as Markdown
+ */
+export const getFindingMarkdown = async (params: GetFindingMarkdownParams, options?: RequestInit): Promise<getFindingMarkdownResponse> => {
+
+  const res = await fetch(getGetFindingMarkdownUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getFindingMarkdownResponse['data'] = body ? (contentType.includes('json') ? JSON.parse(body) : body) : body !== null && contentType && !contentType.includes('json') ? body : {}
+  return { data, status: res.status, headers: res.headers } as getFindingMarkdownResponse
 }
 
 
