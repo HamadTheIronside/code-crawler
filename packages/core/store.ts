@@ -44,6 +44,7 @@ const migrations = [
   `ALTER TABLE issues ADD COLUMN skillPassageOwner TEXT;
     CREATE INDEX findings_by_key ON findings(key);`,
   `ALTER TABLE watches ADD COLUMN previousHead TEXT;`,
+  `ALTER TABLE watches ADD COLUMN runsBeforeHead INTEGER;`,
 ];
 
 export function openStore(database: string) {

@@ -162,7 +162,8 @@ export class Monitor {
         }
         const indexRequired = !!advertised && prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
         if (advertised) this.db.prepare(`UPDATE watches SET previousHead=CASE WHEN head IS NOT ? THEN head ELSE previousHead END,
-          head=?,branch=? WHERE repo=?`).run(revision, revision, advertised.branch, repo);
+          runsBeforeHead=CASE WHEN head IS NOT ? THEN (SELECT max(rowid) FROM runs) ELSE runsBeforeHead END,
+          head=?,branch=? WHERE repo=?`).run(revision, revision, revision, advertised.branch, repo);
         if (watch.head !== revision || changedConfig) restoreIssueState(this.db, repo, revision);
         this.db.exec("COMMIT");
         this.byRepo.set(repo, checks);

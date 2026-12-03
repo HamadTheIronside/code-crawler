@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { chargeHistory } from "../evals/scan-changes/fixture.ts";
+import { git } from "../packages/git/snapshot.ts";
 
 test("watched scan changes compare saved receipts, canonical issues and explicit corrections across retries, idle polls and restarts", async () => {
   const f = await chargeHistory();
@@ -62,6 +63,14 @@ test("watched scan changes compare saved receipts, canonical issues and explicit
     assert.equal(rewind.revision, f.first);
     assert.equal(rewind.previousRevision, head);
     assert.equal(rewind.checks[0].previous.run, check.current.run);
+    // A → B → A → B reuses an immutable B receipt. Its once-new issue isn't a first report twice.
+    const [{ source }] = (await f.api("watches")).data;
+    git(source, ["switch", "main"]);
+    await f.poll();
+    const replay = await report();
+    assert.equal(replay.checks[0].current.run, check.current.run);
+    assert.equal(replay.checks[0].items.find((i: any) => i.issue === check.items.find((x: any) => x.kind === "new").issue).kind,
+      "seen-again", "return to cached head must not re-introduce a first-report transition");
     await f.restart("next-version");
     const config = await report();
     assert.equal(config.checks[0].status, "partial");
