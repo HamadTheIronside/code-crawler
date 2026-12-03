@@ -10,6 +10,7 @@ import { sourceChecks } from "../../packages/checks/index.ts";
 import { ratchetCheck } from "../../packages/checks/ratchet/index.ts";
 import type { Check, Finding } from "../../packages/plugin-api/index.ts";
 import { editTag, listIssues } from "../../packages/core/issues.ts";
+import { scanChanges } from "../../packages/core/scan-changes.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { serveWeb } from "./web.ts";
@@ -93,6 +94,13 @@ export async function startWorker(database: string, port = 0, checks?: readonly 
         if (!db.prepare("SELECT id FROM repositories WHERE id=?").get(repo)) throw new RequestError(404, "Unknown repository");
         db.prepare("INSERT OR REPLACE INTO selection VALUES (1,?)").run(repo);
         return send(200, { id: repo });
+      }
+      if (req.method === "GET" && url.pathname === "/v1/scan-changes") {
+        const repo = url.searchParams.get("repo");
+        if (!repo || url.searchParams.size !== 1) throw new RequestError(400, "Expected repo");
+        const report = scanChanges(db, repo);
+        if (!report) throw new RequestError(404, "Unknown repository");
+        return send(200, report);
       }
       if (req.method === "GET" && url.pathname === "/v1/issues") {
         const repo = url.searchParams.get("repo");

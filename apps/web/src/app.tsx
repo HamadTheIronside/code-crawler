@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { listIssues, listWatches, watchRepository, type ListWatches200Item as Watch } from "../../../packages/protocol/client.ts";
 import { result, useChanges, useRead } from "./data.ts";
 import { Findings } from "./findings.tsx";
+import { ScanChanges } from "./scan-changes.tsx";
 import { SettingsView } from "./settings.tsx";
 import { Input } from "./ui/input.tsx";
 import "./theme.css";
@@ -28,7 +29,8 @@ function RepoView({ watch, view, generation, refresh, focus, openIssue }: { watc
   if (view === "Settings") return <SettingsView watch={watch} generation={generation} refresh={refresh}/>;
   if (error) return <p role="alert">{error}</p>;
   if (!data) return <p role="status">Reading repository…</p>;
-  return view === "Findings" ? <Findings issues={data} refresh={refresh} focus={focus}/> :
+  return view === "Findings" ? <Findings issues={data} refresh={refresh} focus={focus}>
+    <ScanChanges repo={watch.repo} head={watch.head} generation={generation}/></Findings> :
     <Suspense fallback={<p role="status">Loading Memory…</p>}><Memory repo={watch.repo} generation={generation} issues={data} openIssue={openIssue}/></Suspense>;
 }
 function App() {

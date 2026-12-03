@@ -96,6 +96,19 @@ paths:
                   digest: { type: string }
                   eligibleFiles: { type: integer, minimum: 0 }
         default: { $ref: '#/components/responses/Error' }
+  /v1/scan-changes:
+    get:
+      operationId: getScanChanges
+      summary: Compare saved Git-triggered checks with the previous distinct watched revision
+      parameters:
+        - { name: repo, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Per-check transitions only when both saved receipts completed at the same check version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScanChanges' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/usage:
     get:
       operationId: getUsage
@@ -530,6 +543,42 @@ components:
       properties:
         gitPollSeconds: { $ref: '#/components/schemas/Interval' }
         releasePollSeconds: { $ref: '#/components/schemas/Interval' }
+    ScanReceipt:
+      type: object
+      required: [revision, run, status]
+      properties:
+        revision: { type: string }
+        run: { type: string, nullable: true }
+        status: { type: string, enum: [pending, running, completed, incomplete, missing] }
+    ScanIssueChange:
+      type: object
+      required: [issue, kind, summary, tags, before, after]
+      properties:
+        issue: { type: string, description: Canonical repository issue ID }
+        kind: { type: string, enum: [new, still-open, corrected, unconfirmed, seen-again] }
+        summary: { type: string }
+        tags: { type: array, items: { type: string } }
+        before: { type: array, items: { $ref: '#/components/schemas/Citation' }, description: Previous or last known finding evidence with its own immutable revision }
+        after: { type: array, items: { $ref: '#/components/schemas/Citation' }, description: Current finding evidence or accepted explicit correction evidence }
+    CheckComparison:
+      type: object
+      required: [check, version, status, current, previous, items]
+      properties:
+        check: { type: string }
+        version: { type: string }
+        status: { type: string, enum: [first, compared, partial] }
+        current: { $ref: '#/components/schemas/ScanReceipt' }
+        previous: { nullable: true, allOf: [{ $ref: '#/components/schemas/ScanReceipt' }] }
+        items: { type: array, items: { $ref: '#/components/schemas/ScanIssueChange' } }
+    ScanChanges:
+      type: object
+      required: [repo, revision, previousRevision, basis, checks]
+      properties:
+        repo: { type: string }
+        revision: { type: string, nullable: true }
+        previousRevision: { type: string, nullable: true }
+        basis: { type: string, enum: [watch, saved-order, none], description: Legacy stores without a watch transition use the prior distinct revision in first-queued order }
+        checks: { type: array, items: { $ref: '#/components/schemas/CheckComparison' } }
     UsageMetric:
       type: object
       description: Sum of recorded values only. Null means no observations; observed counts the contributing records.

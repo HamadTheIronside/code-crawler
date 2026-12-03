@@ -184,6 +184,88 @@ export interface Settings {
   releasePollSeconds: Interval;
 }
 
+export type ScanReceiptStatus = typeof ScanReceiptStatus[keyof typeof ScanReceiptStatus];
+
+
+export const ScanReceiptStatus = {
+  pending: 'pending',
+  running: 'running',
+  completed: 'completed',
+  incomplete: 'incomplete',
+  missing: 'missing',
+} as const;
+
+export interface ScanReceipt {
+  revision: string;
+  /** @nullable */
+  run: string | null;
+  status: ScanReceiptStatus;
+}
+
+export type ScanIssueChangeKind = typeof ScanIssueChangeKind[keyof typeof ScanIssueChangeKind];
+
+
+export const ScanIssueChangeKind = {
+  new: 'new',
+  'still-open': 'still-open',
+  corrected: 'corrected',
+  unconfirmed: 'unconfirmed',
+  'seen-again': 'seen-again',
+} as const;
+
+export interface ScanIssueChange {
+  /** Canonical repository issue ID */
+  issue: string;
+  kind: ScanIssueChangeKind;
+  summary: string;
+  tags: string[];
+  /** Previous or last known finding evidence with its own immutable revision */
+  before: Citation[];
+  /** Current finding evidence or accepted explicit correction evidence */
+  after: Citation[];
+}
+
+export type CheckComparisonStatus = typeof CheckComparisonStatus[keyof typeof CheckComparisonStatus];
+
+
+export const CheckComparisonStatus = {
+  first: 'first',
+  compared: 'compared',
+  partial: 'partial',
+} as const;
+
+export interface CheckComparison {
+  check: string;
+  version: string;
+  status: CheckComparisonStatus;
+  current: ScanReceipt;
+  previous: ScanReceipt | null;
+  items: ScanIssueChange[];
+}
+
+/**
+ * Legacy stores without a watch transition use the prior distinct revision in first-queued order
+ */
+export type ScanChangesBasis = typeof ScanChangesBasis[keyof typeof ScanChangesBasis];
+
+
+export const ScanChangesBasis = {
+  watch: 'watch',
+  'saved-order': 'saved-order',
+  none: 'none',
+} as const;
+
+export interface ScanChanges {
+  repo: string;
+  /** @nullable */
+  revision: string | null;
+  /** @nullable */
+  previousRevision: string | null;
+  /** Legacy stores without a watch transition use the prior distinct revision in first-queued order */
+  basis: ScanChangesBasis;
+  checks: CheckComparison[];
+}
+
 /**
  * Sum of recorded values only. Null means no observations; observed counts the contributing records.
  */
@@ -424,6 +506,10 @@ export type ValidateSkillCheck200 = {
   digest: string;
   /** @minimum 0 */
   eligibleFiles: number;
+};
+
+export type GetScanChangesParams = {
+  repo: string;
 };
 
 export type GetUsageParams = {
@@ -967,6 +1053,63 @@ export const validateSkillCheck = async (repo: string,
 
   const data: validateSkillCheckResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as validateSkillCheckResponse
+}
+
+
+
+export type getScanChangesResponse200 = {
+  data: ScanChanges
+  status: 200
+}
+
+export type getScanChangesResponseDefault = {
+  data: ErrorResponse
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getScanChangesResponseSuccess = (getScanChangesResponse200) & {
+  headers: Headers;
+};
+export type getScanChangesResponseError = (getScanChangesResponseDefault) & {
+  headers: Headers;
+};
+
+export type getScanChangesResponse = (getScanChangesResponseSuccess | getScanChangesResponseError)
+
+export const getGetScanChangesUrl = (params: GetScanChangesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/scan-changes?${stringifiedParams}` : `/v1/scan-changes`
+}
+
+/**
+ * @summary Compare saved Git-triggered checks with the previous distinct watched revision
+ */
+export const getScanChanges = async (params: GetScanChangesParams, options?: RequestInit): Promise<getScanChangesResponse> => {
+
+  const res = await fetch(getGetScanChangesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getScanChangesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getScanChangesResponse
 }
 
 

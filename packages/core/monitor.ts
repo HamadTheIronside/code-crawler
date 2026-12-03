@@ -161,7 +161,8 @@ export class Monitor {
             this.db.prepare("UPDATE issues SET checked='' WHERE repo=? AND checkId=?").run(repo, check.id);
         }
         const indexRequired = !!advertised && prepareMemory(this.db, repo, directory, revision, watch.head ? String(watch.head) : null);
-        if (advertised) this.db.prepare("UPDATE watches SET head=?,branch=? WHERE repo=?").run(revision, advertised.branch, repo);
+        if (advertised) this.db.prepare(`UPDATE watches SET previousHead=CASE WHEN head IS NOT ? THEN head ELSE previousHead END,
+          head=?,branch=? WHERE repo=?`).run(revision, revision, advertised.branch, repo);
         if (watch.head !== revision || changedConfig) restoreIssueState(this.db, repo, revision);
         this.db.exec("COMMIT");
         this.byRepo.set(repo, checks);

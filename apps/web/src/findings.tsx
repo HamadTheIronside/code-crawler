@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { editTag, type FindingClaim, type Issue } from "../../../packages/protocol/client.ts";
 import { FindingRow } from "./components.tsx";
 import { Evidence } from "./evidence.tsx";
@@ -72,7 +72,7 @@ function IssueDetail({ issue, refresh, jump }: { issue: Issue; refresh: () => vo
   </div>;
 }
 
-export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: string; refresh: () => void }) {
+export function Findings({ issues, focus, refresh, children }: { issues: Issue[]; focus?: string; refresh: () => void; children?: ReactNode }) {
   const [search, setSearch] = useState(""), [tag, setTag] = useState(""), [status, setStatus] = useState("all");
   const [open, setOpen] = useState(focus);
   const [jump, setJump] = useState(0);
@@ -81,6 +81,7 @@ export function Findings({ issues, focus, refresh }: { issues: Issue[]; focus?: 
     [i.finding.summary, i.finding.claim.subject.path, i.finding.claim.subject.symbol, ...i.finding.tags].join(" ").toLowerCase().includes(search.toLowerCase()));
   return <section className="section-stack"><header className="stack"><h1>Findings</h1>
     <p className="muted">{issues.length} recorded {issues.length === 1 ? "issue" : "issues"} in this repository</p></header>
+    {children}
     <div className="wrap controls"><label className="field">Search findings<Input type="search" value={search} onChange={e => setSearch(e.target.value)}/></label>
       <div className="field"><label htmlFor="finding-tag">Tag</label><select id="finding-tag" value={tag} onChange={e => setTag(e.target.value)}><option value="">All tags</option>{tags.map(t => <option key={t}>{t}</option>)}</select></div>
       <div className="field"><label htmlFor="finding-status">Status</label><select id="finding-status" value={status} onChange={e => setStatus(e.target.value)}>
